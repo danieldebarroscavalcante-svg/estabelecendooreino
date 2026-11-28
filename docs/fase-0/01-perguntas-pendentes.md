@@ -1,77 +1,56 @@
 # Fase 0 · 1. Perguntas pendentes
 
-São 30 perguntas em seis blocos. As do bloco A destravam o restante da Fase 0, e as outras podem vir aos poucos. Responda pelo número. Onde houver **Padrão proposto**, basta "ok" para aceitar.
+Atualizado em 28/11/2026. Todos os padrões propostos foram aprovados. Restam 17 perguntas abertas, marcadas com ⏳; nenhuma delas impede os demais artefatos da Fase 0, que usam marcadores no lugar das respostas.
 
-Os itens 2 a 8 da Fase 0 (arquitetura, modelo de dados, permissões, telas, backlog, custo e análise do EVENTMER) começam depois das respostas do bloco A.
+Legenda: ✅ respondida · ⏳ aberta · 🆕 nova, surgiu na leitura do EVENTMER ou na pesquisa.
 
 ## A. Para destravar a Fase 0
 
-1. **Acesso ao EVENTMER.** Não consegui abrir o repositório `cantemos` nesta sessão (acesso negado). Sem ele não dá para fazer a análise do item 8 nem o plano de migração. Você pode liberar o acesso ao `cantemos` nesta sessão ou colar aqui o `README.md` e o conteúdo de `docs/`.
-   **Padrão proposto:** liberar o acesso.
-2. **Cidade/UF e endereço completo do templo.** O endereço também é o centro do raio do check-in por localização.
-3. **Domínio.** O domínio já está registrado? Onde fica o DNS (Registro.br, Hostinger, Cloudflare)? Já existe site ou e-mail nele que precisa continuar funcionando?
-4. **Valor a partir do qual a despesa exige comprovante ([R$ X]).**
-   **Padrão proposto:** R$ 100, ajustável pela tesouraria.
-5. **Semanas sem presença para o alerta de membro afastado ([N]).** Este campo também está entre colchetes no prompt (seção 5, item 1), mas não constava na lista de pendências do documento.
-   **Padrão proposto:** 3 semanas sem presença em culto e em célula, ajustável.
+1. ✅ **Acesso ao EVENTMER.** O repositório `cantemos` é público, e a leitura funcionou. A análise está em [`08-analise-eventmer.md`](08-analise-eventmer.md).
+2. ⏳ **Cidade/UF e endereço completo do templo.** O endereço também é o centro do raio do check-in por localização.
+3. ⏳ **Domínio.** O domínio já está registrado? Onde fica o DNS (Registro.br, Hostinger, Cloudflare)? Já existe site ou e-mail nele que precisa continuar funcionando?
+4. ✅ **Comprovante obrigatório:** despesas a partir de R$ 100, valor ajustável pela tesouraria.
+5. ✅ **Membro afastado:** alerta após 3 semanas sem presença em culto e em célula, prazo ajustável.
 
 ## B. Como a igreja funciona hoje
 
-6. **Dados atuais dos membros.** Onde estão hoje os dados das cerca de 90 pessoas: planilha, outro sistema ou papel? Se for planilha, mande só os nomes das colunas (sem dados reais) para eu desenhar a importação.
-7. **Situações de cadastro.** Quais a igreja usa? Por exemplo: visitante, congregado, novo convertido, membro, afastado, transferido, falecido. A membresia exige batismo?
-8. **Cultos fixos.** Quais os dias e horários? Isso define as janelas de check-in e os modelos de escala.
-9. **Células.** Quantas existem hoje, e já há rede ou supervisão acima delas?
-   **Padrão proposto:** o modelo de dados já nasce com a hierarquia completa, e as telas mostram só os níveis em uso.
-10. **Ministérios e departamentos.** Quais os nomes dos atuais? Viram o cadastro inicial e a primeira versão dos centros de custo.
-11. **Kids.** Quantas crianças vêm por culto, quais as faixas etárias das salas e já existe impressora de etiquetas? O módulo é da Fase 2, mas isso afeta o modelo de dados.
-12. **Jornada e consolidação.** A igreja já tem um caminho definido, como visitante, consolidação, batismo e membresia?
-    **Padrão proposto:** primeiro contato com o visitante em até 48 h; sem contato, o caso sobe para o líder em 72 h e para o pastor em 5 dias.
+6. ⏳ **Dados atuais dos membros.** Onde estão hoje os dados das cerca de 90 pessoas: planilha, outro sistema ou papel? Se for planilha, mande só os nomes das colunas (sem dados reais).
+7. ⏳ **Situações de cadastro.** Quais a igreja usa (visitante, congregado, novo convertido, membro, afastado, transferido, falecido)? A membresia exige batismo?
+8. ⏳ **Cultos fixos.** Quais os dias e horários?
+9. ✅ **Células:** o modelo nasce com a hierarquia completa (rede, supervisão, célula), e as telas mostram só os níveis em uso. Ainda é útil saber quantas células existem hoje.
+10. ⏳ **Ministérios e departamentos.** Quais os nomes dos atuais?
+11. ⏳ **Kids.** Quantas crianças vêm por culto, quais as faixas etárias das salas e já existe impressora de etiquetas?
+12. ✅ **Consolidação:** primeiro contato em até 48 h; sem contato, o caso sobe para o líder em 72 h e para o pastor em 5 dias. Ainda é útil saber se a igreja já tem uma trilha definida.
 
 ## C. Financeiro
 
-13. **Tesouraria hoje.** Como funciona: planilha, sistema ou contador externo? Se houver contador, qual formato de exportação ele aceita, e há um plano de contas a seguir?
-14. **Conta de recebimento.** Em qual instituição está a chave Pix (CNPJ) onde cai o dízimo hoje? A conta do Itaú é a principal da igreja?
-15. **Prestação de contas.** O exercício segue o ano civil? Com que frequência o estatuto exige prestação de contas em assembleia?
-16. **Cartão nas contribuições.**
-    **Padrão proposto:** só Pix na Fase 1, que tem taxa menor, e cartão na Fase 2.
+13. ⏳ **Tesouraria hoje.** Planilha, sistema ou contador externo? Qual formato de exportação o contador aceita, e há plano de contas a seguir?
+14. ⏳ **Conta de recebimento.** Em qual instituição está a chave Pix (CNPJ) onde cai o dízimo hoje? A conta do Itaú é a principal?
+15. ⏳ **Prestação de contas.** O exercício segue o ano civil? Com que frequência o estatuto exige assembleia?
+16. ✅ **Cartão:** só Pix na Fase 1 e cartão na Fase 2.
+32. 🆕 ⏳ **Pix pelo Itaú.** Dos três provedores da igreja, o Itaú é o único com Pix Automático por API confirmado em página oficial ([detalhes](09-pesquisas.md#pix-automatico)). Pergunte ao gerente PJ quanto custam a API Pix (cobrança com QR dinâmico) e a adesão ao Pix Automático, e o que é preciso para contratar.
 
 ## D. Infraestrutura e contas
 
-17. **VPS.** A KVM 2 já está contratada? Roda algo hoje, ou posso usá-la só para este sistema?
-18. **Homologação.** Uma segunda VPS dobraria o custo.
-    **Padrão proposto:** homologação e produção na mesma VPS, com limites de memória para a homologação; o desenvolvimento roda local.
-19. **E-mail transacional.** Qual serviço o EVENTMER usa hoje?
-    **Padrão proposto:** manter o mesmo, se for SES ou Resend.
-20. **Arquivos.**
-    **Padrão proposto:** Cloudflare R2 em vez de MinIO. O plano gratuito tem 10 GB, os backups já precisam ir para fora da VPS e o MinIO ocuparia memória. Para isso, é preciso criar uma conta na Cloudflare.
-21. **Teto de gasto mensal** com serviços, fora a VPS. Uso na estimativa de custo do item 7.
-22. **WhatsApp oficial (Fase 2).** A igreja tem conta no Meta Business e um número que possa ficar dedicado à API? A Meta cobra as mensagens de marketing.
-23. **YouTube.** Qual o link do canal, para o ao vivo?
+17. ⏳ **VPS.** A KVM 2 já está contratada? Roda algo hoje?
+18. ✅ **Homologação:** na mesma VPS que a produção, com limites de memória; o desenvolvimento roda local ([ADR 0005](../adr/0005-implantacao-na-vps.md)).
+19. ✅ **E-mail:** a regra aprovada era manter o serviço do EVENTMER se ele usasse SES ou Resend. Ele usa a API do Gmail, então a decisão passou para a pergunta 31.
+31. 🆕 ⏳ **E-mail transacional.** O EVENTMER envia pela API do Gmail, que tem limite de cerca de 500 e-mails por dia e um token que exige manutenção. Com 270 membros e envios semanais por ministério, esse limite aperta.
+    **Padrão proposto:** Amazon SES no domínio da igreja, que custa cerca de US$ 0,10 a cada mil e-mails ([ADR 0010](../adr/0010-email-transacional.md)). Exige uma conta na AWS e o domínio da pergunta 3.
+20. ✅ **Arquivos:** Cloudflare R2 ([ADR 0006](../adr/0006-arquivos-no-r2.md)). É preciso criar uma conta na Cloudflare.
+21. ⏳ **Teto de gasto mensal** com serviços, fora a VPS. A estimativa está em [`07-custo-mensal.md`](07-custo-mensal.md).
+22. ⏳ **WhatsApp oficial (Fase 2).** A igreja tem conta no Meta Business e um número que possa ficar dedicado à API?
+23. ⏳ **YouTube.** Qual o link do canal?
 
 ## E. LGPD e identidade
 
-24. **Encarregado (DPO) e textos legais.** Quem será o encarregado? Já existem termo de uso e política de privacidade?
-    **Padrão proposto:** eu redijo um modelo e um advogado revisa antes da produção.
-25. **Identidade visual.** Mande o logo em vetor (SVG ou PDF) e diga o nome do app que aparece na tela inicial do celular (por exemplo, "MER").
+24. ✅ **Textos legais:** eu redijo o termo de uso e a política de privacidade, e um advogado revisa antes da produção. Falta dizer quem será o encarregado (DPO).
+25. ⏳ **Identidade visual.** Logo em vetor (SVG ou PDF) e nome do app na tela inicial do celular. O EVENTMER usa um "e" laranja como ícone; ele vale para o sistema todo?
 
-## F. Mudanças no prompt para você aprovar
+## F. Mudanças no prompt
 
-Pela seção 6 do prompt, cada mudança vira um ADR depois do seu "ok".
-
-26. **Next.js 14 → versão estável atual.** O prompt fixa a 14 para casar com o EVENTMER, mas ela é de 2023, e um projeto novo já nasceria defasado. As telas do EVENTMER serão refeitas no novo design system de qualquer forma, então a migração de versão entra nesse trabalho.
-    **Padrão proposto:** usar a versão estável atual.
-27. **Login com Apple só na Fase 2.** O login com Apple exige a conta de desenvolvedor da Apple (US$ 99/ano), que ainda não existe.
-    **Padrão proposto:** na Fase 1, link mágico ou código por e-mail e login com Google; Apple entra junto com os apps nas lojas.
-28. **Sem Coolify.**
-    **Padrão proposto:** Docker Compose, Caddy e deploy pelo GitHub Actions. Isso cobre o necessário e poupa memória na VPS de 8 GB.
-29. **Histórico do EVENTMER.**
-    **Padrão proposto:** copiar o código para o módulo de Eventos, com referência ao repositório original; o histórico fica no `cantemos`, que é arquivado só para leitura depois da troca.
-30. **Troca do EVENTMER.** Há eventos com inscrição aberta nos próximos meses? Os links públicos usam domínio próprio ou `*.vercel.app`? No segundo caso, mantemos um redirecionamento na Vercel depois da mudança.
-
-## O que eu levanto sozinho na Fase 0
-
-Estes pontos não precisam de resposta sua:
-
-- Licenciamento da NAA (Sociedade Bíblica do Brasil) e da NVI (Biblica), e se há API autorizada.
-- Taxas de Pix e cartão no Mercado Pago, no PagSeguro e no Itaú, e qual deles oferece Pix Automático por API.
-- Limites do push web no iPhone: só funciona com o app instalado na tela inicial, a partir do iOS 16.4. Isso afeta o texto de onboarding do PWA.
+26. ✅ **Next.js 16** no lugar do 14 ([ADR 0003](../adr/0003-nextjs-versao-atual.md)).
+27. ✅ **Login com Apple na Fase 2** ([ADR 0004](../adr/0004-autenticacao.md)).
+28. ✅ **Sem Coolify:** Docker Compose, Caddy e GitHub Actions ([ADR 0005](../adr/0005-implantacao-na-vps.md)).
+29. ✅ **EVENTMER copiado para o módulo de Eventos**, e o `cantemos` arquivado depois da troca ([ADR 0007](../adr/0007-incorporacao-do-eventmer.md)).
+30. ⏳ **Troca do EVENTMER.** Os links públicos estão em `cantemos-frontend.vercel.app`, e o CANTEMOS 2026 já aconteceu em 19/11. Falta saber se há outro evento com inscrição aberta antes da troca.
