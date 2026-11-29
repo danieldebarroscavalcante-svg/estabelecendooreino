@@ -37,7 +37,7 @@ O guia completo está em [`docs/operacao/implantacao.md`](../operacao/implantaca
 2. ✅ Cloudflare R2 (29/11/2026): conta criada, bucket `mer-backups` com regra de apagar após 30 dias e chave de acesso só de leitura e gravação nele. Falta confirmar o bucket `mer-arquivos`, necessário só no M2.
 3. Criar o alias `nao-responda@estabelecendooreino.com` na caixa `contato@`.
 4. Opcional: credencial do login com Google.
-5. No GitHub, criar os ambientes, os segredos e a proteção da `main` ([passo a passo](../operacao/contas.md#github)).
+5. GitHub ([passo a passo](../operacao/contas.md#github)): ✅ ambientes `homologacao` (só a `main`) e `producao` (aprovação do pastor presidente, só tags `v*`). Depois da instalação da VPS: o segredo `VPS_KNOWN_HOSTS`, a branch `main` e a proteção dela.
 6. Antes da produção: revisão do termo de uso e da política de privacidade por um advogado. Hoje eles são rascunho, e a produção se recusa a subir com rascunho.
 
 ## Próximo marco
