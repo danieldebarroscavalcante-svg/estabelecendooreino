@@ -1,6 +1,6 @@
 # Fase 0 · 1. Perguntas pendentes
 
-Atualizado em 28/11/2026. Todos os padrões propostos foram aprovados. Restam 17 perguntas abertas, marcadas com ⏳; nenhuma delas impede os demais artefatos da Fase 0, que usam marcadores no lugar das respostas.
+Atualizado em 28/11/2026. Todos os padrões propostos foram aprovados. Restam 19 perguntas abertas, marcadas com ⏳, três delas novas. Nenhuma impede os demais artefatos da Fase 0, que usam marcadores no lugar das respostas.
 
 Legenda: ✅ respondida · ⏳ aberta · 🆕 nova, surgiu na leitura do EVENTMER ou na pesquisa.
 
@@ -54,3 +54,5 @@ Legenda: ✅ respondida · ⏳ aberta · 🆕 nova, surgiu na leitura do EVENTME
 28. ✅ **Sem Coolify:** Docker Compose, Caddy e GitHub Actions ([ADR 0005](../adr/0005-implantacao-na-vps.md)).
 29. ✅ **EVENTMER copiado para o módulo de Eventos**, e o `cantemos` arquivado depois da troca ([ADR 0007](../adr/0007-incorporacao-do-eventmer.md)).
 30. ⏳ **Troca do EVENTMER.** Os links públicos estão em `cantemos-frontend.vercel.app`, e o CANTEMOS 2026 já aconteceu em 19/11. Falta saber se há outro evento com inscrição aberta antes da troca.
+33. 🆕 ⏳ **Permanência mínima no check-in em um toque.** O navegador não lê a localização com o app fechado, então o toque da Fase 1 não consegue medir os 15 minutos de permanência ([arquitetura](02-arquitetura.md#fluxo-check-in-em-um-toque-fase-1)).
+    **Padrão proposto:** na Fase 1, o toque vale dentro do raio e da janela do culto; a permanência mínima só se aplica ao check-in automático da Fase 2.

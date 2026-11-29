@@ -10,7 +10,7 @@ O prompt fixava Next.js 14 para casar com o EVENTMER, que está em `next@14.2.35
 
 - `web/` em Next.js 16 (App Router, TypeScript estrito), React 19 e Tailwind CSS na versão atual.
 - Componentes do EVENTMER entram reescritos sobre o design system novo; a lógica (leitor de QR, formulários, chamadas à API) é aproveitada.
-- O navegador fala só com o domínio do Next.js, e `/api/v1/*` é repassado ao FastAPI, como já faz o EVENTMER. Isso mantém o cookie de sessão no mesmo domínio e dispensa CORS.
+- Next.js e API ficam no mesmo domínio: o Caddy entrega `/api/v1/*` à API e o resto ao Next.js. Isso mantém o cookie de sessão válido para os dois e dispensa CORS, como no EVENTMER, mas sem o repasse passar pelo Next.js.
 - A versão maior do Next.js é revista a cada 6 meses, num ADR quando houver salto.
 
 ## Consequências
