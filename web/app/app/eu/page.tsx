@@ -1,0 +1,79 @@
+"use client";
+
+import { useState } from "react";
+
+import { ThemeSwitcher } from "@/components/theme-switcher";
+import { Icon } from "@/components/ui/icon";
+import { List, ListButton, ListLink, ListRow } from "@/components/ui/list";
+import { LargeTitle } from "@/components/ui/nav-bar";
+import { api, can } from "@/lib/api";
+import { PANEL_SECTIONS, ROLE_NAMES } from "@/lib/roles";
+import { useSession } from "@/lib/session";
+
+export default function EuPage() {
+  const { me } = useSession();
+  const [leaving, setLeaving] = useState(false);
+  const initials = me.name.split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
+  const leadership = me.roles.filter((r) => r !== "member" && r !== "visitor");
+  const panel = PANEL_SECTIONS.some((s) => can(me, s.permission));
+
+  async function logout() {
+    setLeaving(true);
+    await api("/auth/logout", { method: "POST" }).catch(() => undefined);
+    // Full page load: Next.js keeps visited screens hidden in memory, and on a shared phone
+    // nothing of the previous person may stay behind.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full reload is the point here
+    window.location.assign("/entrar");
+  }
+
+  return (
+    <main className="mx-auto max-w-xl px-4">
+      <LargeTitle>Eu</LargeTitle>
+      <div className="mt-2 flex items-center gap-4 rounded-card bg-surface p-4 shadow-card">
+        <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-accent text-on-accent title-2" aria-hidden="true">
+          {initials}
+        </span>
+        <div className="min-w-0">
+          <p className="title-2 truncate">{me.name}</p>
+          <p className="footnote text-text-secondary truncate">{me.email}</p>
+          <p className="footnote text-text-secondary">{me.status}</p>
+        </div>
+      </div>
+
+      {me.roles_waiting_mfa.length > 0 && (
+        <p className="mt-4 rounded-control bg-fill px-4 py-3 footnote">
+          Você recebeu a função {me.roles_waiting_mfa.map((r) => ROLE_NAMES[r] ?? r).join(", ")}. Saia e entre de novo para ativar a verificação em duas etapas e usá-la.
+        </p>
+      )}
+
+      {(leadership.length > 0 || panel) && (
+        <List header="Liderança" footer={leadership.length ? `Suas funções: ${leadership.map((r) => ROLE_NAMES[r] ?? r).join(", ")}.` : undefined}>
+          {panel && <ListLink href="/painel" title="Painel da gestão" leading={<Icon name="grid" />} />}
+        </List>
+      )}
+
+      <List header="Conta">
+        <ListRow
+          title="Verificação em duas etapas"
+          subtitle={me.mfa_enabled ? `Ativa · ${me.recovery_codes_left} códigos de recuperação` : "Pedida só para funções de liderança"}
+          leading={<Icon name="lock" />}
+        />
+        <ListLink href="/app/eu/privacidade" title="Privacidade e dados" leading={<Icon name="shield" />} />
+      </List>
+
+      <section className="my-6">
+        <h2 className="footnote uppercase tracking-[0.02em] text-text-secondary px-4 mb-1.5">Aparência</h2>
+        <ThemeSwitcher />
+      </section>
+
+      <List header="Sobre">
+        <ListLink href="/termos" title="Termo de uso" />
+        <ListLink href="/privacidade" title="Política de privacidade" />
+      </List>
+
+      <List>
+        <ListButton title="Sair" destructive disabled={leaving} onClick={logout} leading={<Icon name="logout" />} />
+      </List>
+    </main>
+  );
+}

@@ -60,3 +60,4 @@ class Me(BaseModel):
     mfa_verified: bool
     recovery_codes_left: int
     legal_pending: list[int]
+    consents_missing: list[str]

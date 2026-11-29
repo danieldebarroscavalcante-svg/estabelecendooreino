@@ -97,3 +97,17 @@ def test_catalog_lists_roles_and_matrix(client, db):
     assert data["columns"][0] == "visitor"
     found = client.get("/api/v1/access/accounts", params={"q": "admin6"}).json()
     assert found[0]["email"] == "admin6@exemplo.com"
+
+
+def test_nobody_removes_their_own_sensitive_role_nor_the_last_senior_pastor(client, db):
+    pastor = make_account(db, "unico-pp@exemplo.com", roles=[("senior_pastor", "church", None)])
+    sign_in(client, db, pastor)
+    own = next(a for a in client.get("/api/v1/access/assignments").json() if a["role"] == "senior_pastor")
+    response = client.delete(f"/api/v1/access/assignments/{own['id']}")
+    assert response.status_code == 403
+    second = make_account(db, "segundo-pp@exemplo.com", roles=[("senior_pastor", "church", None)])
+    sign_in(client, db, second)
+    assert client.delete(f"/api/v1/access/assignments/{own['id']}").json()["status"] == "revoked"
+    remaining = next(a for a in client.get("/api/v1/access/assignments").json() if a["role"] == "senior_pastor" and a["status"] == "active")
+    sign_in(client, db, pastor)  # no longer senior pastor: cannot remove sensitive roles at all
+    assert client.delete(f"/api/v1/access/assignments/{remaining['id']}").status_code in (403, 428)

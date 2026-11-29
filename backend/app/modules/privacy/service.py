@@ -199,6 +199,11 @@ def record_signup(db: Session, *, person_id: int, document_ids: list[int], conse
             set_consent(db, person_id=person_id, purpose=purpose, granted=True, given_by_person_id=person_id, actor_account_id=None, ip=ip)
 
 
+def missing_required_consents(db: Session, person_id: int) -> list[str]:
+    active = active_consents(db, person_id)
+    return [p.key for p in PURPOSES.values() if p.required and p.key not in active]
+
+
 def guardian_consent_given(db: Session, child_person_id: int, guardian_person_id: int) -> bool:
     """Children's data may only be stored with the guardian's consent (LGPD art. 14). Used by the family flow."""
     consent = active_consents(db, child_person_id).get("dados_crianca")

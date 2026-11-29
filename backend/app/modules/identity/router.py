@@ -1,3 +1,5 @@
+from urllib.parse import quote
+
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
@@ -99,7 +101,13 @@ def google_callback(request: Request, code: str = "", state: str = "", db: Sessi
     outcome = identity.complete_primary_auth(
         db, claims["email"], method="google", ip=client_ip(request), google_sub=claims["sub"], display_name=claims.get("name")
     )
-    target = {"session": oauth["next"], "mfa": "/entrar/verificacao", "mfa_setup": "/entrar/verificacao", "register": "/entrar/cadastro"}[outcome.kind]
+    next_q = f"next={quote(oauth['next'])}"
+    target = {
+        "session": oauth["next"],
+        "mfa": f"/entrar/verificacao?{next_q}",
+        "mfa_setup": f"/entrar/verificacao?modo=configurar&{next_q}",
+        "register": f"/entrar/cadastro?{next_q}",
+    }[outcome.kind]
     response = RedirectResponse(target, status_code=302)
     _apply(db, request, response, outcome)
     _clear(response, OAUTH_COOKIE, f"{AUTH_PATH}/google")
@@ -206,4 +214,5 @@ def me(ctx: AccessContext = Depends(get_access), db: Session = Depends(get_db)) 
         mfa_verified=ctx.mfa_verified,
         recovery_codes_left=identity.remaining_recovery_codes(db, account.id),
         legal_pending=[d.id for d in privacy.pending_documents(db, person.id)],
+        consents_missing=privacy.missing_required_consents(db, person.id),
     )

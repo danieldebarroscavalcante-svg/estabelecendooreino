@@ -1,0 +1,234 @@
+@import "tailwindcss";
+
+/*
+ * Design system do MER (prompt, seção 7). Fonte da verdade das cores, raios, sombras e movimento.
+ * Nenhum componente usa cor fixa: tudo sai destas variáveis.
+ * O tema segue o sistema; data-theme="light" ou "dark" no <html> força um deles.
+ * tests/contrast.test.ts lê este arquivo e confere o contraste WCAG AA de cada par usado.
+ */
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-subtle: #f5f5f7;
+  --surface: #ffffff;
+  --surface-raised: #f5f5f7;
+  --fill: rgba(118, 118, 128, 0.12);
+  --text: #1d1d1f;
+  --text-secondary: #6e6e73;
+  --separator: #d2d2d7;
+  --accent: #f26b1d;
+  --accent-hover: #f47f3a;
+  --accent-text: #c2410c;
+  --on-accent: #1d1d1f;
+  --success: #1a7f37;
+  --warning: #9a5b00;
+  --danger: #d70015;
+  --nav-bg: rgba(255, 255, 255, 0.72);
+  --sheet-backdrop: rgba(0, 0, 0, 0.32);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 24px rgba(0, 0, 0, 0.05);
+  --shadow-sheet: 0 -8px 40px rgba(0, 0, 0, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #000000;
+    --bg-subtle: #000000;
+    --surface: #1c1c1e;
+    --surface-raised: #2c2c2e;
+    --fill: rgba(118, 118, 128, 0.24);
+    --text: #f5f5f7;
+    --text-secondary: #a1a1a6;
+    --separator: #38383a;
+    --accent: #ff8a3d;
+    --accent-hover: #ff9e5c;
+    --accent-text: #ff8a3d;
+    --on-accent: #000000;
+    --success: #30d158;
+    --warning: #ffd60a;
+    --danger: #ff6961;
+    --nav-bg: rgba(22, 22, 23, 0.72);
+    --sheet-backdrop: rgba(0, 0, 0, 0.56);
+    --shadow-card: none;
+    --shadow-sheet: 0 -8px 40px rgba(0, 0, 0, 0.6);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg-subtle: #000000;
+  --surface: #1c1c1e;
+  --surface-raised: #2c2c2e;
+  --fill: rgba(118, 118, 128, 0.24);
+  --text: #f5f5f7;
+  --text-secondary: #a1a1a6;
+  --separator: #38383a;
+  --accent: #ff8a3d;
+  --accent-hover: #ff9e5c;
+  --accent-text: #ff8a3d;
+  --on-accent: #000000;
+  --success: #30d158;
+  --warning: #ffd60a;
+  --danger: #ff6961;
+  --nav-bg: rgba(22, 22, 23, 0.72);
+  --sheet-backdrop: rgba(0, 0, 0, 0.56);
+  --shadow-card: none;
+  --shadow-sheet: 0 -8px 40px rgba(0, 0, 0, 0.6);
+}
+
+:root {
+  --radius-control: 12px;
+  --radius-card: 22px;
+  --radius-sheet: 28px;
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 200ms;
+  --duration: 300ms;
+  --duration-slow: 400ms;
+  --font-system: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-fill: var(--fill);
+  --color-text: var(--text);
+  --color-text-secondary: var(--text-secondary);
+  --color-separator: var(--separator);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-system);
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
+  --radius-sheet: var(--radius-sheet);
+  --shadow-card: var(--shadow-card);
+  --ease-apple: var(--ease);
+  --ease-apple-out: var(--ease-out);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 1.0625rem; /* 17px, escala com a fonte do usuário */
+  line-height: 1.47;
+  letter-spacing: -0.022em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Hierarquia: títulos grandes, pesados, com tracking negativo. */
+.title-hero {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.title-large {
+  font-size: 2.125rem;
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.title-1 {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.028em;
+}
+.title-2 {
+  font-size: 1.375rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.024em;
+}
+.headline {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.footnote {
+  font-size: 0.8125rem;
+  line-height: 1.38;
+  letter-spacing: -0.006em;
+}
+.caption {
+  font-size: 0.75rem;
+  line-height: 1.33;
+  letter-spacing: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Vidro fosco da barra de navegação e das superfícies flutuantes. */
+.glass {
+  background: var(--nav-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+/* Revelação suave ao rolar. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.reveal {
+  animation: reveal var(--duration-slow) var(--ease-out) both;
+}
+@supports (animation-timeline: view()) {
+  .reveal-on-scroll {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 25%;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -228,11 +228,19 @@ def revoke_assignment(db: Session, ctx: AccessContext, assignment_id: int, ip: s
     role = db.get(Role, assignment.role_id)
     if role is not None and role.is_sensitive and "senior_pastor" not in ctx.roles:
         raise forbidden("Só o pastor presidente remove papéis sensíveis.")
+    if role is not None and role.is_sensitive and assignment.account_id == ctx.account_id and assignment.status == "active":
+        raise forbidden("Você não pode remover um papel sensível de si mesmo. Peça a outro pastor presidente.")
+    if role is not None and role.key == "senior_pastor" and assignment.status == "active" and _active_count(db, role.id) <= 1:
+        raise AppError(409, "last_senior_pastor", "A igreja precisa de ao menos um pastor presidente ativo.")
     assignment.status = "revoked"
     assignment.revoked_at = utcnow()
     assignment.revoked_by_account_id = ctx.account_id
     audit.record(db, actor_account_id=ctx.account_id, action="role.revoke", entity="role_assignment", entity_id=assignment.id, sensitivity="acesso", ip=ip)
     return assignment
+
+
+def _active_count(db: Session, role_id: int) -> int:
+    return len(db.scalars(select(RoleAssignment.id).where(RoleAssignment.role_id == role_id, RoleAssignment.status == "active")).all())
 
 
 def bootstrap_senior_pastor(db: Session, account_id: int) -> RoleAssignment:

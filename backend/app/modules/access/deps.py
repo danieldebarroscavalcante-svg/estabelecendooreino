@@ -46,7 +46,7 @@ def get_access(request: Request, db: Session = Depends(get_db)) -> AccessContext
         person_id=person.id,
         is_member=status.counts_as_member,
         mfa_verified=bool(claims.get("mfa")),
-        legal_pending=bool(privacy.pending_documents(db, person.id)),
+        legal_pending=bool(privacy.pending_documents(db, person.id) or privacy.missing_required_consents(db, person.id)),
     )
     # Full pastoral content only for pastors: note 2 limits leaders to "a contact happened".
     set_request_identity(db, account.id, pastoral=ctx.unrestricted("pastoral_care.read"))
@@ -59,7 +59,7 @@ def require(permission: str, *, allow_legal_pending: bool = False) -> Callable[.
 
     def dependency(ctx: AccessContext = Depends(get_access)) -> AccessContext:
         if ctx.legal_pending and not allow_legal_pending:
-            raise AppError(428, "legal_pending", "Leia e aceite a nova versão dos termos para continuar.")
+            raise AppError(428, "legal_pending", "Leia e aceite os termos para continuar.")
         if not ctx.has_any(permission):
             if any(g.permission == permission for role in ctx.roles_waiting_mfa for g in grants_for(role)):
                 raise AppError(403, "mfa_required", "Entre de novo com a verificação em duas etapas para usar esta função.")

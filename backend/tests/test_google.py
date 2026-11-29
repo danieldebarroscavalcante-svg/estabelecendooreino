@@ -46,7 +46,7 @@ def test_google_disabled_returns_404(client):
 def test_google_new_person_goes_to_registration(client, google_on):
     state = start(client)
     response = client.get(f"/api/v1/auth/google/callback?code=abc&state={state}", follow_redirects=False)
-    assert response.headers["location"] == "/entrar/cadastro"
+    assert response.headers["location"] == "/entrar/cadastro?next=/app"
     info = client.get("/api/v1/auth/register").json()
     assert info["email"] == "google@exemplo.com" and info["name"] == "Pessoa Google"
 

@@ -112,7 +112,11 @@ def accept(
 
 @router.put("/me/consents/{purpose}")
 def set_consent(
-    purpose: str, body: ConsentIn, request: Request, db: Session = Depends(get_db), ctx: AccessContext = Depends(require("self_profile.write"))
+    purpose: str,
+    body: ConsentIn,
+    request: Request,
+    db: Session = Depends(get_db),
+    ctx: AccessContext = Depends(require("self_profile.write", allow_legal_pending=True)),
 ) -> dict:
     privacy.set_consent(
         db,

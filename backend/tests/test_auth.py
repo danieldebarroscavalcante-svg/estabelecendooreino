@@ -210,10 +210,10 @@ def test_new_terms_version_blocks_until_accepted(client, db):
         )
     )
     db.flush()
-    blocked = client.put("/api/v1/me/consents/comunicacao", json={"granted": True})
-    assert blocked.status_code == 428
+    blocked = client.get("/api/v1/access/catalog")
+    assert blocked.status_code == 428  # terms come before anything else
     pending = client.get("/api/v1/me").json()["legal_pending"]
     assert len(pending) == 1
     assert client.post("/api/v1/me/legal/accept", json={"document_ids": pending}).json() == {"pending": []}
-    assert client.put("/api/v1/me/consents/comunicacao", json={"granted": True}).status_code == 200
+    assert client.get("/api/v1/access/catalog").status_code == 403  # now only the permission decides
     assert privacy.pending_documents(db, account.person_id) == []

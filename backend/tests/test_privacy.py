@@ -87,3 +87,16 @@ def test_children_consent_comes_from_the_guardian(db):
 def test_production_refuses_draft_legal_texts(db):
     with pytest.raises(RuntimeError, match="rascunho"):
         privacy.ensure_legal_documents(db, production=True)
+
+
+def test_person_without_the_required_consent_must_give_it_first(client, db):
+    account = make_account(db, "sem-consentimento@exemplo.com", accept_terms=False)
+    privacy.accept_documents(db, account.person_id, [d.id for d in privacy.current_documents(db)], ip=None, user_agent=None)
+    sign_in(client, db, account)
+    me = client.get("/api/v1/me").json()
+    assert me["legal_pending"] == [] and me["consents_missing"] == ["participacao"]
+    assert client.get("/api/v1/me/privacy").status_code == 200
+    assert client.post("/api/v1/me/data-requests", json={"kind": "acesso"}).status_code == 201  # rights never wait
+    assert client.get("/api/v1/access/catalog").status_code in (403, 428)
+    assert client.put("/api/v1/me/consents/participacao", json={"granted": True}).status_code == 200
+    assert client.get("/api/v1/me").json()["consents_missing"] == []
