@@ -1,0 +1,120 @@
+from datetime import date
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.errors import AppError
+from app.core.time import utcnow
+from app.modules.people.models import Person, PersonStatus
+
+ADULT_AGE = 18
+
+# Proposal from the Phase 0 answers (docs/fase-0/10-dados-iniciais.md), editable later.
+DEFAULT_STATUSES = [
+    # key, name, counts_as_member, allows_login
+    ("visitante", "Visitante", False, True),
+    ("frequentador", "Frequentador", True, True),
+    ("novo_convertido", "Novo convertido", True, True),
+    ("membro", "Membro", True, True),
+    ("afastado", "Afastado", True, True),
+    ("transferido", "Transferido", False, False),
+    ("falecido", "Falecido", False, False),
+]
+
+
+def ensure_statuses(db: Session) -> None:
+    existing = {s.key for s in db.scalars(select(PersonStatus))}
+    for order, (key, name, member, login) in enumerate(DEFAULT_STATUSES):
+        if key not in existing:
+            db.add(PersonStatus(key=key, name=name, sort_order=order, counts_as_member=member, allows_login=login))
+    db.flush()
+
+
+def status_by_key(db: Session, key: str) -> PersonStatus:
+    status = db.scalar(select(PersonStatus).where(PersonStatus.key == key))
+    if status is None:
+        raise AppError(500, "status_missing", f"Situação de cadastro '{key}' não existe. Rode o seed.")
+    return status
+
+
+def get_person(db: Session, person_id: int) -> Person | None:
+    return db.get(Person, person_id)
+
+
+def get_status(db: Session, person: Person) -> PersonStatus:
+    status = db.get(PersonStatus, person.status_id)
+    assert status is not None
+    return status
+
+
+def is_minor(person: Person, today: date | None = None) -> bool:
+    if person.birth_date is None:
+        return False
+    today = today or date.today()
+    years = today.year - person.birth_date.year - ((today.month, today.day) < (person.birth_date.month, person.birth_date.day))
+    return years < ADULT_AGE
+
+
+def create_person(db: Session, *, full_name: str, email: str | None, status_key: str = "visitante", birth_date: date | None = None) -> Person:
+    person = Person(full_name=full_name.strip(), email=email, status_id=status_by_key(db, status_key).id, birth_date=birth_date)
+    db.add(person)
+    db.flush()
+    return person
+
+
+def can_sign_in(db: Session, person: Person) -> bool:
+    return person.anonymized_at is None and get_status(db, person).allows_login
+
+
+def anonymize(db: Session, person: Person) -> None:
+    """Remove everything that identifies the person (LGPD art. 18, VI) and keep aggregate history."""
+    person.full_name = "Pessoa anonimizada"
+    for column in (
+        "social_name",
+        "birth_date",
+        "gender",
+        "cpf",
+        "email",
+        "phone",
+        "cep",
+        "street",
+        "number",
+        "complement",
+        "district",
+        "city",
+        "state",
+        "marital_status",
+        "baptism_date",
+        "membership_date",
+    ):
+        setattr(person, column, None)
+    person.custom_fields = {}
+    person.anonymized_at = utcnow()
+    db.flush()
+
+
+def export(person: Person, status: PersonStatus) -> dict:
+    return {
+        "nome": person.full_name,
+        "nome_social": person.social_name,
+        "nascimento": person.birth_date.isoformat() if person.birth_date else None,
+        "genero": person.gender,
+        "cpf": person.cpf,
+        "email": person.email,
+        "telefone": person.phone,
+        "endereco": {
+            "cep": person.cep,
+            "logradouro": person.street,
+            "numero": person.number,
+            "complemento": person.complement,
+            "bairro": person.district,
+            "cidade": person.city,
+            "uf": person.state,
+        },
+        "situacao": status.name,
+        "batismo": person.baptism_date.isoformat() if person.baptism_date else None,
+        "membresia": person.membership_date.isoformat() if person.membership_date else None,
+        "estado_civil": person.marital_status,
+        "campos_adicionais": person.custom_fields,
+        "cadastrado_em": person.created_at.isoformat() if person.created_at else None,
+    }

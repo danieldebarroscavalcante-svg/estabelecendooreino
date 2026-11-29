@@ -1,0 +1,30 @@
+import logging
+
+from sqlalchemy.orm import Session
+
+from app.core.db import new_session
+from app.modules.identity import service as _identity  # noqa: F401 - registers the outbox handlers
+from app.modules.outbox import service as outbox
+from app.workers.celery_app import celery_app
+
+log = logging.getLogger(__name__)
+
+
+@celery_app.task(name="outbox.process")
+def process_outbox(ids: list[int]) -> None:
+    with new_session() as db:
+        outbox.process_ids(db, ids)
+
+
+@celery_app.task(name="outbox.sweep")
+def sweep_outbox() -> int:
+    with new_session() as db:
+        return outbox.sweep(db)
+
+
+def dispatch_after_commit(_db: Session, ids: list[int]) -> None:
+    """Hand new outbox messages to the worker. If the broker is down, the sweep picks them up."""
+    try:
+        process_outbox.delay(ids)
+    except Exception:
+        log.warning("fila indisponível; a varredura da caixa de saída envia depois", exc_info=True)

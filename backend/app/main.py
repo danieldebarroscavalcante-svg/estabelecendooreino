@@ -1,0 +1,83 @@
+from urllib.parse import urlsplit
+
+from fastapi import Depends, FastAPI, Request
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.core.config import get_settings
+from app.core.db import get_db
+from app.core.logging import configure_logging
+from app.modules.access.router import router as access_router
+from app.modules.audit.router import router as audit_router
+from app.modules.church.router import router as church_router
+from app.modules.identity.router import me_router
+from app.modules.identity.router import router as auth_router
+from app.modules.privacy.router import public_router as legal_router
+from app.modules.privacy.router import router as privacy_router
+
+API_PREFIX = "/api/v1"
+UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Frame-Options": "DENY",
+    "Cache-Control": "no-store",
+}
+
+
+def _origin(url: str) -> str:
+    parts = urlsplit(url)
+    return f"{parts.scheme}://{parts.netloc}"
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    configure_logging()
+    if settings.sentry_dsn:
+        import sentry_sdk
+
+        sentry_sdk.init(dsn=settings.sentry_dsn, environment=settings.environment, send_default_pii=False)
+
+    app = FastAPI(
+        title="MER · API",
+        version="0.1.0",
+        docs_url=f"{API_PREFIX}/docs" if not settings.is_production else None,
+        openapi_url=f"{API_PREFIX}/openapi.json",
+    )
+
+    @app.middleware("http")
+    async def same_origin_and_headers(request: Request, call_next):
+        # SameSite=Lax cookies already block cross-site POSTs; the Origin check is a second barrier.
+        origin = request.headers.get("origin")
+        if request.method in UNSAFE_METHODS and origin and origin != _origin(settings.public_url):
+            return JSONResponse({"detail": {"code": "bad_origin", "message": "Origem não permitida."}}, status_code=403)
+        response = await call_next(request)
+        for name, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
+        if settings.cookie_secure:
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+        return response
+
+    @app.get(f"{API_PREFIX}/health", tags=["saúde"])
+    def health() -> dict:
+        return {"status": "ok", "environment": settings.environment}
+
+    @app.get(f"{API_PREFIX}/health/db", tags=["saúde"])
+    def health_db(db: Session = Depends(get_db)) -> dict:
+        db.execute(text("select 1"))
+        return {"status": "ok"}
+
+    for router in (auth_router, me_router, access_router, audit_router, legal_router, privacy_router, church_router):
+        app.include_router(router, prefix=API_PREFIX)
+
+    if settings.environment != "test":
+        from app.modules.outbox import service as outbox
+        from app.workers.tasks import dispatch_after_commit
+
+        outbox.set_dispatch_hook(dispatch_after_commit)
+    return app
+
+
+app = create_app()

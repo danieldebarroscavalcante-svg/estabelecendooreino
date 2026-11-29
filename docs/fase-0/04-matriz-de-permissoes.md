@@ -25,7 +25,7 @@ Colunas: **Vis** visitante · **Mem** membro · **Vol** voluntário · **LCé** 
 
 | Módulo · ação | Vis | Mem | Vol | LCé | Sup | LMi | Sec | Tes | CF | Pas | PP | AdT |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Perfil e família próprios | E·p | E·p X·p ⤓·p | E·p | E·p | E·p | E·p | E·p | E·p | E·p | E·p | E·p | E·p |
+| Perfil e família próprios | E·p X·p ⤓·p | E·p X·p ⤓·p | E·p | E·p | E·p | E·p | E·p | E·p | E·p | E·p | E·p | E·p |
 | Cadastro de pessoas | — | — | — | V·c | V·r | V·m | V E ⤓ | V¹ | — | V E | V E X ⤓ | — |
 | Jornada e consolidação | — | — | — | V E·c | V·r | — | V | — | — | V E A | V E A | — |
 | Cuidado pastoral (visitas, notas) | — | — | — | E·c² | V·r² | — | — | — | — | V E | V E | — |
@@ -58,7 +58,7 @@ Colunas: **Vis** visitante · **Mem** membro · **Vol** voluntário · **LCé** 
 | Painel de saúde | — | — | — | V·c | V·r | V·m | V | V⁵ | V⁵ | V | V | — |
 | Papéis, usuários e configurações | — | — | — | — | — | — | — | — | — | — | V E A | V E |
 | Auditoria | — | — | — | — | — | — | — | — | V¹⁵ | — | V | V¹⁶ |
-| Pedidos LGPD do titular | — | E·p | E·p | E·p | E·p | E·p | V E | — | — | — | V A | — |
+| Pedidos LGPD do titular | E·p | E·p | E·p | E·p | E·p | E·p | V E | — | — | — | V A | — |
 
 ## Notas
 
@@ -86,6 +86,7 @@ Colunas: **Vis** visitante · **Mem** membro · **Vol** voluntário · **LCé** 
 - **2FA.** Todo papel a partir de líder de célula exige 2FA ([ADR 0004](../adr/0004-autenticacao.md)).
 - **Validade.** Papéis podem ter data de fim, para cargos com mandato ou substituições temporárias.
 - **Delegação de aprovação.** Hoje só o pastor presidente aprova despesas. A regra de alçada (`approval_rule`) permite delegar faixas de valor a outro papel no futuro, sem mudar código.
+- **Direitos do titular valem para todos.** Visitantes com conta também exportam os próprios dados e pedem correção ou exclusão (LGPD, art. 18). A exclusão é sempre um pedido, resolvido pela secretaria e aprovado pelo pastor presidente.
 - **Encarregado (DPO).** É uma pessoa indicada nas configurações da igreja, não um papel. Ela recebe os pedidos LGPD junto com a secretaria.
 - **Sem acesso implícito.** O administrador técnico configura o sistema e os papéis, mas não tem acesso a dados de pessoas, financeiro ou pastoral. Se precisar investigar um problema, usa dados de homologação.
 - **Papéis sensíveis exigem o pastor presidente.** Atribuir os papéis de pastor, pastor presidente, tesouraria ou conselho fiscal fica pendente até o pastor presidente aprovar. Ninguém aprova a atribuição de um papel a si mesmo. Sem essa regra, o administrador técnico poderia se dar o papel de pastor e abrir os dados pastorais.

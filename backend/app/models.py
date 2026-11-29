@@ -1,0 +1,34 @@
+"""Imports every model so Alembic and the tests see the full metadata.
+
+This is the only place allowed to import the models of every module (see tests/test_architecture.py).
+"""
+
+from app.core.db import Base
+from app.modules.access.models import Role, RoleAssignment
+from app.modules.audit.models import AuditLog
+from app.modules.church.models import Church, Site
+from app.modules.identity.models import AuthIdentity, LoginCode, RecoveryCode, RefreshToken, UserAccount
+from app.modules.outbox.models import OutboxMessage
+from app.modules.people.models import Person, PersonStatus
+from app.modules.privacy.models import Consent, DataSubjectRequest, LegalAcceptance, LegalDocument
+
+__all__ = [
+    "AuditLog",
+    "AuthIdentity",
+    "Base",
+    "Church",
+    "Consent",
+    "DataSubjectRequest",
+    "LegalAcceptance",
+    "LegalDocument",
+    "LoginCode",
+    "OutboxMessage",
+    "Person",
+    "PersonStatus",
+    "RecoveryCode",
+    "RefreshToken",
+    "Role",
+    "RoleAssignment",
+    "Site",
+    "UserAccount",
+]
