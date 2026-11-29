@@ -1,6 +1,6 @@
 # Fase 0 · 1. Perguntas pendentes
 
-Atualizado em 28/11/2026. Todos os padrões propostos foram aprovados. Restam 20 perguntas abertas, marcadas com ⏳, quatro delas novas. Nenhuma impede os demais artefatos da Fase 0, que usam marcadores no lugar das respostas.
+Atualizado em 29/11/2026. Todos os padrões propostos foram aprovados. Restam 19 perguntas abertas, marcadas com ⏳, quatro delas novas. Nenhuma impede os demais artefatos da Fase 0, que usam marcadores no lugar das respostas.
 
 Legenda: ✅ respondida · ⏳ aberta · 🆕 nova, surgiu na leitura do EVENTMER ou na pesquisa.
 
@@ -8,7 +8,7 @@ Legenda: ✅ respondida · ⏳ aberta · 🆕 nova, surgiu na leitura do EVENTME
 
 1. ✅ **Acesso ao EVENTMER.** O repositório `cantemos` é público, e a leitura funcionou. A análise está em [`08-analise-eventmer.md`](08-analise-eventmer.md).
 2. ⏳ **Cidade/UF e endereço completo do templo.** O endereço também é o centro do raio do check-in por localização.
-3. ⏳ **Domínio.** O domínio já está registrado? Onde fica o DNS (Registro.br, Hostinger, Cloudflare)? Já existe site ou e-mail nele que precisa continuar funcionando?
+3. ✅ **Domínio:** `estabelecendooreino.com`, com e-mail na Hostinger (`contato@estabelecendooreino.com`), que continua funcionando como está. A produção fica em `estabelecendooreino.com` (site, app e painel) e a homologação em `hml.estabelecendooreino.com`.
 4. ✅ **Comprovante obrigatório:** despesas a partir de R$ 100, valor ajustável pela tesouraria.
 5. ✅ **Membro afastado:** alerta após 3 semanas sem presença em culto e em célula, prazo ajustável.
 
@@ -32,11 +32,11 @@ Legenda: ✅ respondida · ⏳ aberta · 🆕 nova, surgiu na leitura do EVENTME
 
 ## D. Infraestrutura e contas
 
-17. ⏳ **VPS.** A KVM 2 já está contratada? Roda algo hoje?
+17. ⏳ **VPS e DNS.** A KVM 2 já está contratada? Roda algo hoje? O DNS de `estabelecendooreino.com` é gerenciado no painel da Hostinger? Há um site no ar nesse domínio hoje? O site público do sistema ocuparia o endereço principal.
 18. ✅ **Homologação:** na mesma VPS que a produção, com limites de memória; o desenvolvimento roda local ([ADR 0005](../adr/0005-implantacao-na-vps.md)).
 19. ✅ **E-mail:** a regra aprovada era manter o serviço do EVENTMER se ele usasse SES ou Resend. Ele usa a API do Gmail, então a decisão passou para a pergunta 31.
-31. 🆕 ⏳ **E-mail transacional.** O EVENTMER envia pela API do Gmail, que tem limite de cerca de 500 e-mails por dia e um token que exige manutenção. Com 270 membros e envios semanais por ministério, esse limite aperta.
-    **Padrão proposto:** Amazon SES no domínio da igreja, que custa cerca de US$ 0,10 a cada mil e-mails ([ADR 0010](../adr/0010-email-transacional.md)). Exige uma conta na AWS e o domínio da pergunta 3.
+31. 🆕 ⏳ **Plano do e-mail da Hostinger.** O e-mail que a igreja já tem na Hostinger pode substituir o Amazon SES na Fase 1, sem conta nova ([ADR 0010](../adr/0010-email-transacional.md)). Isso depende do plano, porque a Hostinger limita o envio por caixa: cerca de 300 por dia no gratuito, 1.000 no Business Starter e 3.000 no Business Premium ([pesquisa](09-pesquisas.md#e-mail-da-hostinger)). Qual é o plano? Dá para criar uma caixa `nao-responda@estabelecendooreino.com` sem custo extra?
+    **Padrão proposto:** no plano Business, o sistema envia pela Hostinger, de `nao-responda@` (ou de `contato@`, se não houver caixa extra), com as respostas indo para `contato@`. No plano gratuito, usa o Amazon SES, por cerca de R$ 3 por mês.
 20. ✅ **Arquivos:** Cloudflare R2 ([ADR 0006](../adr/0006-arquivos-no-r2.md)). É preciso criar uma conta na Cloudflare.
 21. ⏳ **Teto de gasto mensal** com serviços, fora a VPS. A estimativa está em [`07-custo-mensal.md`](07-custo-mensal.md).
 22. ⏳ **WhatsApp oficial (Fase 2).** A igreja tem conta no Meta Business e um número que possa ficar dedicado à API?

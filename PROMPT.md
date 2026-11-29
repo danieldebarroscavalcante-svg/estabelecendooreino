@@ -13,7 +13,7 @@ Regras de trabalho:
 ## 2. Contexto
 - Igreja: Ministério Estabelecendo o Reino (MER), em [CIDADE/UF], com cerca de 90 membros hoje e meta de triplicar (cerca de 270) em 3 anos. Dimensione para até 1.000 membros sem refatoração, sem superengenharia.
 - Estrutura: sede única, sem filiais. Não construa gestão de múltiplas unidades; apenas evite decisões de modelo de dados que impeçam adicioná-la no futuro.
-- Domínio: [dominio.com.br]. Infraestrutura: VPS Hostinger KVM 2 (2 vCPU, 8 GB de RAM). Todo o stack, incluindo banco, Redis e workers, precisa caber nela com folga.
+- Domínio: estabelecendooreino.com (e-mail já hospedado na Hostinger). Infraestrutura: VPS Hostinger KVM 2 (2 vCPU, 8 GB de RAM). Todo o stack, incluindo banco, Redis e workers, precisa caber nela com folga.
 - Sistema existente: a igreja já usa o **MER Eventos (EVENTMER)**, repositório github.com/danieldebarroscavalcante-svg/cantemos. Stack: FastAPI + SQLAlchemy 2 + Alembic + MySQL 8 no backend e Next.js 14 + Tailwind no frontend, hospedado grátis (Vercel, Render e Aiven). Já faz inscrição familiar, ingresso com QR por e-mail, lista de espera, lembretes, check-in por câmera e por nome, equipe com níveis de acesso, mensagens editáveis e relatórios, com testes e CI. **O sistema do MER é o projeto principal**, no repositório github.com/danieldebarroscavalcante-svg/estabelecendooreino, com arquitetura própria. O EVENTMER entra **dentro** dele como o módulo de Eventos: código e dados são incorporados e adaptados aos padrões do sistema (cadastro único de pessoas, login único, permissões e design system), e não o contrário. O EVENTMER não é a base nem define a estrutura do sistema. Leia o `README.md` e a pasta `docs/` dele antes de planejar a incorporação.
 - Dois públicos com o mesmo peso: o **membro** (app) e a **gestão** (pastor presidente, pastores, líderes de ministério, secretaria e tesouraria).
 - Referências de mercado: inChurch e InPeace (principais), BeChurch e Amosh. O objetivo é igualar o melhor de cada uma e ir além nos diferenciais da seção 5.
@@ -68,7 +68,7 @@ Regra: dados de aconselhamento e pedidos de oração privados só são visíveis
   - Deixar preparado para beacons Bluetooth no templo no futuro.
 - Kids: salas por faixa etária, check-in e check-out com etiqueta impressa, alerta de saúde, chamada do responsável.
 - Eventos: inscrições, lotes e cupons, pagamento, check-in, relatórios. Este módulo é o EVENTMER incorporado ao sistema e ligado ao cadastro de pessoas: cada inscrito vira uma pessoa no sistema, com deduplicação por e-mail e telefone. Mantenha os links públicos de inscrição funcionando (redirecionamentos).
-- Financeiro: plano de contas, centros de custo por ministério, entradas e saídas, contas a pagar e receber, conciliação bancária com o Itaú (OFX ou API), aprovação de despesas pelo pastor presidente (aprovador único hoje, com alçadas configuráveis para delegar no futuro), anexo de comprovante obrigatório acima de [R$ X], orçamento por ministério, fluxo de caixa, DRE, exportação contábil, relatório para assembleia e conselho fiscal.
+- Financeiro: plano de contas, centros de custo por ministério, entradas e saídas, contas a pagar e receber, conciliação bancária com o Itaú (OFX ou API), aprovação de despesas pelo pastor presidente (aprovador único hoje, com alçadas configuráveis para delegar no futuro), anexo de comprovante obrigatório a partir de R$ 100 (ajustável), orçamento por ministério, fluxo de caixa, DRE, exportação contábil, relatório para assembleia e conselho fiscal.
 - Campanhas: meta, termômetro público, prazo.
 - Patrimônio: inventário com fotos, etiqueta QR, responsável, manutenção, empréstimos.
 - Reservas: salas, veículos e equipamentos com calendário e aprovação.
@@ -80,7 +80,7 @@ Regra: dados de aconselhamento e pedidos de oração privados só são visíveis
 
 ## 5. Diferenciais obrigatórios
 Estes itens não aparecem em destaque nas referências e definem o produto:
-1. Alerta de membro afastado (sem presença por [N] semanas), enviado ao líder responsável.
+1. Alerta de membro afastado (sem presença por 3 semanas, ajustável), enviado ao líder responsável.
 2. Consolidação com prazo e escalonamento.
 3. Trilhas da jornada configuráveis pela própria igreja.
 4. Escalas com disponibilidade, trocas e detecção de conflitos.

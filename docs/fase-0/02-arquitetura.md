@@ -1,6 +1,6 @@
 # Fase 0 · 2. Arquitetura
 
-O sistema roda inteiro numa VPS: um app Next.js para todas as telas, uma API FastAPI modular, um worker Celery, PostgreSQL e Redis, atrás de um Caddy com HTTPS. Os serviços externos são só os que a VPS não deve fazer sozinha: arquivos e backups (R2), e-mail (SES), push, pagamentos e login com Google. As decisões de cada peça estão nos [ADRs](../adr/README.md).
+O sistema roda inteiro numa VPS: um app Next.js para todas as telas, uma API FastAPI modular, um worker Celery, PostgreSQL e Redis, atrás de um Caddy com HTTPS. Os serviços externos são só os que a VPS não deve fazer sozinha: arquivos e backups (R2), e-mail (o da Hostinger que a igreja já tem, com o SES como plano B), push, pagamentos e login com Google. As decisões de cada peça estão nos [ADRs](../adr/README.md).
 
 ## Componentes
 
@@ -26,7 +26,7 @@ flowchart LR
         PG["Mercado Pago · PagBank · Itaú<br/>pagamentos"]
         GO["Google<br/>login"]
         S3["Cloudflare R2<br/>arquivos e backups"]
-        EM["Amazon SES<br/>e-mail"]
+        EM["E-mail Hostinger<br/>SES como plano B"]
         PU["FCM · Web Push · APNs<br/>push"]
         WA["WhatsApp Cloud API<br/>Fase 2"]
     end
@@ -123,6 +123,6 @@ A contribuição só vira lançamento quando o provedor confirma. O valor exibid
 
 ## Implantação
 
-Produção e homologação na mesma VPS, com o orçamento de memória do [ADR 0005](../adr/0005-implantacao-na-vps.md): perto de 5,4 GB usados e 2,6 GB de folga. O push na `main` vai para `hml.<dominio>`, e uma tag `v*` aprovada vai para a produção.
+Produção e homologação na mesma VPS, com o orçamento de memória do [ADR 0005](../adr/0005-implantacao-na-vps.md): perto de 5,4 GB usados e 2,6 GB de folga. O push na `main` vai para `hml.estabelecendooreino.com`, e uma tag `v*` aprovada vai para `estabelecendooreino.com`.
 
 Mapas (células e raio do templo) usam MapLibre com mapa do OpenStreetMap. O líder marca o ponto da célula no mapa, sem serviço pago de geocodificação. O CEP é preenchido automaticamente por uma consulta pública (ViaCEP), com fallback para digitação.

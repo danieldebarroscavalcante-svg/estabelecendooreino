@@ -1,6 +1,6 @@
 # Fase 0 · 7. Custo mensal da infraestrutura
 
-Na Fase 1, o sistema custa cerca de **R$ 49 por mês**, quase tudo a VPS. Quando o plano da VPS renovar, sobe para cerca de **R$ 84 por mês**. Além disso há as taxas de Pix, que são proporcionais ao que entra (0,49% a 0,99% por transação, a confirmar). Na Fase 2 entram a conta da Apple (R$ 45 por mês, rateado) e o WhatsApp por mensagem.
+Na Fase 1, o sistema custa cerca de **R$ 43 por mês**, que é a VPS. Quando o plano da VPS renovar, sobe para cerca de **R$ 78 por mês**. O domínio e o e-mail a igreja já tem. Além disso há as taxas de Pix, que são proporcionais ao que entra (0,49% a 0,99% por transação, a confirmar). Na Fase 2 entram a conta da Apple (R$ 45 por mês, rateado) e o WhatsApp por mensagem.
 
 Câmbio usado: US$ 1 = R$ 5,50; ajuste pela cotação do dia. Preços consultados em 28/11/2026, com fontes em [`09-pesquisas.md`](09-pesquisas.md).
 
@@ -9,15 +9,15 @@ Câmbio usado: US$ 1 = R$ 5,50; ajuste pela cotação do dia. Preços consultado
 | Item | Custo mensal | Base do cálculo |
 |---|---|---|
 | VPS Hostinger KVM 2 | R$ 42,99 | Plano de 24 meses (R$ 1.031,76 à vista); renova a R$ 77,99 |
-| Domínio `.com.br` | R$ 3,33 | Cerca de R$ 40 por ano no Registro.br |
-| Amazon SES | R$ 2,75 | Cerca de 5.000 e-mails por mês (270 pessoas × 12 e-mails, mais transacionais) × US$ 0,10 por mil |
+| Domínio `estabelecendooreino.com` | R$ 0 | Já registrado; a renovação é um custo que a igreja já tem |
+| E-mail | R$ 0 | Caixa no plano de e-mail atual da Hostinger, se for Business. No plano gratuito, Amazon SES a cerca de R$ 2,75 (5.000 e-mails por mês × US$ 0,10 por mil) |
 | Cloudflare R2 | R$ 0 | Até 10 GB no plano gratuito; o primeiro ano deve usar 3 a 4 GB (backups de 30 dias, áudios e esboços das mensagens, fotos) |
 | Push (FCM e Web Push) | R$ 0 | Gratuitos |
 | Login com Google | R$ 0 | Gratuito |
 | Sentry e monitor de disponibilidade | R$ 0 | Planos gratuitos; o EVENTMER já usa o UptimeRobot |
 | GitHub Actions e Container Registry | R$ 0 | Dentro da cota gratuita, com limpeza de imagens antigas |
 | Mapas (OpenStreetMap) e CEP (ViaCEP) | R$ 0 | Volume baixo, dentro das regras de uso gratuito |
-| **Total fixo** | **R$ 49,07** | **R$ 84,07 depois da renovação da VPS** |
+| **Total fixo** | **R$ 42,99** | **R$ 77,99 depois da renovação da VPS**; R$ 2,75 a mais se o e-mail for pelo SES |
 
 ## Custos proporcionais ao uso
 
@@ -43,6 +43,6 @@ As taxas de Pix tendem a ser o maior custo do sistema. Por isso vale a comparaç
 
 - **Memória da VPS:** se a folga cair abaixo de 1 GB, a primeira medida é desligar a homologação fora de uso; a segunda é passar para a KVM 4 ([ADR 0005](../adr/0005-implantacao-na-vps.md)).
 - **R2:** passa de 10 GB quando a biblioteca de mensagens crescer. Um ano de áudios semanais ocupa cerca de 1,6 GB (52 mensagens de 30 MB).
-- **E-mail:** dobra se os avisos forem diários, e continua abaixo de R$ 10 por mês.
+- **E-mail:** se o envio passar de 70% do limite diário da caixa da Hostinger, o sistema passa para o SES, que custa menos de R$ 10 por mês nesse volume.
 
 Para comparação, entre as referências de mercado só o Amosh publica preço: de R$ 29,90 a R$ 329,90 por mês.

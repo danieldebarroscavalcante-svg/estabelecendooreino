@@ -30,7 +30,7 @@ Funcionalidades prontas: página pública do evento, inscrição familiar com li
 | `users`, senha e `organization_members` | Substituir | Viram `person`, `user_account` e `role_assignment`; a equipe passa a entrar sem senha, com 2FA |
 | `event_members` | Substituir | Vira atribuição de papel com escopo de evento |
 | `assets` (imagens dentro do banco) | Substituir | Imagens vão para o R2 |
-| Envio pela API do Gmail | Substituir | SES no domínio da igreja ([ADR 0010](../adr/0010-email-transacional.md)) |
+| Envio pela API do Gmail | Substituir | E-mail da Hostinger no domínio da igreja, com o SES como plano B ([ADR 0010](../adr/0010-email-transacional.md)) |
 | `BackgroundTasks` dos envios em massa | Substituir | Fila no Celery, com novas tentativas |
 | Repasse `/api/v1` dentro do Next.js | Descartar | O Caddy faz isso na VPS |
 | Tema escuro, Sora e tokens próprios | Descartar | O design system do sistema vale para tudo ([prompt, seção 7](../../PROMPT.md)) |
@@ -93,14 +93,14 @@ flowchart LR
 
 | Endereço antigo | Destino |
 |---|---|
-| `cantemos-frontend.vercel.app/e/:slug` | `<dominio>/e/:slug` |
-| `cantemos-frontend.vercel.app/ingresso/:token` | `<dominio>/ingresso/:token` |
-| `cantemos-frontend.vercel.app/checkin/:slug` | `<dominio>/recepcao/evento/:slug` |
-| `cantemos-frontend.vercel.app/painel/*` | `<dominio>/painel/eventos` |
-| `cantemos-frontend.vercel.app/` e demais | `<dominio>/` |
+| `cantemos-frontend.vercel.app/e/:slug` | `estabelecendooreino.com/e/:slug` |
+| `cantemos-frontend.vercel.app/ingresso/:token` | `estabelecendooreino.com/ingresso/:token` |
+| `cantemos-frontend.vercel.app/checkin/:slug` | `estabelecendooreino.com/recepcao/evento/:slug` |
+| `cantemos-frontend.vercel.app/painel/*` | `estabelecendooreino.com/painel/eventos` |
+| `cantemos-frontend.vercel.app/` e demais | `estabelecendooreino.com/` |
 | `eventmer-api.onrender.com` | Desligada; só o site antigo a usava |
 
-Os redirecionamentos ficam no `vercel.json` de um projeto mínimo na Vercel, que continua gratuito. A troca só acontece sem evento com inscrição aberta (pergunta 30), e depende do domínio próprio (pergunta 3).
+Os redirecionamentos ficam no `vercel.json` de um projeto mínimo na Vercel, que continua gratuito. A troca só acontece sem evento com inscrição aberta (pergunta 30).
 
 ## 7. Riscos
 

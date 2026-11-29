@@ -42,6 +42,21 @@ Sobre a "Almeida em domínio público" citada no prompt: as Almeidas usadas hoje
 
 **Próximo passo:** um e-mail da igreja à SBB e à Biblica pedindo os termos para app e API, com o porte da igreja (270 pessoas) e o uso sem fins lucrativos. Posso redigir esse e-mail.
 
+## E-mail da Hostinger
+
+Pesquisado em 29/11/2026. Segundo a central de ajuda da Hostinger, o limite de envio é por caixa de e-mail, não por domínio, e conta numa janela móvel de 24 h ([limites do Hostinger Email](https://support.hostinger.com/en/articles/4625828-parameters-and-limits-of-hostinger-email)):
+
+| Plano | Envios por dia, por caixa |
+|---|---|
+| E-mail gratuito | cerca de 300 (outra fonte cita 100) |
+| Business Starter | 1.000 |
+| Business Premium | 3.000 |
+| Período de teste de 30 dias | 100 |
+
+Cada mensagem aceita até 100 destinatários. A Hostinger avisa que os limites podem mudar sem aviso; confira no painel. Na VPS, a porta 25 é bloqueada, então o envio usa as portas 465 ou 587 ([porta 25 na VPS](https://www.hostinger.com/support/7854530-is-smtp-port-25-blocked-on-vps/)).
+
+Para o sistema, que deve enviar uns 170 e-mails por dia em média e 270 num aviso geral, os planos Business sobram. O gratuito não comporta um aviso geral somado aos códigos de login do mesmo dia.
+
 ## VPS Hostinger KVM 2
 
 Cerca de R$ 42,99 por mês no plano de 24 meses (R$ 1.031,76 pagos à vista), com renovação a R$ 77,99 por mês, segundo comparativo de 17/11/2026 ([Hora de Codar](https://horadecodar.com.br/valor-vps/)). O preço muda com as promoções; confira no site da Hostinger na hora da compra.

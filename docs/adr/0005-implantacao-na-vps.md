@@ -9,7 +9,7 @@ Todo o stack precisa caber numa VPS Hostinger KVM 2 (2 vCPU, 8 GB de RAM) com fo
 ## Decisão
 
 - Docker Compose com dois projetos na mesma VPS, `mer-prod` e `mer-hml`, cada um com API, worker, `beat`, web, PostgreSQL e Redis.
-- Um Caddy compartilhado na frente, com HTTPS automático: `app.<dominio>`, `hml.<dominio>` e o site público em `<dominio>`.
+- Um Caddy compartilhado na frente, com HTTPS automático: `estabelecendooreino.com` para a produção (site, app e painel) e `hml.estabelecendooreino.com` para a homologação.
 - Limites de memória por container (`mem_limit`). Orçamento:
 
 | Serviço | Produção | Homologação |
