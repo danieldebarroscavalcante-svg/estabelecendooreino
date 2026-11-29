@@ -60,7 +60,7 @@ Um pacote por módulo em `backend/app/modules/`, cada um com `router`, `service`
 | Camada | Módulos | Fase |
 |---|---|---|
 | Núcleo | `identity` (contas, login, 2FA) · `access` (papéis e escopos) · `people` (pessoas, famílias, campos customizáveis, linha do tempo) · `church` (dados da igreja, locais, configurações) · `audit` · `privacy` (consentimentos e pedidos do titular) | 1 |
-| Cuidado | `journey` (trilhas e consolidação) · `pastoral` (visitas, ligações, alerta de afastamento) · `prayer` · `counseling` | 1 · 1 · 1 · 2 |
+| Cuidado | `journey` (trilhas e consolidação) · `pastoral` (visitas, ligações, alerta de afastamento) · `prayer` · `counseling` | 1 · 1 · 2 · 2 |
 | Comunidade | `cells` · `ministries` · `schedules` (escalas) · `attendance` (cultos, presença, check-in) · `kids` · `events` (EVENTMER) · `courses` (EBD) | 1, exceto `kids` e `courses` na 2 |
 | Dinheiro | `giving` (contribuições) · `payments` (provedores) · `finance` · `campaigns` | 1 · 1 · 2 · 2 |
 | Operação | `assets` (patrimônio) · `reservations` · `secretariat` (documentos) | 2 |
@@ -120,6 +120,8 @@ sequenceDiagram
 ```
 
 A contribuição só vira lançamento quando o provedor confirma. O valor exibido ao membro nunca é a prova de pagamento ([ADR 0008](../adr/0008-camada-de-pagamentos.md)).
+
+Este fluxo vale se as contribuições passarem pelo Mercado Pago. A proposta da pergunta 35 troca os passos com o provedor por um QR gerado na própria chave CNPJ, e a confirmação passa a ser da tesouraria, pelo extrato, até a Fase 2 automatizar ([ADR 0011](../adr/0011-pix-na-chave-cnpj.md)).
 
 ## Implantação
 

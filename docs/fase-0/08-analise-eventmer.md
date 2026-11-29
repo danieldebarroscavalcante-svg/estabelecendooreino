@@ -100,7 +100,7 @@ flowchart LR
 | `cantemos-frontend.vercel.app/` e demais | `estabelecendooreino.com/` |
 | `eventmer-api.onrender.com` | Desligada; só o site antigo a usava |
 
-Os redirecionamentos ficam no `vercel.json` de um projeto mínimo na Vercel, que continua gratuito. A troca só acontece sem evento com inscrição aberta (pergunta 30).
+Os redirecionamentos ficam no `vercel.json` de um projeto mínimo na Vercel, que continua gratuito. A troca só acontece sem evento com inscrição aberta. Há um evento em 19/12/2026, então o EVENTMER segue na hospedagem atual até lá; como o módulo de Eventos é o marco M5 da Fase 1, a troca já cairia depois dessa data.
 
 ## 7. Riscos
 

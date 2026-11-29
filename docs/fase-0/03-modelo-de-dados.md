@@ -179,7 +179,7 @@ erDiagram
     }
 ```
 
-O ponto da célula no mapa é aproximado (centro do quarteirão), para não expor o endereço do anfitrião ao visitante. O endereço exato só aparece depois que o líder aprova o pedido de participação.
+Na interface, as células se chamam **MER HOME**, com rótulo configurável ([dados iniciais](10-dados-iniciais.md#mer-home)). O ponto da célula no mapa é aproximado (centro do quarteirão), para não expor o endereço do anfitrião ao visitante. O endereço exato só aparece depois que o líder aprova o pedido de participação.
 
 ## 4. Cultos, presença e escalas
 
@@ -551,7 +551,7 @@ O painel não tem tabelas próprias. São visões materializadas, atualizadas to
 | LGPD e auditoria | `consent`, `data_subject_request`, `audit_log`, `file`, `outbox` | 1 |
 | Jornada | `journey_track`, `journey_step`, `journey_enrollment`, `journey_step_progress`, `follow_up_task` | 1 |
 | Cuidado pastoral | `pastoral_contact`, `absence_alert` | 1 |
-| Oração | `prayer_request`, `prayer_reaction`, `testimony` | 1 |
+| Oração | `prayer_request`, `prayer_reaction`, `testimony` | 2 |
 | Aconselhamento | `counseling_request`, `counseling_session`, `pastor_availability` | 2 |
 | Células | `cell_network`, `cell_supervision`, `cell`, `cell_membership`, `cell_meeting`, `cell_join_request` | 1 |
 | Ministérios | `ministry`, `ministry_function`, `ministry_membership` | 1 |

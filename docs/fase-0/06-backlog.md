@@ -1,14 +1,12 @@
 # Fase 0 · 6. Backlog priorizado
 
-A Fase 1 tem 41 histórias em 7 marcos, na ordem em que serão entregues. Cada marco termina em homologação e só segue com a sua aprovação. As Fases 2 e 3 estão em épicos, a detalhar no fim da fase anterior.
+A Fase 1 tem 40 histórias em 7 marcos, na ordem em que serão entregues. Cada marco termina em homologação e só segue com a sua aprovação. As Fases 2 e 3 estão em épicos, a detalhar no fim da fase anterior.
 
 Tamanho relativo: **P** até 2 dias · **M** 3 a 5 dias · **G** mais de uma semana.
 
 ## Itens sem fase no prompt
 
-A seção 9 do prompt não coloca oração, carteirinha, ao vivo, planos de leitura e campanhas em nenhuma fase.
-
-**Proposta** (pergunta 34): oração, carteirinha, ao vivo e planos de leitura entram na Fase 1, porque são baratos e de uso semanal. Campanhas entram na Fase 2, junto com o financeiro completo. O backlog abaixo já segue essa proposta.
+A seção 9 do prompt não colocava oração, carteirinha, ao vivo, planos de leitura e campanhas em nenhuma fase. Decisão (pergunta 34): carteirinha, ao vivo e planos de leitura entram na Fase 1; oração e campanhas entram na Fase 2.
 
 ## Marcos da Fase 1
 
@@ -87,11 +85,12 @@ Como membro, quero cadastrar meu cônjuge e meus filhos, para inscrever a famíl
 - O responsável cadastra dependentes sem e-mail próprio.
 - Uma pessoa pode estar em mais de uma família (filhos de pais separados).
 
-**F1-10 · Importação por planilha** · M
-Como secretaria, quero importar a planilha atual de membros, para não redigitar 90 cadastros.
-- Aceita CSV e XLSX com mapeamento de colunas na tela.
-- Uma prévia mostra erros e possíveis duplicados antes de gravar.
-- A importação pode ser desfeita por inteiro nas primeiras 24 h.
+**F1-10 · Campanha de cadastro** · M
+Como secretaria, quero que os próprios membros se cadastrem com a família pelo celular, para montar o cadastro do zero em poucos domingos.
+- Um link e um QR de cadastro, para projetar no culto e mandar nos grupos, levam ao cadastro com consentimento LGPD.
+- O membro cadastra a si e à família de uma vez; o cadastro leva menos de 3 minutos.
+- A secretaria vê quem se cadastrou, confirma a situação de cada pessoa e corrige dados.
+- Cadastros duplicados (mesmo e-mail ou telefone) vão para revisão antes de gravar.
 
 **F1-11 · Linha do tempo da pessoa** · M
 Como pastor, quero ver a história de cada pessoa num lugar só, para cuidar melhor dela.
@@ -106,6 +105,7 @@ Como visitante, quero deixar meu contato pelo site ou por um QR no culto, para q
 **F1-15 · Cultos fixos** · P
 Como secretaria, quero cadastrar os cultos fixos, para que o sistema gere o calendário e as janelas de check-in.
 - Cada culto fixo gera as ocorrências das próximas 8 semanas, e uma ocorrência pode ser cancelada ou movida.
+- O sistema nasce com a agenda de domingo: Estudo Bíblico às 8h, Café às 9h (sem presença) e Culto às 10h.
 - O link do YouTube pode ser associado a cada culto.
 
 **F1-16 · Presença por QR** · M
@@ -131,8 +131,9 @@ Como membro, quero uma carteirinha no app com QR, para me identificar na recepç
 
 ## M3 · Células e cuidado
 
-**F1-20 · Células e mapa** · M
-Como supervisor, quero a hierarquia de redes, supervisões e células, e um mapa público, para acompanhar e para que visitantes encontrem uma célula.
+**F1-20 · MER HOME e mapa** · M
+Como pastor, quero cadastrar os MER HOME, com a hierarquia quando ela existir, e um mapa público, para acompanhar os grupos e para que visitantes encontrem um.
+- A interface usa o nome "MER HOME", configurável, no lugar de "célula".
 - O líder marca o ponto no mapa; o público vê um ponto aproximado, dia e horário.
 - As telas mostram só os níveis da hierarquia em uso.
 
@@ -149,7 +150,7 @@ Como visitante, quero pedir para participar de uma célula pelo mapa, para ser r
 
 **F1-13 · Trilhas da jornada** · M
 Como pastor, quero configurar as trilhas da jornada e suas etapas, para refletir o caminho da nossa igreja.
-- Trilhas iniciais: visitante, consolidação, batismo, membresia, serviço e liderança, todas editáveis.
+- A trilha inicial é a "Conexão", de 7 etapas ([dados iniciais](10-dados-iniciais.md#trilha-conexão)); outras trilhas podem ser criadas, e todas são editáveis.
 - Cada etapa tem prazo opcional e pode ser concluída por ação manual ou automática (por exemplo, primeira presença em célula).
 
 **F1-14 · Consolidação com prazo e escalonamento** · M
@@ -203,9 +204,9 @@ Como responsável técnico, quero trazer os dados e os endereços do EVENTMER pa
 
 **F1-30 · Contribuição por Pix** · G
 Como membro, quero contribuir por Pix no app, para dar meu dízimo de qualquer lugar.
-- O QR dinâmico do Mercado Pago aparece em menos de 3 segundos.
-- A contribuição só é confirmada pelo webhook com assinatura válida, processado uma única vez.
-- O comprovante chega por push e e-mail e fica no histórico.
+- O QR e o copia e cola aparecem em menos de 3 segundos, com fundo, valor e um identificador único.
+- Se a pergunta 35 for aceita, o QR é gerado na chave CNPJ da igreja, sem intermediador, e a tesouraria confirma numa lista de contribuições aguardando conferência. Senão, o QR é do Mercado Pago, e a confirmação vem do webhook com assinatura válida, processado uma única vez.
+- O comprovante chega por push e e-mail quando a contribuição é confirmada, e fica no histórico.
 
 **F1-31 · Ofertas do culto** · P
 Como tesouraria, quero lançar as ofertas recebidas no culto em dinheiro ou Pix na chave da igreja, para ter o total de entradas no mesmo lugar.
@@ -243,12 +244,6 @@ Como membro, quero seguir um plano de leitura com sequência de dias, para criar
 - Cada dia mostra as referências e abre o texto na NAA ou NVI pela YouVersion ([pesquisa](09-pesquisas.md#bíblia-naa-e-nvi)).
 - A sequência e o dia atual aparecem no início do app.
 
-**F1-39 · Pedidos de oração** · M
-Como membro, quero pedir oração escolhendo quem vê, para compartilhar com segurança.
-- Níveis: mural público, só intercessores, só pastores, anônimo.
-- "Orei por você" avisa o autor sem revelar quem orou, se a pessoa preferir.
-- Pedidos fora do mural são criptografados e protegidos por Row-Level Security.
-
 ## M7 · Painel e site
 
 **F1-40 · Painel de saúde inicial** · M
@@ -275,6 +270,7 @@ Como visitante, quero conhecer a igreja pelo site, para saber onde e quando ir.
 | Secretaria | Modelos de documento, cartas, declarações, atas, alerta de vencimento |
 | Cursos e EBD | Turmas, aulas, presença, avaliações e certificado |
 | Aconselhamento | Agenda pastoral, pedido pelo app, registro criptografado |
+| Oração | Pedidos com níveis de privacidade (mural, intercessores, pastores, anônimo), "orei por você", testemunhos |
 | WhatsApp oficial | Cloud API com modelos aprovados pela Meta |
 
 ## Fase 3 · Inteligência (épicos)

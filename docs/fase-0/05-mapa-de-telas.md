@@ -26,7 +26,7 @@ flowchart TB
     T1 --> T1b["Minha próxima escala"]
     T1 --> T1c["Avisos do ministério e da célula"]
     T1 --> T1d["Devocional do dia"]
-    T1 --> T1e["Mural de oração"]
+    T1 --> T1e["Mural de oração<br/>Fase 2"]
 
     T2 --> T2a["Cultos"]
     T2 --> T2b["Eventos e meus ingressos"]
@@ -44,8 +44,8 @@ flowchart TB
 
     T5 --> T5a["Perfil e família"]
     T5 --> T5b["Carteirinha"]
-    T5 --> T5c["Minha célula · ministérios"]
-    T5 --> T5d["Meus pedidos de oração"]
+    T5 --> T5c["Meu MER HOME · ministérios"]
+    T5 --> T5d["Meus pedidos de oração<br/>Fase 2"]
     T5 --> T5e["Kids: filhos e pré-check-in"]
     T5 --> T5f["Aconselhamento"]
     T5 --> T5g["Notificações · privacidade e dados"]
@@ -95,7 +95,7 @@ flowchart LR
     H -- sim --> F
     H -- "não · 5 dias" --> I["Sobe para o pastor"]
     I --> F
-    F --> J["Próximas etapas:<br/>célula · batismo · membresia"]
+    F --> J["Próximas etapas da trilha Conexão:<br/>Café · MER HOME · Estudo Bíblico ·<br/>batismo · membresia · servir"]
 ```
 
 ## Fluxo 2. Relatório de célula em menos de 1 minuto
@@ -131,7 +131,7 @@ flowchart LR
 
 ## Fluxo 4. Contribuição por Pix
 
-O membro escolhe fundo e valor, recebe o QR dinâmico e o copia e cola, paga no app do banco e recebe o comprovante quando o provedor confirma. O diagrama de sequência está na [arquitetura](02-arquitetura.md#fluxo-contribuição-por-pix-fase-1). Na Fase 2, a mesma tela oferece "tornar mensal" pelo Pix Automático.
+O membro escolhe fundo e valor, recebe o QR e o copia e cola, paga no app do banco e recebe o comprovante quando o pagamento é confirmado. Se a pergunta 35 for aceita, o QR é gerado na própria chave CNPJ da igreja, sem taxa, e quem confirma é a tesouraria, pelo extrato ([ADR 0011](../adr/0011-pix-na-chave-cnpj.md)). Caso contrário, vale o fluxo com o Mercado Pago descrito na [arquitetura](02-arquitetura.md#fluxo-contribuição-por-pix-fase-1). Na Fase 2, a confirmação fica automática, e a mesma tela oferece "tornar mensal" pelo Pix Automático.
 
 ## Fluxo 5. Despesa com aprovação
 

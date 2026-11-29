@@ -9,7 +9,7 @@ A igreja tem contas no Mercado Pago, no PagSeguro (PagBank) e no Itaú. O prompt
 ## Decisão
 
 - Interface única `PaymentProvider` com `create_pix_charge`, `create_card_charge`, `create_recurring_authorization`, `cancel`, `refund` e `parse_webhook`. Cada provedor é um adaptador.
-- **Fase 1:** Pix com QR dinâmico pelo Mercado Pago, confirmado por webhook com verificação de assinatura.
+- **Fase 1:** Pix com QR dinâmico pelo Mercado Pago, confirmado por webhook com verificação de assinatura. Se o [ADR 0011](0011-pix-na-chave-cnpj.md) for aceito, as contribuições usam o QR na chave CNPJ, sem intermediador, e o Mercado Pago fica só para ingresso de evento pago.
 - **Fase 2:** cartão pelo Mercado Pago, PagBank como segundo provedor, conciliação Itaú por OFX ou API e Pix Automático pelo provedor que o oferecer por API. Hoje o candidato é o Itaú (pergunta 32).
 - Toda cobrança nasce como `payment_intent` no nosso banco e só vira lançamento financeiro quando o webhook confirma. O webhook é idempotente pela chave do provedor.
 - Nenhum dado de cartão passa pelo nosso servidor: o cartão é tokenizado no navegador pelo SDK do provedor.
