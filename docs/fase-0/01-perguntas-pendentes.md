@@ -1,6 +1,6 @@
 # Fase 0 · 1. Perguntas pendentes
 
-Atualizado em 28/11/2026. Todos os padrões propostos foram aprovados. Restam 19 perguntas abertas, marcadas com ⏳, três delas novas. Nenhuma impede os demais artefatos da Fase 0, que usam marcadores no lugar das respostas.
+Atualizado em 28/11/2026. Todos os padrões propostos foram aprovados. Restam 20 perguntas abertas, marcadas com ⏳, quatro delas novas. Nenhuma impede os demais artefatos da Fase 0, que usam marcadores no lugar das respostas.
 
 Legenda: ✅ respondida · ⏳ aberta · 🆕 nova, surgiu na leitura do EVENTMER ou na pesquisa.
 
@@ -28,7 +28,7 @@ Legenda: ✅ respondida · ⏳ aberta · 🆕 nova, surgiu na leitura do EVENTME
 14. ⏳ **Conta de recebimento.** Em qual instituição está a chave Pix (CNPJ) onde cai o dízimo hoje? A conta do Itaú é a principal?
 15. ⏳ **Prestação de contas.** O exercício segue o ano civil? Com que frequência o estatuto exige assembleia?
 16. ✅ **Cartão:** só Pix na Fase 1 e cartão na Fase 2.
-32. 🆕 ⏳ **Pix pelo Itaú.** Dos três provedores da igreja, o Itaú é o único com Pix Automático por API confirmado em página oficial ([detalhes](09-pesquisas.md#pix-automatico)). Pergunte ao gerente PJ quanto custam a API Pix (cobrança com QR dinâmico) e a adesão ao Pix Automático, e o que é preciso para contratar.
+32. 🆕 ⏳ **Pix pelo Itaú.** Dos três provedores da igreja, o Itaú é o único com Pix Automático por API confirmado em página oficial ([detalhes](09-pesquisas.md#pix-automático)). Pergunte ao gerente PJ quanto custam a API Pix (cobrança com QR dinâmico) e a adesão ao Pix Automático, e o que é preciso para contratar.
 
 ## D. Infraestrutura e contas
 
@@ -56,3 +56,5 @@ Legenda: ✅ respondida · ⏳ aberta · 🆕 nova, surgiu na leitura do EVENTME
 30. ⏳ **Troca do EVENTMER.** Os links públicos estão em `cantemos-frontend.vercel.app`, e o CANTEMOS 2026 já aconteceu em 19/11. Falta saber se há outro evento com inscrição aberta antes da troca.
 33. 🆕 ⏳ **Permanência mínima no check-in em um toque.** O navegador não lê a localização com o app fechado, então o toque da Fase 1 não consegue medir os 15 minutos de permanência ([arquitetura](02-arquitetura.md#fluxo-check-in-em-um-toque-fase-1)).
     **Padrão proposto:** na Fase 1, o toque vale dentro do raio e da janela do culto; a permanência mínima só se aplica ao check-in automático da Fase 2.
+34. 🆕 ⏳ **Itens sem fase.** A seção 9 do prompt não coloca oração, carteirinha, ao vivo, planos de leitura e campanhas em nenhuma fase.
+    **Padrão proposto:** oração, carteirinha, ao vivo e planos de leitura na Fase 1, por serem baratos e de uso semanal; campanhas na Fase 2, com o financeiro ([backlog](06-backlog.md#itens-sem-fase-no-prompt)).

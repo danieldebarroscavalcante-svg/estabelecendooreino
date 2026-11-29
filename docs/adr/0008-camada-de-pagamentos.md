@@ -4,7 +4,7 @@ Status: Aceito · Data: 2026-11-28
 
 ## Contexto
 
-A igreja tem contas no Mercado Pago, no PagSeguro (PagBank) e no Itaú. O prompt pede começar pelo Mercado Pago e usar o Itaú na conciliação. A pesquisa da Fase 0 ([detalhes](../fase-0/09-pesquisas.md#pix-automatico)) achou Pix Automático por API confirmado só no Itaú; para o Mercado Pago e o PagBank não encontrei confirmação.
+A igreja tem contas no Mercado Pago, no PagSeguro (PagBank) e no Itaú. O prompt pede começar pelo Mercado Pago e usar o Itaú na conciliação. A pesquisa da Fase 0 ([detalhes](../fase-0/09-pesquisas.md#pix-automático)) achou Pix Automático por API confirmado só no Itaú; para o Mercado Pago e o PagBank não encontrei confirmação.
 
 ## Decisão
 

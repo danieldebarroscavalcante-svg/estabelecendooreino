@@ -535,7 +535,7 @@ erDiagram
     }
 ```
 
-Fora do diagrama: `devotional`, `news_post`, `public_page` (páginas do site em blocos `jsonb`) e `bible_version` (versões e licença; o texto só entra em `bible_verse` com licença, ver [pesquisa](09-pesquisas.md#biblia-naa-e-nvi)).
+Fora do diagrama: `devotional`, `news_post`, `public_page` (páginas do site em blocos `jsonb`) e `bible_version` (versões e licença; o texto só entra em `bible_verse` com licença, ver [pesquisa](09-pesquisas.md#bíblia-naa-e-nvi)).
 
 ## 12. Painel de saúde
 

@@ -17,6 +17,6 @@ O EVENTMER roda em MySQL 8 (Aiven, plano gratuito com 1 GB). O sistema novo prec
 
 ## Consequências
 
-- O EVENTMER precisa de um script de migração MySQL para PostgreSQL, testado em homologação ([análise](../fase-0/08-analise-eventmer.md#5-migracao-do-banco)).
+- O EVENTMER precisa de um script de migração MySQL para PostgreSQL, testado em homologação ([análise](../fase-0/08-analise-eventmer.md#5-migração-do-banco)).
 - O índice parcial resolve o "check-in único" que o EVENTMER faz com `UPDATE ... WHERE status='valid'`.
 - O PostgreSQL 16 tem suporte da comunidade até novembro de 2028. A troca de versão maior entra no plano de manutenção de 2028.
