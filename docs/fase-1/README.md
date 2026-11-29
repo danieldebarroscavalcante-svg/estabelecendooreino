@@ -34,7 +34,7 @@ Números: 473 testes no backend com 92% de cobertura; lint e tipos limpos no web
 O guia completo está em [`docs/operacao/implantacao.md`](../operacao/implantacao.md). A igreja precisa providenciar:
 
 1. VPS KVM 2: já contratada. Falta passar o acesso root a quem fará a instalação.
-2. Criar a conta na Cloudflare ([passo a passo](../operacao/contas.md#cloudflare-r2)).
+2. ✅ Cloudflare R2 (29/11/2026): conta criada, bucket `mer-backups` com regra de apagar após 30 dias e chave de acesso só de leitura e gravação nele. Falta confirmar o bucket `mer-arquivos`, necessário só no M2.
 3. Criar o alias `nao-responda@estabelecendooreino.com` na caixa `contato@`.
 4. Opcional: credencial do login com Google.
 5. No GitHub, criar os ambientes, os segredos e a proteção da `main` ([passo a passo](../operacao/contas.md#github)).
