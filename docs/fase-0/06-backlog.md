@@ -222,8 +222,9 @@ Como líder, quero mandar avisos para a minha célula ou ministério, para comun
 
 **F1-34 · E-mail transacional** · P
 Como sistema, quero enviar e-mails pelo domínio `estabelecendooreino.com`, para que códigos de login cheguem na caixa de entrada.
-- Envio pela Hostinger ou pelo SES, conforme a pergunta 31, trocável por configuração ([ADR 0010](../adr/0010-email-transacional.md)).
-- Códigos de login passam na frente dos avisos em massa, e o envio em massa fica abaixo de 70% do limite diário da caixa.
+- Envio pela Hostinger como `nao-responda@`, alias da `contato@`, com o SES pronto como alternativa por configuração ([ADR 0010](../adr/0010-email-transacional.md)).
+- Um teste em produção confirma que o SMTP aceita o alias como remetente.
+- Códigos de login passam na frente dos avisos em massa, e o sistema envia no máximo 1.500 e-mails por dia, metade do limite da caixa.
 - SPF, DKIM e DMARC conferidos; endereços que voltam são marcados como inválidos.
 
 **F1-35 · Mensagens e anotações** · M

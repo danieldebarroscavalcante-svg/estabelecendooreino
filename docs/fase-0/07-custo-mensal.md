@@ -10,14 +10,14 @@ Câmbio usado: US$ 1 = R$ 5,50; ajuste pela cotação do dia. Preços consultado
 |---|---|---|
 | VPS Hostinger KVM 2 | R$ 42,99 | Plano de 24 meses (R$ 1.031,76 à vista); renova a R$ 77,99 |
 | Domínio `estabelecendooreino.com` | R$ 0 | Já registrado; a renovação é um custo que a igreja já tem |
-| E-mail | R$ 0 | Caixa no plano de e-mail atual da Hostinger, se for Business. No plano gratuito, Amazon SES a cerca de R$ 2,75 (5.000 e-mails por mês × US$ 0,10 por mil) |
+| E-mail | R$ 0 | Hostinger Business Premium que a igreja já tem, com o alias `nao-responda@` |
 | Cloudflare R2 | R$ 0 | Até 10 GB no plano gratuito; o primeiro ano deve usar 3 a 4 GB (backups de 30 dias, áudios e esboços das mensagens, fotos) |
 | Push (FCM e Web Push) | R$ 0 | Gratuitos |
 | Login com Google | R$ 0 | Gratuito |
 | Sentry e monitor de disponibilidade | R$ 0 | Planos gratuitos; o EVENTMER já usa o UptimeRobot |
 | GitHub Actions e Container Registry | R$ 0 | Dentro da cota gratuita, com limpeza de imagens antigas |
 | Mapas (OpenStreetMap) e CEP (ViaCEP) | R$ 0 | Volume baixo, dentro das regras de uso gratuito |
-| **Total fixo** | **R$ 42,99** | **R$ 77,99 depois da renovação da VPS**; R$ 2,75 a mais se o e-mail for pelo SES |
+| **Total fixo** | **R$ 42,99** | **R$ 77,99 depois da renovação da VPS** |
 
 ## Custos proporcionais ao uso
 
@@ -43,6 +43,6 @@ As taxas de Pix tendem a ser o maior custo do sistema. Por isso vale a comparaç
 
 - **Memória da VPS:** se a folga cair abaixo de 1 GB, a primeira medida é desligar a homologação fora de uso; a segunda é passar para a KVM 4 ([ADR 0005](../adr/0005-implantacao-na-vps.md)).
 - **R2:** passa de 10 GB quando a biblioteca de mensagens crescer. Um ano de áudios semanais ocupa cerca de 1,6 GB (52 mensagens de 30 MB).
-- **E-mail:** se o envio passar de 70% do limite diário da caixa da Hostinger, o sistema passa para o SES, que custa menos de R$ 10 por mês nesse volume.
+- **E-mail:** se o sistema passar do teto de 1.500 envios por dia, passa para o SES, que custa menos de R$ 10 por mês nesse volume.
 
 Para comparação, entre as referências de mercado só o Amosh publica preço: de R$ 29,90 a R$ 329,90 por mês.

@@ -55,7 +55,7 @@ Pesquisado em 29/11/2026. Segundo a central de ajuda da Hostinger, o limite de e
 
 Cada mensagem aceita até 100 destinatários. A Hostinger avisa que os limites podem mudar sem aviso; confira no painel. Na VPS, a porta 25 é bloqueada, então o envio usa as portas 465 ou 587 ([porta 25 na VPS](https://www.hostinger.com/support/7854530-is-smtp-port-25-blocked-on-vps/)).
 
-Para o sistema, que deve enviar uns 170 e-mails por dia em média e 270 num aviso geral, os planos Business sobram. O gratuito não comporta um aviso geral somado aos códigos de login do mesmo dia.
+A igreja tem o Business Premium. Um alias envia pela caixa a que pertence, então divide os 3.000 envios diários dela. O sistema deve enviar uns 170 e-mails por dia em média e 270 num aviso geral, bem abaixo do teto de 1.500 que o [ADR 0010](../adr/0010-email-transacional.md) reserva para ele.
 
 ## VPS Hostinger KVM 2
 

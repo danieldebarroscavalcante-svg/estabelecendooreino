@@ -1,10 +1,10 @@
 # Fase 0 · Planejamento
 
-Os oito artefatos da Fase 0 estão prontos para a sua revisão. A Fase 1 começa quando você aprovar a fase. As perguntas ainda abertas não impedem o começo, mas a 31 (plano do e-mail da Hostinger) precisa de resposta até o fim do marco M1, porque o login por código depende do e-mail.
+Os oito artefatos da Fase 0 estão prontos para a sua revisão. A Fase 1 começa quando você aprovar a fase. As perguntas ainda abertas não impedem o começo da Fase 1; cada uma tem o marco em que precisa estar respondida.
 
 | # | Artefato | Resumo |
 |---|---|---|
-| 1 | [Perguntas pendentes](01-perguntas-pendentes.md) | 34 perguntas: 15 respondidas, 19 abertas, sendo 4 novas com padrão proposto |
+| 1 | [Perguntas pendentes](01-perguntas-pendentes.md) | 34 perguntas: 18 respondidas e 16 abertas, sendo 3 delas novas |
 | 2 | [Arquitetura](02-arquitetura.md) e [ADRs](../adr/README.md) | Um app Next.js, API FastAPI modular, Celery, PostgreSQL e Redis numa VPS; 10 ADRs |
 | 3 | [Modelo de dados](03-modelo-de-dados.md) | 120 tabelas em 12 domínios, com um diagrama por domínio |
 | 4 | [Matriz de permissões](04-matriz-de-permissoes.md) | 12 papéis × 35 linhas de módulo e ação, com escopo |
@@ -16,6 +16,5 @@ Os oito artefatos da Fase 0 estão prontos para a sua revisão. A Fase 1 começa
 
 ## Para aprovar a Fase 0
 
-1. Responder às perguntas 31 a 34: a 31 pede o plano do e-mail da Hostinger; as outras têm padrão proposto, e basta "ok".
-2. Responder à pergunta 2 (endereço do templo).
-3. Aprovar a Fase 0. O primeiro marco da Fase 1 (M1, fundação) começa a partir daí.
+1. Dizer "ok" ou ajustar as perguntas 33 e 34, que têm padrão proposto.
+2. Aprovar a Fase 0. O primeiro marco da Fase 1 (M1, fundação) começa a partir daí.
