@@ -1,0 +1,74 @@
+# Ambiente local completo com dados fictícios: docker compose up --build
+# Abre em http://localhost:3000. Os códigos de acesso aparecem em: docker compose logs -f worker
+name: mer-dev
+
+x-api: &api
+  build: ./backend
+  image: mer-api:dev
+  environment: &api-env
+    MER_ENVIRONMENT: development
+    MER_DATABASE_URL: postgresql+psycopg://mer:mer@db:5432/mer
+    MER_REDIS_URL: redis://redis:6379/0
+    MER_PUBLIC_URL: http://localhost:3000
+    MER_EMAIL_BACKEND: console
+  depends_on: &api-deps
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_started
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mer
+      POSTGRES_PASSWORD: mer
+      POSTGRES_DB: mer
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mer -d mer"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+
+  migrate:
+    <<: *api
+    command: sh -c "alembic upgrade head && python -m app.cli seed && python -m app.cli seed-demo"
+
+  api:
+    <<: *api
+    depends_on:
+      <<: *api-deps
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *api
+    command: celery -A app.workers.celery_app worker --beat --loglevel=INFO --concurrency=2
+    healthcheck:
+      disable: true
+    depends_on:
+      <<: *api-deps
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build: ./web
+    image: mer-web:dev
+
+  proxy:
+    image: caddy:2-alpine
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./infra/caddy/Caddyfile.dev:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - api
+      - web
+
+volumes:
+  db-data:

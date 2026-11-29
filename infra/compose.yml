@@ -1,0 +1,110 @@
+# Mesmo arquivo para produção e homologação, cada uma com sua pasta e seus .env:
+#   /srv/mer/prod: docker compose -p mer-prod up -d
+#   /srv/mer/hml:  docker compose -p mer-hml  up -d
+# Limites de memória do ADR 0005; os valores da homologação ficam no .env dela.
+
+x-app: &app
+  image: ${REGISTRY}/mer-api:${IMAGE_TAG}
+  restart: unless-stopped
+  env_file: app.env
+  depends_on: &app-deps
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_started
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    command: >
+      postgres -c shared_buffers=${PG_SHARED_BUFFERS:-384MB} -c effective_cache_size=${PG_CACHE_SIZE:-1GB}
+      -c work_mem=8MB -c maintenance_work_mem=64MB -c max_connections=60
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    mem_limit: ${PG_MEM:-1536m}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --maxmemory ${REDIS_MAXMEMORY:-96mb} --maxmemory-policy noeviction --save "" --appendonly no
+    mem_limit: ${REDIS_MEM:-128m}
+
+  migrate:
+    <<: *app
+    restart: "no"
+    command: sh -c "alembic upgrade head && python -m app.cli seed"
+    healthcheck:
+      disable: true
+
+  api:
+    <<: *app
+    mem_limit: ${API_MEM:-512m}
+    depends_on:
+      <<: *app-deps
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      default:
+      edge:
+        aliases:
+          - ${ENV_NAME}-api
+
+  worker:
+    <<: *app
+    command: celery -A app.workers.celery_app worker --loglevel=INFO --concurrency=${WORKER_CONCURRENCY:-2}
+    mem_limit: ${WORKER_MEM:-384m}
+    healthcheck:
+      disable: true
+    depends_on:
+      <<: *app-deps
+      migrate:
+        condition: service_completed_successfully
+
+  beat:
+    <<: *app
+    command: celery -A app.workers.celery_app beat --loglevel=INFO --schedule /tmp/celerybeat-schedule
+    mem_limit: ${BEAT_MEM:-128m}
+    healthcheck:
+      disable: true
+
+  web:
+    image: ${REGISTRY}/mer-web:${IMAGE_TAG}
+    restart: unless-stopped
+    mem_limit: ${WEB_MEM:-512m}
+    networks:
+      edge:
+        aliases:
+          - ${ENV_NAME}-web
+
+  # Backup diário criptografado para o R2 (ADR 0006). Roda pelo cron da VPS:
+  #   docker compose -p mer-prod --profile ferramentas run --rm backup
+  backup:
+    image: ${REGISTRY}/mer-backup:${IMAGE_TAG}
+    profiles: ["ferramentas"]
+    env_file: backup.env
+    environment:
+      ENV_NAME: ${ENV_NAME}
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+    depends_on:
+      db:
+        condition: service_healthy
+
+networks:
+  edge:
+    external: true
+
+volumes:
+  db-data:

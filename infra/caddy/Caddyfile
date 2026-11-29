@@ -1,0 +1,37 @@
+# Proxy compartilhado da VPS (ADR 0005). HTTPS automático pelo Let's Encrypt.
+{
+	email contato@estabelecendooreino.com
+}
+
+(comum) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+}
+
+www.estabelecendooreino.com {
+	redir https://estabelecendooreino.com{uri} permanent
+}
+
+estabelecendooreino.com {
+	import comum
+	handle /api/v1/* {
+		reverse_proxy prod-api:8000
+	}
+	handle {
+		reverse_proxy prod-web:3000
+	}
+}
+
+hml.estabelecendooreino.com {
+	import comum
+	header X-Robots-Tag "noindex, nofollow"
+	handle /api/v1/* {
+		reverse_proxy hml-api:8000
+	}
+	handle {
+		reverse_proxy hml-web:3000
+	}
+}

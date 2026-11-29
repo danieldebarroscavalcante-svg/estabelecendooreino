@@ -46,6 +46,39 @@ def bootstrap_admin(email: str, name: str) -> None:
     print(f"Pastor presidente criado: {email}. No primeiro acesso, o sistema pede a verificação em duas etapas.")
 
 
+DEMO_PEOPLE = [
+    # e-mail, nome, situação, papel
+    ("pastor.demo@exemplo.com", "Pastor Demo", "membro", "senior_pastor"),
+    ("secretaria.demo@exemplo.com", "Ana Demo", "membro", "secretary"),
+    ("admin.demo@exemplo.com", "Carlos Demo", "membro", "tech_admin"),
+    ("membro.demo@exemplo.com", "Bruna Demo", "membro", None),
+    ("visitante.demo@exemplo.com", "Diego Demo", "visitante", None),
+]
+
+
+def seed_demo() -> None:
+    """Fictitious people for local development. Refuses to run anywhere else."""
+    if get_settings().environment != "development":
+        sys.exit("seed-demo só roda em desenvolvimento.")
+    from app.modules.access.models import Role, RoleAssignment
+
+    with new_session() as db:
+        for email, name, status, role_key in DEMO_PEOPLE:
+            if identity.get_account_by_email(db, email) is not None:
+                continue
+            person = people.create_person(db, full_name=name, email=email, status_key=status)
+            account = UserAccount(person_id=person.id, email=email)
+            db.add(account)
+            db.flush()
+            privacy.accept_documents(db, person.id, [d.id for d in privacy.current_documents(db)], ip=None, user_agent=None)
+            privacy.set_consent(db, person_id=person.id, purpose="participacao", granted=True, given_by_person_id=person.id, actor_account_id=None)
+            if role_key:
+                role = db.query(Role).filter_by(key=role_key).one()
+                db.add(RoleAssignment(account_id=account.id, role_id=role.id, scope_type="church", status="active"))
+        db.commit()
+    print("Pessoas fictícias criadas. Entre com, por exemplo, pastor.demo@exemplo.com; o código aparece no log do worker.")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -53,11 +86,14 @@ def main(argv: list[str] | None = None) -> None:
     boot = sub.add_parser("bootstrap-admin", help="cria o primeiro pastor presidente")
     boot.add_argument("--email", required=True)
     boot.add_argument("--name", required=True)
+    sub.add_parser("seed-demo", help="cria pessoas fictícias (só em desenvolvimento)")
     args = parser.parse_args(argv)
     if args.command == "seed":
         seed()
     elif args.command == "bootstrap-admin":
         bootstrap_admin(args.email, args.name)
+    elif args.command == "seed-demo":
+        seed_demo()
 
 
 if __name__ == "__main__":

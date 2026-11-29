@@ -1,0 +1,9 @@
+# Igual à produção: /api/v1 vai para a API, o resto para o Next.js.
+:3000 {
+	handle /api/v1/* {
+		reverse_proxy api:8000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

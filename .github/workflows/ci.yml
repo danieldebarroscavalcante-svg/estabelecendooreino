@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (lint, testes, migrations)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: mer
+          POSTGRES_PASSWORD: mer
+          POSTGRES_DB: mer_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U mer -d mer_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      MER_TEST_DATABASE_URL: postgresql+psycopg://mer:mer@127.0.0.1:5432/mer_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.11.32"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - name: Testes (inclui a matriz de permissões célula a célula e a arquitetura dos módulos)
+        run: uv run pytest --cov --cov-report=term-missing:skip-covered --cov-fail-under=85
+      - name: Migrations descem e sobem de novo
+        env:
+          MER_DATABASE_URL: postgresql+psycopg://mer:mer@127.0.0.1:5432/mer_test
+        run: uv run alembic downgrade base && uv run alembic upgrade head
+
+  web:
+    name: Web (lint, tipos, contraste, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Contraste WCAG AA dos tokens
+        run: npm test
+      - run: npm run build
