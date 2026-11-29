@@ -131,7 +131,7 @@ flowchart LR
 
 ## Fluxo 4. Contribuição por Pix
 
-O membro escolhe fundo e valor, recebe o QR e o copia e cola, paga no app do banco e recebe o comprovante quando o pagamento é confirmado. Se a pergunta 35 for aceita, o QR é gerado na própria chave CNPJ da igreja, sem taxa, e quem confirma é a tesouraria, pelo extrato ([ADR 0011](../adr/0011-pix-na-chave-cnpj.md)). Caso contrário, vale o fluxo com o Mercado Pago descrito na [arquitetura](02-arquitetura.md#fluxo-contribuição-por-pix-fase-1). Na Fase 2, a confirmação fica automática, e a mesma tela oferece "tornar mensal" pelo Pix Automático.
+O membro escolhe fundo e valor, recebe o QR e o copia e cola, paga no app do banco e recebe o comprovante quando o pagamento é confirmado. O QR é gerado na própria chave CNPJ da igreja, sem taxa, e quem confirma é a tesouraria, pelo extrato ([ADR 0011](../adr/0011-pix-na-chave-cnpj.md)). Na Fase 2, a confirmação fica automática, e a mesma tela oferece "tornar mensal" pelo Pix Automático.
 
 ## Fluxo 5. Despesa com aprovação
 

@@ -98,7 +98,7 @@ O navegador não lê a localização com o app fechado, então não há como med
 
 **Proposta** (pergunta 33): na Fase 1, o toque vale dentro do raio e da janela, e a permanência mínima só se aplica ao check-in automático da Fase 2, que recebe os eventos de entrada e saída do perímetro. O líder continua podendo corrigir qualquer presença.
 
-## Fluxo: contribuição por Pix (Fase 1)
+## Fluxo: pagamento por provedor
 
 ```mermaid
 sequenceDiagram
@@ -107,21 +107,21 @@ sequenceDiagram
     participant API
     participant MP as Mercado Pago
     participant W as worker
-    Mb->>App: dízimo de R$ 150
-    App->>API: POST /giving/intents
+    Mb->>App: ingresso de R$ 50
+    App->>API: POST /events/orders
     API->>MP: cria cobrança Pix (QR dinâmico)
     MP-->>API: QR e código copia e cola
     API-->>App: mostra QR e copia e cola
     Mb->>MP: paga no app do banco
     MP->>API: webhook (assinatura verificada)
     API->>API: confirma pela consulta ao provedor (idempotente)
-    API->>W: outbox: contribuição confirmada
+    API->>W: outbox: pagamento confirmado
     W-->>Mb: push e e-mail com o comprovante
 ```
 
 A contribuição só vira lançamento quando o provedor confirma. O valor exibido ao membro nunca é a prova de pagamento ([ADR 0008](../adr/0008-camada-de-pagamentos.md)).
 
-Este fluxo vale se as contribuições passarem pelo Mercado Pago. A proposta da pergunta 35 troca os passos com o provedor por um QR gerado na própria chave CNPJ, e a confirmação passa a ser da tesouraria, pelo extrato, até a Fase 2 automatizar ([ADR 0011](../adr/0011-pix-na-chave-cnpj.md)).
+Este é o fluxo dos pagamentos que passam por provedor, como ingresso de evento pago. As contribuições usam um QR gerado na própria chave CNPJ, sem provedor, e a confirmação é da tesouraria, pelo extrato, até a Fase 2 automatizar ([ADR 0011](../adr/0011-pix-na-chave-cnpj.md)).
 
 ## Implantação
 

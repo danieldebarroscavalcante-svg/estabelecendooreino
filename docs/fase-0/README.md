@@ -1,10 +1,10 @@
 # Fase 0 · Planejamento
 
-Os oito artefatos da Fase 0 estão prontos para a sua revisão. A Fase 1 começa quando você aprovar a fase. As perguntas ainda abertas não impedem o começo da Fase 1; cada uma tem o marco em que precisa estar respondida.
+Fase 0 aprovada em 29/11/2026. As duas perguntas ainda abertas não impedem a Fase 1: a 14 (CNPJ e banco da chave Pix) é necessária no marco M6, e a 32 (custos do Itaú), antes da Fase 2.
 
 | # | Artefato | Resumo |
 |---|---|---|
-| 1 | [Perguntas pendentes](01-perguntas-pendentes.md) | 35 perguntas: 32 respondidas e 3 abertas |
+| 1 | [Perguntas pendentes](01-perguntas-pendentes.md) | 35 perguntas: 33 respondidas e 2 abertas |
 | 2 | [Arquitetura](02-arquitetura.md) e [ADRs](../adr/README.md) | Um app Next.js, API FastAPI modular, Celery, PostgreSQL e Redis numa VPS; 11 ADRs |
 | 3 | [Modelo de dados](03-modelo-de-dados.md) | 120 tabelas em 12 domínios, com um diagrama por domínio |
 | 4 | [Matriz de permissões](04-matriz-de-permissoes.md) | 12 papéis × 35 linhas de módulo e ação, com escopo |
@@ -15,10 +15,3 @@ Os oito artefatos da Fase 0 estão prontos para a sua revisão. A Fase 1 começa
 | — | [Pesquisas](09-pesquisas.md) | Pix Automático, taxas, licenças da NAA e da NVI, preço da VPS, e-mail da Hostinger |
 | — | [Dados iniciais](10-dados-iniciais.md) | Agenda de domingo, ministérios, MER HOME, trilha Conexão, Kids e contas a criar |
 
-## Para aprovar a Fase 0
-
-1. Conferir o CNPJ e dizer em qual banco está a chave Pix (pergunta 14).
-2. Dizer "ok" ou ajustar a pergunta 35 (Pix na chave CNPJ, sem intermediador).
-3. Aprovar a Fase 0.
-
-A pergunta 32 (custos do Itaú) só precisa de resposta antes da Fase 2. O primeiro marco da Fase 1 (M1, fundação) começa a partir daí.

@@ -1,6 +1,6 @@
 # Fase 0 · 1. Perguntas pendentes
 
-Atualizado em 29/11/2026. São 35 perguntas: 32 respondidas e 3 abertas, marcadas com ⏳. Os valores configurados a partir das respostas estão em [`10-dados-iniciais.md`](10-dados-iniciais.md).
+Atualizado em 29/11/2026. São 35 perguntas: 33 respondidas e 2 abertas, marcadas com ⏳. A Fase 0 foi aprovada em 29/11/2026. Os valores configurados a partir das respostas estão em [`10-dados-iniciais.md`](10-dados-iniciais.md).
 
 Legenda: ✅ respondida · ⏳ aberta · 🆕 surgiu durante a Fase 0.
 
@@ -8,8 +8,8 @@ Legenda: ✅ respondida · ⏳ aberta · 🆕 surgiu durante a Fase 0.
 
 14. ⏳ **CNPJ e banco da chave Pix.** A chave informada é o CNPJ 32.074.447/0001-16, mas o número não passa na verificação dos dígitos da Receita: com os 12 primeiros dígitos, os dois últimos deveriam ser outros. Confira o CNPJ no cartão CNPJ da igreja e diga em qual banco a chave está cadastrada.
 32. 🆕 ⏳ **Pix pelo Itaú.** Pergunte ao gerente PJ quanto custam a API Pix e a adesão ao Pix Automático, e o que é preciso para contratar. Precisa de resposta só antes da Fase 2.
-35. 🆕 ⏳ **Pix sem intermediador.** O Mercado Pago confirma o pagamento sozinho, mas cobra de 0,49% a 0,99% por transação: até R$ 99 a cada R$ 10.000, mais que o dobro do custo fixo do sistema. O app pode gerar o QR na própria chave CNPJ, sem taxa, com a tesouraria confirmando pelo extrato até a Fase 2 automatizar ([ADR 0011](../adr/0011-pix-na-chave-cnpj.md)).
-    **Padrão proposto:** contribuições pelo QR na chave CNPJ, sem intermediador; Mercado Pago só para ingresso de evento pago e cartão.
+
+A pergunta 14 precisa de resposta antes do marco M6, que traz as contribuições.
 
 ## A. Para destravar a Fase 0
 
@@ -34,6 +34,7 @@ Legenda: ✅ respondida · ⏳ aberta · 🆕 surgiu durante a Fase 0.
 13. ✅ **Tesouraria:** planilha. Ela serve de base para o plano de contas na Fase 2.
 15. ✅ **Exercício:** janeiro a dezembro. Proposta: relatório anual para a assembleia.
 16. ✅ **Cartão:** só na Fase 2.
+35. ✅ **Pix sem intermediador:** contribuições pelo QR gerado na chave CNPJ, com a tesouraria confirmando pelo extrato até a Fase 2 automatizar; Mercado Pago só para ingresso de evento pago e cartão ([ADR 0011](../adr/0011-pix-na-chave-cnpj.md)).
 
 ## D. Infraestrutura e contas
 

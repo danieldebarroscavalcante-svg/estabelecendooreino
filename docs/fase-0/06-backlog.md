@@ -205,7 +205,7 @@ Como responsável técnico, quero trazer os dados e os endereços do EVENTMER pa
 **F1-30 · Contribuição por Pix** · G
 Como membro, quero contribuir por Pix no app, para dar meu dízimo de qualquer lugar.
 - O QR e o copia e cola aparecem em menos de 3 segundos, com fundo, valor e um identificador único.
-- Se a pergunta 35 for aceita, o QR é gerado na chave CNPJ da igreja, sem intermediador, e a tesouraria confirma numa lista de contribuições aguardando conferência. Senão, o QR é do Mercado Pago, e a confirmação vem do webhook com assinatura válida, processado uma única vez.
+- O QR é gerado na chave CNPJ da igreja, sem intermediador, e a tesouraria confirma numa lista de contribuições aguardando conferência ([ADR 0011](../adr/0011-pix-na-chave-cnpj.md)).
 - O comprovante chega por push e e-mail quando a contribuição é confirmada, e fica no histórico.
 
 **F1-31 · Ofertas do culto** · P

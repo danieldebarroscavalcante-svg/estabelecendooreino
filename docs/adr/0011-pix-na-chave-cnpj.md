@@ -1,6 +1,6 @@
 # 0011. Contribuições por Pix na chave CNPJ, sem intermediador
 
-Status: Proposto (pergunta 35) · Data: 2026-11-29
+Status: Aceito (pergunta 35) · Data: 2026-11-29
 
 ## Contexto
 

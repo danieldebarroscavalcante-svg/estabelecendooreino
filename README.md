@@ -7,4 +7,4 @@ Sistema de gestão e app do Ministério Estabelecendo o Reino (MER).
 - [`docs/adr/`](docs/adr/README.md): decisões técnicas.
 - [`design/marca/`](design/marca/README.md): logo e regras de uso.
 
-Status: Fase 0 entregue, aguardando aprovação. Ainda não há código.
+Status: Fase 0 aprovada em 29/11/2026; Fase 1 em andamento, marco M1 (fundação).

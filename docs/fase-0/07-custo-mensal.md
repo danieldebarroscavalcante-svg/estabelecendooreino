@@ -23,12 +23,12 @@ Câmbio usado: US$ 1 = R$ 5,50; ajuste pela cotação do dia. Preços consultado
 
 | Item | Custo | Exemplo |
 |---|---|---|
-| Pix pelo Mercado Pago | 0,49% a 0,99% por transação, a confirmar no painel | R$ 49 a R$ 99 a cada R$ 10.000 recebidos |
-| Pix na chave CNPJ, QR gerado pelo app | Sem taxa de intermediador; o banco pode cobrar tarifa de recebimento PJ, conforme o pacote | Proposta da pergunta 35 ([ADR 0011](../adr/0011-pix-na-chave-cnpj.md)) |
+| Pix pelo Mercado Pago (só ingresso de evento pago) | 0,49% a 0,99% por transação, a confirmar no painel | R$ 49 a R$ 99 a cada R$ 10.000 recebidos |
+| Pix na chave CNPJ, QR gerado pelo app | Sem taxa de intermediador; o banco pode cobrar tarifa de recebimento PJ, conforme o pacote | Decidido na pergunta 35 ([ADR 0011](../adr/0011-pix-na-chave-cnpj.md)) |
 | Pix pela API do Itaú | Tarifa por pacote ou por transação, a negociar | Pergunta 32 |
 | R2 acima de 10 GB | Cerca de US$ 0,015 por GB por mês | 20 GB a mais custam cerca de R$ 1,65 por mês |
 
-As taxas de Pix tendem a ser o maior custo do sistema: a cada R$ 10.000, o Mercado Pago pode levar até R$ 99, mais que o dobro da VPS. Por isso a pergunta 35 propõe o QR na própria chave CNPJ.
+As taxas de Pix tendem a ser o maior custo do sistema: a cada R$ 10.000, o Mercado Pago pode levar até R$ 99, mais que o dobro da VPS. Por isso as contribuições usam o QR na própria chave CNPJ.
 
 ## Fase 2
 
