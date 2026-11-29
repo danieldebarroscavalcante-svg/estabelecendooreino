@@ -7,6 +7,7 @@ from app.modules.church.models import Church, Site
 CHURCH_SEED = {
     "name": "Ministério Estabelecendo o Reino",
     "short_name": "MER",
+    "cnpj": "32075447000116",
     "privacy_contact_email": "privacidade@estabelecendooreino.com",
     "youtube_url": "https://www.youtube.com/@EstabelecendooReino",
     "settings": {"cell_label": "MER HOME", "signup_status": "visitante"},

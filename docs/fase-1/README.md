@@ -1,6 +1,6 @@
 # Fase 1 · Acompanhamento
 
-O marco M1 (fundação) está pronto no código e testado, aguardando a sua aprovação. A publicação na homologação depende das contas da igreja listadas abaixo; com elas em mãos, o deploy é automático.
+O marco M1 (fundação) foi aprovado em 29/11/2026. O M2 está em andamento. A publicação na homologação depende das contas da igreja listadas abaixo; com elas em mãos, o deploy é automático.
 
 ## M1 · Fundação
 
@@ -33,11 +33,11 @@ Números: 473 testes no backend com 92% de cobertura; lint e tipos limpos no web
 
 O guia completo está em [`docs/operacao/implantacao.md`](../operacao/implantacao.md). A igreja precisa providenciar:
 
-1. Contratar a VPS KVM 2, se ainda não estiver contratada, e passar o acesso root a quem fará a instalação.
-2. Criar a conta na Cloudflare (R2, gratuito até 10 GB).
+1. VPS KVM 2: já contratada. Falta passar o acesso root a quem fará a instalação.
+2. Criar a conta na Cloudflare ([passo a passo](../operacao/contas.md#cloudflare-r2)).
 3. Criar o alias `nao-responda@estabelecendooreino.com` na caixa `contato@`.
 4. Opcional: credencial do login com Google.
-5. No GitHub, criar os ambientes `homologacao` e `producao` e os segredos de acesso à VPS. Recomendo também proteger a branch `main`, exigindo o CI verde para o merge.
+5. No GitHub, criar os ambientes, os segredos e a proteção da `main` ([passo a passo](../operacao/contas.md#github)).
 6. Antes da produção: revisão do termo de uso e da política de privacidade por um advogado. Hoje eles são rascunho, e a produção se recusa a subir com rascunho.
 
 ## Próximo marco

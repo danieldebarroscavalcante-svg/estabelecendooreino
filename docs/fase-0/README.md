@@ -1,10 +1,10 @@
 # Fase 0 · Planejamento
 
-Fase 0 aprovada em 29/11/2026. As duas perguntas ainda abertas não impedem a Fase 1: a 14 (CNPJ e banco da chave Pix) é necessária no marco M6, e a 32 (custos do Itaú), antes da Fase 2.
+Fase 0 aprovada em 29/11/2026. Resta uma pergunta aberta, a 32 (custos da API Pix do Itaú), necessária antes da Fase 2.
 
 | # | Artefato | Resumo |
 |---|---|---|
-| 1 | [Perguntas pendentes](01-perguntas-pendentes.md) | 35 perguntas: 33 respondidas e 2 abertas |
+| 1 | [Perguntas pendentes](01-perguntas-pendentes.md) | 35 perguntas: 34 respondidas e 1 aberta |
 | 2 | [Arquitetura](02-arquitetura.md) e [ADRs](../adr/README.md) | Um app Next.js, API FastAPI modular, Celery, PostgreSQL e Redis numa VPS; 11 ADRs |
 | 3 | [Modelo de dados](03-modelo-de-dados.md) | 120 tabelas em 12 domínios, com um diagrama por domínio |
 | 4 | [Matriz de permissões](04-matriz-de-permissoes.md) | 12 papéis × 34 linhas de módulo e ação, com escopo |

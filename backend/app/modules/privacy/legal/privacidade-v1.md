@@ -6,7 +6,7 @@ Esta política explica quais dados pessoais o Ministério Estabelecendo o Reino 
 
 ## 1. Quem cuida dos seus dados
 
-- **Controlador:** Ministério Estabelecendo o Reino, CNPJ a confirmar, Rua Clarinia, 35, Guaianases, São Paulo, SP, CEP 08460-010.
+- **Controlador:** Ministério Estabelecendo o Reino, CNPJ 32.075.447/0001-16, Rua Clarinia, 35, Guaianases, São Paulo, SP, CEP 08460-010.
 - **Encarregado (DPO):** Pastor presidente Daniel de Barros Cavalcante, pelo e-mail privacidade@estabelecendooreino.com.
 
 ## 2. Dados que tratamos

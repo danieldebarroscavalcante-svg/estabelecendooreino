@@ -12,7 +12,7 @@ O sistema nasce configurado com os dados abaixo, tirados das respostas da Fase 0
 | E-mail | `contato@` (Hostinger Business Premium); o sistema envia como o alias `nao-responda@` |
 | Encarregado de dados (DPO) | Pastor presidente Daniel de Barros Cavalcante |
 | Contato do encarregado | Proposta: alias `privacidade@estabelecendooreino.com`, publicado no site, como pede a LGPD (art. 41, §1º) |
-| CNPJ e chave Pix | 32.074.447/0001-16, **a conferir**: o número não passa na verificação dos dígitos (pergunta 14) |
+| CNPJ e chave Pix | 32.075.447/0001-16, chave Pix no Itaú |
 | Exercício financeiro | Janeiro a dezembro |
 | Prestação de contas | Proposta: relatório anual para a assembleia, com relatórios mensais sempre disponíveis à tesouraria e ao pastor presidente |
 | YouTube | [youtube.com/@EstabelecendooReino](https://www.youtube.com/@EstabelecendooReino) |
@@ -78,7 +78,6 @@ A tesouraria usa planilha e não há contador externo com formato próprio. Na F
 | Conta | Para quê | Quando |
 |---|---|---|
 | Cloudflare | Arquivos e backups (R2) | Marco M1 |
-| VPS Hostinger KVM 2 | Servidor, se ainda não contratada | Marco M1 |
 | Google Cloud (login com Google) | Login dos membros | Marco M1 |
 | Meta Business e número novo | WhatsApp oficial; o número não pode estar em uso no app WhatsApp | Fase 2 |
 | Apple Developer e Google Play | Apps nas lojas | Fase 2 |

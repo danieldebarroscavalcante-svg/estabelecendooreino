@@ -1,15 +1,13 @@
 # Fase 0 · 1. Perguntas pendentes
 
-Atualizado em 29/11/2026. São 35 perguntas: 33 respondidas e 2 abertas, marcadas com ⏳. A Fase 0 foi aprovada em 29/11/2026. Os valores configurados a partir das respostas estão em [`10-dados-iniciais.md`](10-dados-iniciais.md).
+Atualizado em 29/11/2026. São 35 perguntas: 34 respondidas e 1 aberta, marcadas com ⏳. A Fase 0 foi aprovada em 29/11/2026. Os valores configurados a partir das respostas estão em [`10-dados-iniciais.md`](10-dados-iniciais.md).
 
 Legenda: ✅ respondida · ⏳ aberta · 🆕 surgiu durante a Fase 0.
 
 ## Abertas
 
-14. ⏳ **CNPJ e banco da chave Pix.** A chave informada é o CNPJ 32.074.447/0001-16, mas o número não passa na verificação dos dígitos da Receita: com os 12 primeiros dígitos, os dois últimos deveriam ser outros. Confira o CNPJ no cartão CNPJ da igreja e diga em qual banco a chave está cadastrada.
 32. 🆕 ⏳ **Pix pelo Itaú.** Pergunte ao gerente PJ quanto custam a API Pix e a adesão ao Pix Automático, e o que é preciso para contratar. Precisa de resposta só antes da Fase 2.
 
-A pergunta 14 precisa de resposta antes do marco M6, que traz as contribuições.
 
 ## A. Para destravar a Fase 0
 
@@ -31,6 +29,7 @@ A pergunta 14 precisa de resposta antes do marco M6, que traz as contribuições
 
 ## C. Financeiro
 
+14. ✅ **Chave Pix:** o CNPJ 32.075.447/0001-16 (dígitos conferidos), no Itaú. Por ser a mesma instituição, a API Pix do Itaú pode automatizar a confirmação das contribuições na Fase 2 (pergunta 32).
 13. ✅ **Tesouraria:** planilha. Ela serve de base para o plano de contas na Fase 2.
 15. ✅ **Exercício:** janeiro a dezembro. Proposta: relatório anual para a assembleia.
 16. ✅ **Cartão:** só na Fase 2.
@@ -38,7 +37,7 @@ A pergunta 14 precisa de resposta antes do marco M6, que traz as contribuições
 
 ## D. Infraestrutura e contas
 
-17. ✅ **VPS e DNS:** não há site no ar no domínio, então o endereço principal fica para o site público do sistema. Contratação da VPS, se ainda não feita, e DNS no começo do M1.
+17. ✅ **VPS e DNS:** a VPS KVM 2 já está contratada, e não há site no ar no domínio; o endereço principal fica para o site público do sistema.
 18. ✅ **Homologação:** na mesma VPS que a produção ([ADR 0005](../adr/0005-implantacao-na-vps.md)).
 19. ✅ **E-mail do EVENTMER:** usava a API do Gmail; a decisão passou para a pergunta 31.
 20. ✅ **Arquivos:** Cloudflare R2 ([ADR 0006](../adr/0006-arquivos-no-r2.md)).
