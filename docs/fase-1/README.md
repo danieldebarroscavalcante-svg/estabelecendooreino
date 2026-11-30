@@ -1,6 +1,6 @@
 # Fase 1 · Acompanhamento
 
-O marco M1 (fundação) foi aprovado em 29/11/2026. O M2 está em andamento. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
+O marco M1 (fundação) foi aprovado em 29/11/2026. O M2 começou em 30/11/2026 e é entregue em três partes, cada uma publicada na homologação para teste. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
 
 ## M1 · Fundação
 
@@ -29,12 +29,40 @@ Números: 473 testes no backend com 92% de cobertura; lint e tipos limpos no web
 - **Telas guardadas em memória:** o Next.js 16 mantém telas visitadas escondidas, com seus dados. Sair do app agora recarrega a página inteira, para nada da pessoa ficar num celular compartilhado.
 - **Texto sobre o laranja:** branco sobre `#F26B1D` não passa no AA (3,05:1). O texto sobre o laranja é escuro, e o hover clareia (`#F47F3A`) em vez de escurecer.
 
+## M2 · Pessoas e cultos
+
+| Entrega | Histórias | Situação |
+|---|---|---|
+| 1 | F1-08 Cadastro de pessoas, F1-09 Famílias, F1-11 Linha do tempo | Pronta para teste na homologação |
+| 2 | F1-10 Campanha de cadastro, F1-12 "Sou visitante" | A fazer |
+| 3 | F1-15 a F1-19: cultos fixos, presença por QR, check-in em um toque, contagem de público e carteirinha | A fazer |
+
+### Entrega 1 · o que testar
+
+- **Painel → Pessoas** (secretaria e pastores): busca que ignora acentos e acha por nome, apelido, celular, e-mail ou CPF; filtro por situação; exportação em planilha (secretaria e pastor presidente); ficha com as abas Dados, Família e Linha do tempo.
+- **Painel → Pessoas → Configurar:** situações de cadastro e campos adicionais (texto, número, data, sim ou não, lista de opções), com obrigatório e ativo.
+- **App → Eu → Meus dados e Minha família:** o membro atualiza os próprios dados e cadastra cônjuge e filhos. Criança só entra com a autorização do responsável (LGPD, art. 14).
+
+Como foi verificado: 38 testes novos no backend (511 no total, 94% de cobertura) e 5 no web, inclusive o que cada papel vê; percurso no navegador como secretaria, membro e administrador técnico, no computador e no celular, nos temas claro e escuro.
+
+Regras que valem a pena saber:
+
+- **CPF** é opcional, mas quando informado precisa ter os dígitos certos e não pode estar em outro cadastro.
+- **CEP** preenche o endereço pelo ViaCEP. Se a consulta falhar, a tela avisa e a pessoa digita.
+- **Tesouraria** vê só nome e CPF (nota 1 da matriz), sem família nem linha do tempo.
+- **Líderes de MER HOME e de ministério** verão as pessoas do seu grupo a partir do M3, quando os grupos existirem.
+- **Família:** quem é responsável ou cônjuge cuida dos dependentes sem e-mail próprio. Quem usa o app edita só os próprios dados. Uma pessoa pode estar em duas famílias (filhos de pais separados).
+- **Linha do tempo:** hoje mostra cadastro, mudanças de situação e entradas e saídas de família. Presenças, MER HOME, ministérios e eventos entram conforme os marcos ficam prontos. Itens pastorais aparecem só para pastores.
+- **Exclusão a pedido (LGPD):** a anonimização também desfaz os vínculos de família.
+
+Aviso só de desenvolvimento: o Next.js 16 mostra no console do `next dev` que não conseguiu validar a navegação instantânea das telas protegidas, porque elas esperam a sessão carregar. Não aparece no site publicado.
+
 ## Para publicar a homologação
 
 O guia completo está em [`docs/operacao/implantacao.md`](../operacao/implantacao.md). A igreja precisa providenciar:
 
 1. ✅ VPS KVM 2 (30/11/2026): Ubuntu 26.04, Docker, usuário `deploy`, firewall e Caddy. DNS de `@`, `www` e `hml` apontando para ela.
-2. ✅ Cloudflare R2 (29/11/2026): conta criada, bucket `mer-backups` com regra de apagar após 30 dias e chave de acesso só de leitura e gravação nele. Falta confirmar o bucket `mer-arquivos`, necessário só no M2.
+2. ✅ Cloudflare R2 (29/11/2026): conta criada, bucket `mer-backups` com regra de apagar após 30 dias e chave de acesso só de leitura e gravação nele. Falta confirmar o bucket `mer-arquivos`, necessário quando chegarem os uploads de arquivos.
 3. Criar o alias `nao-responda@estabelecendooreino.com` na caixa `contato@`.
 4. Opcional: credencial do login com Google.
 5. GitHub ([passo a passo](../operacao/contas.md#github)): ✅ ambientes `homologacao` (só a `main`) e `producao` (aprovação do pastor presidente, só tags `v*`). ✅ Os quatro segredos, a branch `main` como padrão e a regra `main protegida` (30/11/2026): só entra por pull request com os dois checks do CI verdes; sem apagar nem forçar push.

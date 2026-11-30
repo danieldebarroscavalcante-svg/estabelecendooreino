@@ -77,7 +77,7 @@ erDiagram
     }
 ```
 
-Fora do diagrama: `church` (registro único com CNPJ, encarregado e configurações), `custom_field_definition`, `login_code`, `refresh_token` (do EVENTMER), `audit_log` (só inserção) e `file` (metadados dos arquivos no R2).
+Fora do diagrama: `church` (registro único com CNPJ, encarregado e configurações), `household` (a família, com nome), `custom_field_definition` (campos adicionais da ficha; os valores ficam em `person.custom_fields`), `login_code`, `refresh_token` (do EVENTMER), `audit_log` (só inserção) e `file` (metadados dos arquivos no R2).
 
 ## 2. Jornada, cuidado pastoral, oração e aconselhamento
 

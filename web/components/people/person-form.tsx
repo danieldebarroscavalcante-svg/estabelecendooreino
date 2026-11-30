@@ -105,9 +105,9 @@ export function PersonForm({
   }
 
   return (
-    <form onSubmit={submit} className="space-y-8" noValidate>
-      <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="title-3 mb-3">Dados pessoais</legend>
+    <form onSubmit={submit} className="space-y-5" noValidate>
+      <fieldset className="grid gap-4 rounded-card bg-surface p-5 shadow-card sm:grid-cols-2">
+        <legend className="title-3 float-left w-full col-span-full mb-1">Dados pessoais</legend>
         <TextField label="Nome completo" value={values.full_name} onChange={(e) => set("full_name", e.target.value)} required autoComplete="name" className="sm:col-span-2" />
         <TextField label="Nome social" hint="Se a pessoa prefere ser chamada por outro nome" value={values.social_name} onChange={(e) => set("social_name", e.target.value)} />
         <TextField label="Apelido" value={values.nickname} onChange={(e) => set("nickname", e.target.value)} />
@@ -131,8 +131,8 @@ export function PersonForm({
         <TextField label="CPF" hint="Opcional. Usado nos recibos de contribuição" inputMode="numeric" value={values.cpf} onChange={(e) => set("cpf", formatCpf(e.target.value))} error={cpfError} />
       </fieldset>
 
-      <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="title-3 mb-3">Contato</legend>
+      <fieldset className="grid gap-4 rounded-card bg-surface p-5 shadow-card sm:grid-cols-2">
+        <legend className="title-3 float-left w-full col-span-full mb-1">Contato</legend>
         <TextField
           label="E-mail"
           type="email"
@@ -145,8 +145,8 @@ export function PersonForm({
         <TextField label="Celular" type="tel" inputMode="tel" placeholder="(11) 91234-5678" value={values.phone} onChange={(e) => set("phone", formatPhone(e.target.value))} autoComplete="tel-national" />
       </fieldset>
 
-      <fieldset className="grid gap-4 sm:grid-cols-6">
-        <legend className="title-3 mb-3">Endereço</legend>
+      <fieldset className="grid gap-4 rounded-card bg-surface p-5 shadow-card sm:grid-cols-6">
+        <legend className="title-3 float-left w-full col-span-full mb-1">Endereço</legend>
         <TextField
           label="CEP"
           inputMode="numeric"
@@ -170,8 +170,8 @@ export function PersonForm({
       </fieldset>
 
       {mode === "staff" && (
-        <fieldset className="grid gap-4 sm:grid-cols-3">
-          <legend className="title-3 mb-3">Igreja</legend>
+        <fieldset className="grid gap-4 rounded-card bg-surface p-5 shadow-card sm:grid-cols-3">
+          <legend className="title-3 float-left w-full col-span-full mb-1">Igreja</legend>
           <SelectField label="Situação" value={values.status_key} onChange={(e) => set("status_key", e.target.value)}>
             {(statuses ?? []).filter((s) => s.is_active || s.key === values.status_key).map((s) => (
               <option key={s.key} value={s.key}>
@@ -185,8 +185,8 @@ export function PersonForm({
       )}
 
       {fields.length > 0 && (
-        <fieldset className="grid gap-4 sm:grid-cols-2">
-          <legend className="title-3 mb-3">Informações adicionais</legend>
+        <fieldset className="grid gap-4 rounded-card bg-surface p-5 shadow-card sm:grid-cols-2">
+          <legend className="title-3 float-left w-full col-span-full mb-1">Informações adicionais</legend>
           {fields.map((f) => (
             <CustomInput key={f.key} field={f} value={custom[f.key]} onChange={(v) => { setSaved(false); setCustom((c) => ({ ...c, [f.key]: v })); }} />
           ))}
