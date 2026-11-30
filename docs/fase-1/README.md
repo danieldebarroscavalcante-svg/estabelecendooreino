@@ -1,12 +1,12 @@
 # Fase 1 · Acompanhamento
 
-O marco M1 (fundação) foi aprovado em 29/11/2026. O M2 está em andamento. A publicação na homologação depende das contas da igreja listadas abaixo; com elas em mãos, o deploy é automático.
+O marco M1 (fundação) foi aprovado em 29/11/2026. O M2 está em andamento. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`.
 
 ## M1 · Fundação
 
 | História | Situação | Como foi verificado |
 |---|---|---|
-| F1-01 Ambientes, CI e backups | Pronto no código; falta a VPS | `docker compose up` subiu o ambiente completo com dados fictícios. CI e deploy escritos e validados como YAML. Backup e restauração testados de ponta a ponta com pasta local no lugar do R2 ([registro](../operacao/restauracoes.md)) |
+| F1-01 Ambientes, CI e backups | Homologação no ar; faltam os backups agendados na VPS | `docker compose up` subiu o ambiente completo com dados fictícios. CI e deploy escritos e validados como YAML. Backup e restauração testados de ponta a ponta com pasta local no lugar do R2 ([registro](../operacao/restauracoes.md)) |
 | F1-02 Design system e guia vivo | Pronto | Página `/design`; teste automático de contraste AA com 44 pares de cor; revisão visual no celular e no computador, nos temas claro e escuro |
 | F1-03 Login sem senha e com Google | Pronto; Google depende da credencial | Código de 6 dígitos com validade de 10 min, uso único e bloqueio na 6ª tentativa; link mágico; Google com PKCE, testado com respostas simuladas |
 | F1-04 2FA para a gestão | Pronto | Configuração com QR, 10 códigos de recuperação mostrados uma vez e código que não pode ser reutilizado; fluxo percorrido no navegador |
@@ -33,11 +33,11 @@ Números: 473 testes no backend com 92% de cobertura; lint e tipos limpos no web
 
 O guia completo está em [`docs/operacao/implantacao.md`](../operacao/implantacao.md). A igreja precisa providenciar:
 
-1. VPS KVM 2: já contratada. Falta passar o acesso root a quem fará a instalação.
+1. ✅ VPS KVM 2 (30/11/2026): Ubuntu 26.04, Docker, usuário `deploy`, firewall e Caddy. DNS de `@`, `www` e `hml` apontando para ela.
 2. ✅ Cloudflare R2 (29/11/2026): conta criada, bucket `mer-backups` com regra de apagar após 30 dias e chave de acesso só de leitura e gravação nele. Falta confirmar o bucket `mer-arquivos`, necessário só no M2.
 3. Criar o alias `nao-responda@estabelecendooreino.com` na caixa `contato@`.
 4. Opcional: credencial do login com Google.
-5. GitHub ([passo a passo](../operacao/contas.md#github)): ✅ ambientes `homologacao` (só a `main`) e `producao` (aprovação do pastor presidente, só tags `v*`). Depois da instalação da VPS: o segredo `VPS_KNOWN_HOSTS`, a branch `main` e a proteção dela.
+5. GitHub ([passo a passo](../operacao/contas.md#github)): ✅ ambientes `homologacao` (só a `main`) e `producao` (aprovação do pastor presidente, só tags `v*`). ✅ Os quatro segredos e a branch `main` (30/11/2026). Falta a proteção da `main`.
 6. Antes da produção: revisão do termo de uso e da política de privacidade por um advogado. Hoje eles são rascunho, e a produção se recusa a subir com rascunho.
 
 ## Próximo marco
