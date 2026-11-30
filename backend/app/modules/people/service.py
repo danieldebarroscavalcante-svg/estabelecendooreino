@@ -1,11 +1,11 @@
 from datetime import date
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.core.time import utcnow
-from app.modules.people.models import Person, PersonStatus
+from app.modules.people.models import HouseholdMember, Person, PersonStatus
 
 ADULT_AGE = 18
 
@@ -71,6 +71,7 @@ def anonymize(db: Session, person: Person) -> None:
     person.full_name = "Pessoa anonimizada"
     for column in (
         "social_name",
+        "nickname",
         "birth_date",
         "gender",
         "cpf",
@@ -90,6 +91,8 @@ def anonymize(db: Session, person: Person) -> None:
         setattr(person, column, None)
     person.custom_fields = {}
     person.anonymized_at = utcnow()
+    # Family links identify the person through their relatives.
+    db.execute(delete(HouseholdMember).where(HouseholdMember.person_id == person.id))
     db.flush()
 
 
@@ -97,6 +100,7 @@ def export(person: Person, status: PersonStatus) -> dict:
     return {
         "nome": person.full_name,
         "nome_social": person.social_name,
+        "apelido": person.nickname,
         "nascimento": person.birth_date.isoformat() if person.birth_date else None,
         "genero": person.gender,
         "cpf": person.cpf,

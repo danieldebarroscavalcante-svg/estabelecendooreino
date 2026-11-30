@@ -6,8 +6,8 @@ import { ThemeSwitcher } from "@/components/theme-switcher";
 import { Icon } from "@/components/ui/icon";
 import { List, ListButton, ListLink, ListRow } from "@/components/ui/list";
 import { LargeTitle } from "@/components/ui/nav-bar";
-import { api, can } from "@/lib/api";
-import { PANEL_SECTIONS, ROLE_NAMES } from "@/lib/roles";
+import { api, panelSections } from "@/lib/api";
+import { ROLE_NAMES } from "@/lib/roles";
 import { useSession } from "@/lib/session";
 
 export default function EuPage() {
@@ -15,7 +15,7 @@ export default function EuPage() {
   const [leaving, setLeaving] = useState(false);
   const initials = me.name.split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
   const leadership = me.roles.filter((r) => r !== "member" && r !== "visitor");
-  const panel = PANEL_SECTIONS.some((s) => can(me, s.permission));
+  const panel = panelSections(me).length > 0;
 
   async function logout() {
     setLeaving(true);
@@ -51,6 +51,11 @@ export default function EuPage() {
           {panel && <ListLink href="/painel" title="Painel da gestão" leading={<Icon name="grid" />} />}
         </List>
       )}
+
+      <List header="Cadastro">
+        <ListLink href="/app/eu/dados" title="Meus dados" leading={<Icon name="person" />} />
+        <ListLink href="/app/eu/familia" title="Minha família" leading={<Icon name="people" />} />
+      </List>
 
       <List header="Conta">
         <ListRow

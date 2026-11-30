@@ -1,3 +1,5 @@
+import { PANEL_SECTIONS } from "./roles";
+
 /** Client for the FastAPI backend. Same origin: cookies carry the session, no tokens in JavaScript. */
 
 export class ApiError extends Error {
@@ -75,6 +77,15 @@ export type Me = {
 
 export function can(me: Me, permission: string): boolean {
   return permission in me.permissions;
+}
+
+/** Has the permission for the whole church, not only for a cell, ministry or event. */
+export function canChurch(me: Me, permission: string): boolean {
+  return (me.permissions[permission] ?? []).some((reach) => reach === "church" || reach.startsWith("church:"));
+}
+
+export function panelSections(me: Me) {
+  return PANEL_SECTIONS.filter((s) => (s.churchWide ? canChurch(me, s.permission) : can(me, s.permission)));
 }
 
 /** Only relative paths inside the site, never another origin. */

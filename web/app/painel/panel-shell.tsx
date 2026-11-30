@@ -6,15 +6,14 @@ import type { ReactNode } from "react";
 
 import { Logo } from "@/components/brand/logo";
 import { Icon } from "@/components/ui/icon";
-import { can } from "@/lib/api";
+import { panelSections } from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { PANEL_SECTIONS } from "@/lib/roles";
 import { useSession } from "@/lib/session";
 
 export function PanelShell({ children }: { children: ReactNode }) {
   const { me } = useSession();
   const pathname = usePathname();
-  const sections = PANEL_SECTIONS.filter((s) => can(me, s.permission));
+  const sections = panelSections(me);
   const items = [{ href: "/painel", label: "Visão geral", icon: "grid" as const }, ...sections];
   return (
     <div className="min-h-dvh bg-bg-subtle md:grid md:grid-cols-[248px_1fr]">

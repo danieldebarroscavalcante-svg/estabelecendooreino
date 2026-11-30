@@ -5,13 +5,13 @@ import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { Notice } from "@/components/ui/notice";
-import { can } from "@/lib/api";
-import { PANEL_SECTIONS, ROLE_NAMES } from "@/lib/roles";
+import { panelSections } from "@/lib/api";
+import { ROLE_NAMES } from "@/lib/roles";
 import { useSession } from "@/lib/session";
 
 export default function PanelHome() {
   const { me } = useSession();
-  const sections = PANEL_SECTIONS.filter((s) => can(me, s.permission));
+  const sections = panelSections(me);
   return (
     <>
       <h1 className="title-large">Visão geral</h1>

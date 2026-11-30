@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Index, Integer, String, text
+from sqlalchemy import BigInteger, Boolean, Date, DateTime, ForeignKey, Index, Integer, String, UniqueConstraint, func, text
 from sqlalchemy.dialects.postgresql import CITEXT, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -31,6 +31,7 @@ class Person(IdMixin, PublicIdMixin, TimestampMixin, Base):
 
     full_name: Mapped[str] = mapped_column(String(150))
     social_name: Mapped[str | None] = mapped_column(String(150))
+    nickname: Mapped[str | None] = mapped_column(String(60))
     birth_date: Mapped[date | None] = mapped_column(Date)
     gender: Mapped[str | None] = mapped_column(String(20))
     cpf: Mapped[str | None] = mapped_column(String(11))
@@ -51,7 +52,57 @@ class Person(IdMixin, PublicIdMixin, TimestampMixin, Base):
     custom_fields: Mapped[dict] = mapped_column(JSONB, default=dict)
     deceased_at: Mapped[date | None] = mapped_column(Date)
     anonymized_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_by_account_id: Mapped[int | None] = mapped_column(BigInteger)
 
     @property
     def display_name(self) -> str:
         return self.social_name or self.full_name
+
+
+class Household(IdMixin, PublicIdMixin, TimestampMixin, Base):
+    """A family. A person may belong to more than one (children of separated parents)."""
+
+    __tablename__ = "household"
+
+    name: Mapped[str] = mapped_column(String(150))
+
+
+class HouseholdMember(IdMixin, TimestampMixin, Base):
+    __tablename__ = "household_member"
+    __table_args__ = (UniqueConstraint("household_id", "person_id"), Index("ix_household_member_person", "person_id"))
+
+    household_id: Mapped[int] = mapped_column(ForeignKey("household.id", ondelete="CASCADE"))
+    person_id: Mapped[int] = mapped_column(ForeignKey("person.id"))
+    # responsavel and conjuge manage the family; filho and outro do not.
+    relation: Mapped[str] = mapped_column(String(20))
+
+
+class CustomFieldDefinition(IdMixin, TimestampMixin, Base):
+    """Extra registration field configured in the panel. Values live in person.custom_fields[key]."""
+
+    __tablename__ = "custom_field_definition"
+
+    key: Mapped[str] = mapped_column(String(40), unique=True)
+    label: Mapped[str] = mapped_column(String(80))
+    field_type: Mapped[str] = mapped_column(String(20))  # text, number, date, boolean, select
+    options: Mapped[list] = mapped_column(JSONB, default=list)
+    required: Mapped[bool] = mapped_column(Boolean, default=False)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class TimelineEntry(IdMixin, Base):
+    """One fact in the history of a person. Other modules write here through the people service."""
+
+    __tablename__ = "timeline_entry"
+    __table_args__ = (Index("ix_timeline_entry_person_occurred", "person_id", "occurred_at"),)
+
+    person_id: Mapped[int] = mapped_column(ForeignKey("person.id"))
+    kind: Mapped[str] = mapped_column(String(40))
+    title: Mapped[str] = mapped_column(String(200))
+    ref_type: Mapped[str | None] = mapped_column(String(40))
+    ref_id: Mapped[int | None] = mapped_column(BigInteger)
+    # "pastoral" entries are shown only to pastoral roles.
+    sensitivity: Mapped[str] = mapped_column(String(20), default="geral")
+    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    actor_account_id: Mapped[int | None] = mapped_column(BigInteger)

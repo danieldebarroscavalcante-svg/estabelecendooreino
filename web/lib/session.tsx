@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, Suspense, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
 import { Markdown } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
@@ -19,8 +19,27 @@ export function useSession() {
   return value;
 }
 
-/** Loads the signed-in person. Without a session, sends them to /entrar and back afterwards. */
+/**
+ * Loads the signed-in person. Without a session, sends them to /entrar and back afterwards.
+ * The Suspense boundary lets routes with a dynamic segment (/familia/[id]) prerender their shell.
+ */
 export function SessionGate({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={<GateLoading />}>
+      <Gate>{children}</Gate>
+    </Suspense>
+  );
+}
+
+function GateLoading() {
+  return (
+    <div className="grid min-h-dvh place-items-center text-text-secondary">
+      <Spinner size={28} />
+    </div>
+  );
+}
+
+function Gate({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [me, setMe] = useState<Me | null>(null);
