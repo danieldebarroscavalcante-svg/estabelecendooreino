@@ -1,6 +1,6 @@
 # Fase 1 · Acompanhamento
 
-O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) começou em 01/12/2026; as três entregas estão prontas para teste na homologação e aguardam aprovação. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
+O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
 
 ## M1 · Fundação
 
@@ -110,13 +110,13 @@ Regras:
   - o código fica guardado criptografado.
 - **Leitor de QR:** a biblioteca `jsqr` (licença Apache 2.0) funciona também no iPhone, onde o leitor nativo do navegador não existe.
 
-## M3 · MER HOME e cuidado
+## M3 · MER HOME e cuidado (aprovado em 01/12/2026)
 
 | Entrega | Histórias | Situação |
 |---|---|---|
 | 1 | F1-20 MER HOME e mapa, F1-22 Pedido para participar | Na homologação desde 01/12/2026 |
 | 2 | F1-21 Relatório de MER HOME em menos de 1 minuto, sem internet | Na homologação desde 01/12/2026 |
-| 3 | F1-13 Trilhas da jornada, F1-14 Consolidação, F1-23 Alerta de afastado | Pronta para teste na homologação |
+| 3 | F1-13 Trilhas da jornada, F1-14 Consolidação, F1-23 Alerta de afastado | Aprovada; entra na homologação com o merge |
 
 ### Entrega 1 · o que testar
 
