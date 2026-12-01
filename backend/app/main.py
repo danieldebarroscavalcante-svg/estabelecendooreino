@@ -24,6 +24,7 @@ from app.modules.giving.router import me_router as giving_me_router
 from app.modules.giving.router import router as giving_router
 from app.modules.identity.router import me_router
 from app.modules.identity.router import router as auth_router
+from app.modules.insights.router import router as insights_router
 from app.modules.ministries.router import me_router as ministries_me_router
 from app.modules.ministries.router import router as ministries_router
 from app.modules.notifications import service as notifications
@@ -39,6 +40,7 @@ from app.modules.schedules.router import router as schedules_router
 from app.modules.services.router import cards_router
 from app.modules.services.router import me_router as services_me_router
 from app.modules.services.router import router as services_router
+from app.modules.site.router import router as site_router
 
 API_PREFIX = "/api/v1"
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
@@ -119,6 +121,8 @@ def create_app() -> FastAPI:
         announcements_router,
         content_router,
         content_me_router,
+        insights_router,
+        site_router,
         notifications_me_router,
         access_router,
         audit_router,

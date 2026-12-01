@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import time
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core import br
@@ -396,3 +396,20 @@ def meeting_label(cell: Cell) -> str:
 def cell_name(db: Session, cell_id: int | None) -> str | None:
     cell = db.get(Cell, cell_id) if cell_id else None
     return cell.name if cell else None
+
+
+# --- numbers for the health dashboard (F1-40) -----------------------------------------------
+
+
+def status_counts(db: Session, cell_ids: set[int] | None) -> dict[str, int]:
+    query = select(Cell.status, func.count()).group_by(Cell.status)
+    if cell_ids is not None:
+        query = query.where(Cell.id.in_(cell_ids))
+    return {status: count for status, count in db.execute(query)}
+
+
+def with_status(db: Session, status: str, cell_ids: set[int] | None) -> list[Cell]:
+    query = select(Cell).where(Cell.status == status).order_by(Cell.name)
+    if cell_ids is not None:
+        query = query.where(Cell.id.in_(cell_ids))
+    return list(db.scalars(query))

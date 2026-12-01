@@ -424,6 +424,25 @@ def public_event(db: Session, slug: str) -> Event:
     return event
 
 
+def public_upcoming(db: Session, limit: int = 6) -> list[tuple[Event, EventSession]]:
+    """Events the site may show: published or open, with the main session still ahead."""
+    first = (
+        select(EventSession.event_id, func.min(EventSession.starts_at).label("starts_at"))
+        .where(EventSession.starts_at >= utcnow())
+        .group_by(EventSession.event_id)
+        .subquery()
+    )
+    rows = db.execute(
+        select(Event, EventSession)
+        .join(first, first.c.event_id == Event.id)
+        .join(EventSession, (EventSession.event_id == Event.id) & (EventSession.starts_at == first.c.starts_at))
+        .where(Event.status.in_(("published", "open")))
+        .order_by(first.c.starts_at)
+        .limit(limit)
+    )
+    return [(e, s) for e, s in rows]
+
+
 def _reserve(db: Session, ticket_type: TicketType, quantity: int) -> bool:
     """Atomic: only increments when it fits (no overbooking under simultaneous access)."""
     if quantity <= 0:

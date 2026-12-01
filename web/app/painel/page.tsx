@@ -4,8 +4,9 @@ import Link from "next/link";
 
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
+import { HealthDashboard } from "@/components/insights/health-dashboard";
 import { Notice } from "@/components/ui/notice";
-import { panelSections } from "@/lib/api";
+import { can, panelSections } from "@/lib/api";
 import { ROLE_NAMES } from "@/lib/roles";
 import { useSession } from "@/lib/session";
 
@@ -23,6 +24,7 @@ export default function PanelHome() {
           Saia e entre de novo para ativar a verificação e usar: {me.roles_waiting_mfa.map((r) => ROLE_NAMES[r] ?? r).join(", ")}.
         </Notice>
       )}
+      {can(me, "health_dashboard.read") && <HealthDashboard />}
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {sections.map((s) => (
           <Link key={s.href} href={s.href} className="group">
@@ -33,7 +35,6 @@ export default function PanelHome() {
           </Link>
         ))}
       </div>
-      <p className="footnote text-text-secondary mt-8">Painel de saúde, pessoas, MER HOME, escalas e financeiro chegam nos próximos marcos da Fase 1.</p>
     </>
   );
 }

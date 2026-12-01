@@ -430,3 +430,35 @@ def service_ids_starting_between(db: Session, start: datetime, end: datetime) ->
 
 def service_ids_not_ended(db: Session, now: datetime) -> set[int]:
     return set(db.scalars(select(Service.id).where(Service.ends_at > now)))
+
+
+# --- numbers for the health dashboard (F1-40) -----------------------------------------------
+
+
+def attendance_in(db: Session, start: datetime, end: datetime, person_ids: set[int] | None) -> tuple[int, list[tuple[int, int]]]:
+    """(services that took attendance, (service, person) presences) in the window, for ``person_ids`` (None = everyone)."""
+    service_ids = list(
+        db.scalars(
+            select(Service.id).where(Service.takes_attendance.is_(True), Service.status != "cancelado", Service.starts_at >= start, Service.starts_at < end)
+        )
+    )
+    if not service_ids:
+        return 0, []
+    query = select(Attendance.context_id, Attendance.person_id).where(
+        Attendance.context_type == "service", Attendance.context_id.in_(service_ids), Attendance.voided_at.is_(None)
+    )
+    if person_ids is not None:
+        query = query.where(Attendance.person_id.in_(person_ids))
+    return len(service_ids), [(s, p) for s, p in db.execute(query)]
+
+
+def service_visits(db: Session, person_ids: set[int] | None) -> list[tuple[int, datetime]]:
+    """Every valid service presence as (person, when the service started)."""
+    query = (
+        select(Attendance.person_id, Service.starts_at)
+        .join(Service, Service.id == Attendance.context_id)
+        .where(Attendance.context_type == "service", Attendance.voided_at.is_(None))
+    )
+    if person_ids is not None:
+        query = query.where(Attendance.person_id.in_(person_ids))
+    return [(p, t) for p, t in db.execute(query)]

@@ -570,3 +570,57 @@ def sweep(db: Session, now: datetime | None = None) -> SweepResult:
     escalated = escalate(db, now)
     opened, closed = check_absences(db, now)
     return SweepResult(enrolled, completed, escalated, opened, closed)
+
+
+# --- numbers for the health dashboard (F1-40) -----------------------------------------------
+
+
+def _default_track(db: Session) -> JourneyTrack | None:
+    return db.scalar(select(JourneyTrack).where(JourneyTrack.is_default.is_(True), JourneyTrack.is_active.is_(True)).limit(1))
+
+
+def _enrollments(db: Session, track: JourneyTrack, person_ids: set[int] | None, since: datetime | None) -> list[tuple[int, int]]:
+    query = select(JourneyEnrollment.id, JourneyEnrollment.person_id).where(JourneyEnrollment.track_id == track.id)
+    if person_ids is not None:
+        query = query.where(JourneyEnrollment.person_id.in_(person_ids))
+    if since is not None:
+        query = query.where(JourneyEnrollment.created_at >= since)
+    return [(e, p) for e, p in db.execute(query)]
+
+
+def funnel(db: Session, person_ids: set[int] | None, since: datetime | None = None) -> dict | None:
+    """Conversion by step of the default track: of the people enrolled, how many finished each step."""
+    track = _default_track(db)
+    if track is None:
+        return None
+    enrolled = [e for e, _ in _enrollments(db, track, person_ids, since)]
+    steps = list(db.scalars(select(JourneyStep).where(JourneyStep.track_id == track.id, JourneyStep.is_active.is_(True)).order_by(JourneyStep.position)))
+    out = []
+    for step in steps:
+        done = 0
+        if enrolled:
+            done = (
+                db.scalar(
+                    select(func.count())
+                    .select_from(JourneyStepProgress)
+                    .where(JourneyStepProgress.step_id == step.id, JourneyStepProgress.enrollment_id.in_(enrolled))
+                )
+                or 0
+            )
+        out.append({"id": str(step.public_id), "name": step.name, "enrolled": len(enrolled), "done": done})
+    return {"track": track.name, "steps": out}
+
+
+def step_people(db: Session, step_public_id: str, done: bool, person_ids: set[int] | None) -> set[int]:
+    """People enrolled in the default track who did (or did not yet) finish the step."""
+    track = _default_track(db)
+    step = db.scalar(select(JourneyStep).where(JourneyStep.public_id == step_public_id))
+    if track is None or step is None or step.track_id != track.id:
+        return set()
+    rows = _enrollments(db, track, person_ids, None)
+    finished = set(
+        db.scalars(
+            select(JourneyStepProgress.enrollment_id).where(JourneyStepProgress.step_id == step.id, JourneyStepProgress.enrollment_id.in_([e for e, _ in rows]))
+        )
+    )
+    return {p for e, p in rows if (e in finished) == done}

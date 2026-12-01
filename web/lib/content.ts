@@ -38,3 +38,14 @@ export function dateLong(isoDate: string): string {
 export function dateShort(isoDate: string): string {
   return new Date(isoDate + "T12:00:00").toLocaleDateString("pt-BR");
 }
+
+/** The privacy-friendly embed address of a YouTube link, or null when it is not one. */
+export function youtubeEmbed(url: string): string | null {
+  try {
+    const u = new URL(url);
+    const id = u.hostname === "youtu.be" ? u.pathname.slice(1) : u.hostname.endsWith("youtube.com") ? (u.searchParams.get("v") ?? (u.pathname.startsWith("/live/") ? u.pathname.slice(6) : null)) : null;
+    return id && /^[\w-]{6,20}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+  } catch {
+    return null;
+  }
+}

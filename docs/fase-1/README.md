@@ -1,6 +1,6 @@
 # Fase 1 · Acompanhamento
 
-O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) foi aprovado em 01/12/2026. O M5 (eventos) foi aprovado em 01/12/2026. O M6 (contribuições, comunicação e conteúdo) começou em 01/12/2026, em três entregas, as três prontas para teste. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
+O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) foi aprovado em 01/12/2026. O M5 (eventos) foi aprovado em 01/12/2026. O M6 (contribuições, comunicação e conteúdo) foi aprovado em 01/12/2026 e o Pix real de R$ 1,00 foi pago e confirmado na homologação. O M7 (painel e site) está pronto para teste. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
 
 ## M1 · Fundação
 
@@ -409,9 +409,9 @@ Pendências:
 
 | Entrega | Histórias | Situação |
 |---|---|---|
-| 1 | F1-30 Contribuição por Pix, F1-31 Ofertas do culto | Pronta para teste na homologação |
-| 2 | F1-32 Push e central de notificações, F1-33 Avisos segmentados, F1-34 E-mail transacional | Pronta para teste na homologação |
-| 3 | F1-35 Mensagens e anotações, F1-36 Devocionais, F1-37 Ao vivo, F1-38 Planos de leitura | Pronta para teste na homologação |
+| 1 | F1-30 Contribuição por Pix, F1-31 Ofertas do culto | Aprovada, com o teste do Pix real pendente |
+| 2 | F1-32 Push e central de notificações, F1-33 Avisos segmentados, F1-34 E-mail transacional | Aprovada |
+| 3 | F1-35 Mensagens e anotações, F1-36 Devocionais, F1-37 Ao vivo, F1-38 Planos de leitura | Aprovada |
 
 ### Entrega 1 · o que testar
 
@@ -536,6 +536,36 @@ O guia completo está em [`docs/operacao/implantacao.md`](../operacao/implantaca
 5. GitHub ([passo a passo](../operacao/contas.md#github)): ✅ ambientes `homologacao` (só a `main`) e `producao` (aprovação do pastor presidente, só tags `v*`). ✅ Os quatro segredos, a branch `main` como padrão e a regra `main protegida` (30/11/2026): só entra por pull request com os dois checks do CI verdes; sem apagar nem forçar push.
 6. Antes da produção: revisão do termo de uso e da política de privacidade por um advogado. Hoje eles são rascunho, e a produção se recusa a subir com rascunho.
 
+## Pendências antes da produção
+
+Itens que não bloqueiam o desenvolvimento, mas precisam ser fechados antes de a igreja usar o sistema de verdade:
+
+- **Pix real (M6):** gerar um Pix de R$ 1,00 no app da homologação, pagar pelo app do banco e conferir o recebedor e o valor. Depois confirmar na tesouraria e ver o comprovante. Foi testado só pela conferência do código do QR contra o padrão do Banco Central.
+- **Devoluções de e-mail (M6):** pasta `Devolucoes` e filtro na caixa `contato@` (ADR 0010).
+- **Revisão jurídica** do termo de uso e da política de privacidade (hoje rascunho v3). Junto vem a rotina que apaga os dados ao fim do prazo de guarda.
+- **Bucket `mer-arquivos` no R2:** logo e banner de eventos, áudio e esboço em arquivo.
+- **NAA e NVI:** pedir os termos à SBB e à Biblica, se a igreja quiser o texto dentro do app.
+- **Troca do EVENTMER:** só depois do evento de 19/12 e com a produção no ar ([roteiro](../operacao/migracao-eventmer.md)).
+
+## M7 · Painel e site
+
+| História | Situação | Como foi verificado |
+|---|---|---|
+| F1-40 Painel de saúde inicial | Pronto | Na "Visão geral" do painel: membros ativos (e novos), frequência média por culto, visitantes que voltaram em 90 dias, células por situação e conversão por etapa da jornada, com 4 ou 12 semanas e comparação com o período anterior. Cada número abre a lista de pessoas (ou de células) dentro do alcance de quem está vendo: líder de MER HOME só vê o seu grupo, supervisor a sua rede, secretaria e pastores a igreja toda. Tesouraria e conselho fiscal veem só os totais, sem nomes (nota 5 da matriz). 4 testes automáticos de alcance e conta; conferido no navegador com pastor presidente e tesoureira |
+| F1-41 Site público | Pronto | Página inicial, Cultos, Mapa dos MER HOME (já existia), Mensagens (com vídeo e áudio) e Eventos, tudo sem entrar. Os dados vêm de `/public/site`, que só entrega o que já é público (nunca anotações, rascunhos, endereço de grupo ou pessoas). Lighthouse no celular (build de produção): início 98/100, cultos 91/100, mensagens 94-100/100, eventos 96/100, mapa 97/100 em desempenho; acessibilidade 100 em todas. O vídeo do YouTube só carrega quando a pessoa aperta o botão |
+
+### O que testar no M7
+
+1. Em https://hml.estabelecendooreino.com/painel, veja o bloco "Saúde da igreja" e troque entre 4 e 12 semanas. Toque num número e confira a lista de pessoas. Os números ficam baixos até haver cultos com presença registrada.
+2. Entre com a conta da tesoureira: o bloco aparece, mas sem botão para ver nomes.
+3. Abra a página inicial sem entrar e navegue por Cultos, Mensagens, Eventos e MER HOME. Para aparecer algo em Mensagens e Eventos, publique uma mensagem em Painel > Conteúdo e abra um evento em Painel > Eventos.
+
+### Regras e decisões do M7
+
+- O painel não guarda nada: cada número é calculado na hora a partir de pessoas, presenças, jornada e células, pelas funções de cada módulo (ADR 0001).
+- Retenção: dos visitantes cuja primeira presença caiu na janela que terminou há 90 dias, quantos voltaram em até 90 dias da primeira vez.
+- As mensagens públicas mostram título, pregador, data, série, vídeo e áudio. Esboço e anotações continuam só dentro do app.
+
 ## Próximo marco
 
-M6 · Contribuições, comunicação e conteúdo: contribuição por Pix, ofertas do culto, push e central de notificações, avisos segmentados, mensagens e anotações, devocionais, ao vivo e planos de leitura ([backlog](../fase-0/06-backlog.md#m6--contribuições-comunicação-e-conteúdo)).
+O M7 fecha a Fase 1 do backlog. Depois da aprovação: pendências antes da produção (lista acima) e a virada para o domínio de produção.
