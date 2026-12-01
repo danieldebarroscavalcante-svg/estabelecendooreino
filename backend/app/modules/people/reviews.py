@@ -25,6 +25,7 @@ SOURCES = {
     "visitante_site": "Formulário do site",
     "visitante_qr": "QR no culto",
     "mer_home": "Pedido pelo mapa do MER HOME",
+    "mer_home_relatorio": "Visitante no relatório do MER HOME",
 }
 # Columns copied from the record that goes away into the one that stays, when the latter is empty.
 FILLABLE = (

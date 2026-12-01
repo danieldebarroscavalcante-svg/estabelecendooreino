@@ -21,7 +21,7 @@ from app.modules.people import records
 from app.modules.people.models import Person
 
 STATUSES = {"ativa", "multiplicando", "pausada"}
-MEMBER_ROLES = {"participante": "Participante", "anfitriao": "Anfitrião", "auxiliar": "Auxiliar"}
+MEMBER_ROLES = {"participante": "Participante", "anfitriao": "Anfitrião", "auxiliar": "Auxiliar", "visitante": "Visitante"}
 WEEKDAYS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]
 # The public map shows the point snapped to a grid of about 200 m (a few blocks),
 # so a visitor finds the region without learning the host's house.

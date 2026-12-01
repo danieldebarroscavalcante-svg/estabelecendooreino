@@ -1,8 +1,10 @@
+import uuid
 from datetime import date, datetime, time
 from decimal import Decimal
 
-from sqlalchemy import BigInteger, Boolean, Date, DateTime, ForeignKey, Index, Integer, Numeric, String, Text, Time, text
+from sqlalchemy import BigInteger, Boolean, Date, DateTime, ForeignKey, Index, Integer, Numeric, String, Text, Time, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.types import Uuid
 
 from app.core.db import Base, IdMixin, PublicIdMixin, TimestampMixin
 
@@ -62,7 +64,7 @@ class CellMembership(IdMixin, TimestampMixin, Base):
 
     cell_id: Mapped[int] = mapped_column(ForeignKey("cell.id"))
     person_id: Mapped[int] = mapped_column(ForeignKey("person.id"))
-    role: Mapped[str] = mapped_column(String(20), default="participante")  # participante, anfitriao, auxiliar
+    role: Mapped[str] = mapped_column(String(20), default="participante")  # participante, anfitriao, auxiliar, visitante
     joined_on: Mapped[date] = mapped_column(Date)
     left_on: Mapped[date | None] = mapped_column(Date)
 
@@ -80,3 +82,20 @@ class CellJoinRequest(IdMixin, PublicIdMixin, TimestampMixin, Base):
     forwarded_to_cell_id: Mapped[int | None] = mapped_column(ForeignKey("cell.id"))
     resolved_by_account_id: Mapped[int | None] = mapped_column(BigInteger)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class CellMeeting(IdMixin, PublicIdMixin, TimestampMixin, Base):
+    """The weekly report of a group (F1-21). Presences live in ``attendance`` with context ``cell_meeting``."""
+
+    __tablename__ = "cell_meeting"
+    __table_args__ = (UniqueConstraint("cell_id", "held_on"),)
+
+    cell_id: Mapped[int] = mapped_column(ForeignKey("cell.id"))
+    held_on: Mapped[date] = mapped_column(Date)
+    # Sent by the phone, so a report sent twice after a connection drop is stored once.
+    client_id: Mapped[uuid.UUID] = mapped_column(Uuid, unique=True)
+    visitors_count: Mapped[int] = mapped_column(Integer, default=0)
+    # Note 5 of the matrix: the treasury sees only aggregates of the offering.
+    offering_amount: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
+    notes: Mapped[str | None] = mapped_column(Text)
+    submitted_by_account_id: Mapped[int | None] = mapped_column(BigInteger)

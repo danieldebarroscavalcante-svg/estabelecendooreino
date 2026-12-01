@@ -7,7 +7,9 @@ Reach comes from the matrix row "Células e participantes":
 - the secretariat reads everything, and pastors also write.
 """
 
-from datetime import time
+import uuid
+from datetime import date, time
+from decimal import Decimal
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Request
@@ -17,9 +19,10 @@ from sqlalchemy.orm import Session
 from app.core import ratelimit
 from app.core.db import get_db
 from app.core.errors import AppError, bad_request, forbidden, not_found
-from app.modules.access.deps import client_ip, require
+from app.modules.access.deps import client_ip, get_access, require
 from app.modules.access.service import AccessContext
 from app.modules.audit import service as audit
+from app.modules.cells import reports
 from app.modules.cells import service as cells
 from app.modules.cells.models import Cell, CellNetwork, CellSupervision
 from app.modules.outbox import service as outbox
@@ -64,7 +67,7 @@ class GroupIn(BaseModel):
 
 class MemberIn(BaseModel):
     person_id: str
-    role: Literal["participante", "anfitriao", "auxiliar"] = "participante"
+    role: Literal["participante", "anfitriao", "auxiliar", "visitante"] = "participante"
 
 
 class LeaderIn(BaseModel):
@@ -86,6 +89,21 @@ class PublicJoinIn(BaseModel):
 
 class ForwardIn(BaseModel):
     cell_id: str
+
+
+class ReportVisitor(BaseModel):
+    full_name: str = Field(max_length=150)
+    phone: str | None = Field(default=None, max_length=20)
+    contact_consent: bool = False
+
+
+class ReportIn(BaseModel):
+    client_id: uuid.UUID
+    held_on: date
+    present: list[str] = Field(default_factory=list, max_length=300)
+    visitors: list[ReportVisitor] = Field(default_factory=list, max_length=30)
+    offering_amount: Decimal | None = Field(default=None, max_digits=10, decimal_places=2)
+    notes: str | None = Field(default=None, max_length=1000)
 
 
 # --- helpers --------------------------------------------------------------------------------
@@ -293,6 +311,23 @@ def decline_request(request_id: str, request: Request, db: Session = Depends(get
     return {"ok": True}
 
 
+@router.get("/reports/overview")
+def reports_overview(db: Session = Depends(get_db), ctx: AccessContext = Depends(require("cell_reports.read"))) -> list[dict]:
+    """Which groups sent the report of their last meeting (supervisors, secretariat, pastors)."""
+    scope = cells.cell_ids_in_scope(db, ctx, "cell_reports.read")
+    leaders = cells.leaders_by_cell(db, {c.id for c in cells.list_cells(db, scope)})
+    return [
+        {
+            **_summary(db, o.cell, leaders),
+            "last_report": o.last.held_on if o.last else None,
+            "last_present": o.last_present,
+            "last_visitors": o.last.visitors_count if o.last else None,
+            "missing_last_week": o.missing_last_week,
+        }
+        for o in reports.overview(db, scope)
+    ]
+
+
 @router.get("/{cell_id}")
 def get_cell(cell_id: str, db: Session = Depends(get_db), ctx: AccessContext = Depends(require("cells.read"))) -> dict:
     cell = cells.by_public_id(db, cell_id)
@@ -497,3 +532,81 @@ def my_cells(db: Session = Depends(get_db), ctx: AccessContext = Depends(require
             for c, m in mine
         ],
     }
+
+
+# --- weekly report (F1-21) ------------------------------------------------------------------
+
+
+def _reports_reader(ctx: AccessContext = Depends(get_access)) -> AccessContext:
+    """The leader only writes reports in the matrix (E·c) but sees the history of their own group."""
+    if ctx.legal_pending:
+        raise AppError(428, "legal_pending", "Leia e aceite os termos para continuar.")
+    if not (ctx.has_any("cell_reports.read") or ctx.has_any("cell_reports.write")):
+        raise forbidden()
+    return ctx
+
+
+def _report_reach(db: Session, ctx: AccessContext, cell: Cell, write: bool) -> None:
+    allowed = cells.cell_ids_in_scope(db, ctx, "cell_reports.write")
+    if allowed is None or cell.id in allowed:
+        return
+    if not write:
+        readable = cells.cell_ids_in_scope(db, ctx, "cell_reports.read")
+        if readable is None or cell.id in readable:
+            return
+    raise not_found("Grupo não encontrado.")
+
+
+@router.get("/{cell_id}/report")
+def report_draft(cell_id: str, held_on: date | None = None, db: Session = Depends(get_db), ctx: AccessContext = Depends(require("cell_reports.write"))) -> dict:
+    """What the phone needs to send the report: participants pre-marked as in the last meeting."""
+    cell = cells.by_public_id(db, cell_id)
+    _report_reach(db, ctx, cell, write=True)
+    draft = reports.draft(db, cell, held_on)
+    return {
+        "cell": {"id": str(cell.public_id), "name": cell.name, "meeting": cells.meeting_label(cell)},
+        "label": cells.label(db),
+        "held_on": draft.held_on,
+        "already_sent": draft.already_sent,
+        "offering_amount": draft.offering_amount,
+        "notes": draft.notes,
+        "people": [{"id": str(p.public_id), "name": p.display_name, "role": role, "present": pre} for p, role, pre in draft.people],
+    }
+
+
+@router.post("/{cell_id}/reports")
+def submit_report(
+    cell_id: str, body: ReportIn, request: Request, db: Session = Depends(get_db), ctx: AccessContext = Depends(require("cell_reports.write"))
+) -> dict:
+    cell = cells.by_public_id(db, cell_id)
+    _report_reach(db, ctx, cell, write=True)
+    present = set()
+    for public_id in body.present:
+        present.add(records.by_public_id(db, public_id).id)
+    result = reports.submit(
+        db,
+        cell,
+        client_id=body.client_id,
+        held_on=body.held_on,
+        present=present,
+        visitors=[reports.VisitorIn(v.full_name, v.phone, v.contact_consent) for v in body.visitors],
+        offering_amount=body.offering_amount,
+        notes=body.notes,
+        actor_account_id=ctx.account_id,
+    )
+    if result.created or result.new_people:
+        audit.record(
+            db, actor_account_id=ctx.account_id, action="cell_report.submit", entity="cell_meeting", entity_id=result.meeting.id, ip=client_ip(request)
+        )
+    db.commit()
+    return {"ok": True, "held_on": result.meeting.held_on, "created": result.created, "present": len(present)}
+
+
+@router.get("/{cell_id}/reports")
+def report_history(cell_id: str, db: Session = Depends(get_db), ctx: AccessContext = Depends(_reports_reader)) -> list[dict]:
+    cell = cells.by_public_id(db, cell_id)
+    _report_reach(db, ctx, cell, write=False)
+    return [
+        {"id": str(r.meeting.public_id), "held_on": r.meeting.held_on, "present": r.present, "visitors": r.meeting.visitors_count, "notes": r.meeting.notes}
+        for r in reports.history(db, cell)
+    ]
