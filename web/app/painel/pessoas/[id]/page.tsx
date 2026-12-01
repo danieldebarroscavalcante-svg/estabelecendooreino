@@ -13,11 +13,12 @@ import { SearchField } from "@/components/ui/search-field";
 import { Segmented } from "@/components/ui/segmented";
 import { Sheet } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
-import { api, ApiError, canChurch } from "@/lib/api";
+import { api, ApiError, can, canChurch } from "@/lib/api";
+import type { PersonJourney } from "@/lib/care";
 import { age, formatDate, RELATIONS, type CustomField, type Family, type PersonDetail, type PersonSummary, type Status, type TimelineEntry } from "@/lib/people";
 import { useSession } from "@/lib/session";
 
-type Tab = "dados" | "familia" | "historia";
+type Tab = "dados" | "familia" | "jornada" | "historia";
 
 export default function PessoaPage() {
   const { id } = useParams<{ id: string }>();
@@ -59,7 +60,7 @@ export default function PessoaPage() {
             {person.has_account ? " · usa o app" : " · sem acesso ao app"}
           </p>
           {canChurch(me, "secretariat.write") && person.has_account && <CardReissue personId={person.id} />}
-          <div className="mt-6 max-w-md">
+          <div className="mt-6 max-w-lg">
             <Segmented<Tab>
               label="Seções da ficha"
               value={tab}
@@ -67,6 +68,7 @@ export default function PessoaPage() {
               options={[
                 { value: "dados", label: "Dados" },
                 { value: "familia", label: "Família" },
+                ...(can(me, "journey.read") ? [{ value: "jornada" as Tab, label: "Jornada" }] : []),
                 { value: "historia", label: "Linha do tempo" },
               ]}
             />
@@ -86,6 +88,7 @@ export default function PessoaPage() {
                 <ReadOnly person={person} fields={setup.fields} />
               ))}
             {tab === "familia" && <FamilyTab personId={id} canWrite={canWrite} />}
+            {tab === "jornada" && <JourneyTab personId={id} />}
             {tab === "historia" && <TimelineTab personId={id} />}
           </div>
         </>
@@ -293,7 +296,15 @@ function AddMemberSheet({ family, onClose, onDone }: { family: Family | null; on
   );
 }
 
-const KIND_ICON: Record<string, "person" | "people" | "check" | "info"> = { cadastro: "person", familia: "people", situacao: "check" };
+const KIND_ICON: Record<string, "person" | "people" | "check" | "info" | "heart" | "home" | "calendar"> = {
+  cadastro: "person",
+  familia: "people",
+  situacao: "check",
+  jornada: "check",
+  cuidado: "heart",
+  presenca: "calendar",
+  celula: "home",
+};
 
 function TimelineTab({ personId }: { personId: string }) {
   const [entries, setEntries] = useState<TimelineEntry[] | null>(null);
@@ -356,5 +367,74 @@ function CardReissue({ personId }: { personId: string }) {
       )}
       {done && <span className="ml-2 text-success">nova carteirinha emitida</span>}
     </p>
+  );
+}
+
+function JourneyTab({ personId }: { personId: string }) {
+  const [data, setData] = useState<PersonJourney | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(() => api<PersonJourney>(`/care/people/${personId}/journey`).then(setData), [personId]);
+  useEffect(() => {
+    load().catch((e) => setError(e instanceof ApiError ? e.message : "Não foi possível carregar."));
+  }, [load]);
+
+  async function act(promise: Promise<unknown>) {
+    setError(null);
+    try {
+      await promise;
+      await load();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Não foi possível concluir.");
+    }
+  }
+
+  if (error) return <Notice tone="error" title={error} />;
+  if (!data) return <Spinner size={24} />;
+  return (
+    <div className="space-y-5">
+      {data.enrollments.length === 0 && <p className="text-text-secondary">Esta pessoa ainda não está em nenhuma trilha. Visitantes novos entram na trilha Conexão sozinhos.</p>}
+      {data.enrollments.map((e) => (
+        <section key={e.id} className="rounded-card bg-surface p-5 shadow-card">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="title-3">{e.track}</h2>
+            <span className="footnote text-text-secondary">
+              {e.status === "concluido" ? "Concluída" : e.status === "encerrado" ? "Encerrada" : "Em andamento"} · desde {new Date(e.started_at).toLocaleDateString("pt-BR")}
+            </span>
+          </div>
+          <ol className="mt-3 space-y-2">
+            {e.steps.map((s, i) => (
+              <li key={s.id} className="flex items-center gap-3">
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={!!s.done_at}
+                  aria-label={s.name}
+                  disabled={!data.can_edit}
+                  onClick={() => act(api(`/care/enrollments/${e.id}/steps/${s.id}`, { method: s.done_at ? "DELETE" : "POST" }))}
+                  className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 disabled:cursor-default ${s.done_at ? "border-accent bg-accent text-on-accent" : "border-separator"}`}
+                >
+                  {s.done_at ? <Icon name="check" size={16} strokeWidth={2.6} /> : <span className="caption text-text-secondary">{i + 1}</span>}
+                </button>
+                <div className="min-w-0">
+                  <p className={s.done_at ? undefined : "text-text-secondary"}>{s.name}</p>
+                  <p className="footnote text-text-secondary">
+                    {s.done_at ? `${s.automatic ? "Automático" : "Marcado"} em ${new Date(s.done_at).toLocaleDateString("pt-BR")}` : s.completion_label}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+      {data.can_edit && data.available_tracks.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {data.available_tracks.map((t) => (
+            <Button key={t.id} size="small" variant="secondary" onClick={() => act(api(`/care/people/${personId}/enroll`, { method: "POST", body: { track_id: t.id } }))}>
+              Começar a trilha {t.name}
+            </Button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

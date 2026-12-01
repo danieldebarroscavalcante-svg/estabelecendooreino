@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { Icon } from "@/components/ui/icon";
@@ -16,6 +16,13 @@ export default function EuPage() {
   const initials = me.name.split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
   const leadership = me.roles.filter((r) => r !== "member" && r !== "visitor");
   const panel = panelSections(me).length > 0;
+  const [careCount, setCareCount] = useState(0);
+
+  useEffect(() => {
+    api<{ tasks: unknown[]; alerts: unknown[] }>("/care/my")
+      .then((r) => setCareCount(r.tasks.length + r.alerts.length))
+      .catch(() => undefined);
+  }, []);
 
   async function logout() {
     setLeaving(true);
@@ -44,6 +51,12 @@ export default function EuPage() {
         <p className="mt-4 rounded-control bg-fill px-4 py-3 footnote">
           Você recebeu a função {me.roles_waiting_mfa.map((r) => ROLE_NAMES[r] ?? r).join(", ")}. Saia e entre de novo para ativar a verificação em duas etapas e usá-la.
         </p>
+      )}
+
+      {careCount > 0 && (
+        <List header="Cuidado">
+          <ListLink href="/painel/cuidado" title="Tarefas de cuidado" subtitle="Pessoas esperando um contato seu" detail={String(careCount)} leading={<Icon name="heart" />} />
+        </List>
       )}
 
       {(leadership.length > 0 || panel) && (

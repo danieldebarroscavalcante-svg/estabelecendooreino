@@ -20,6 +20,7 @@ export const PANEL_SECTIONS = [
   { href: "/painel/recepcao", label: "Recepção", permission: "attendance.write", icon: "check", churchWide: true },
   { href: "/painel/cultos", label: "Cultos", permission: "attendance.read", icon: "calendar", churchWide: true },
   // Leaders and supervisors (write in their groups) and the secretariat (reads every group).
+  { href: "/painel/cuidado", label: "Cuidado", permission: "journey.read", icon: "heart", churchWide: false, alsoAny: "absence_alerts.read" },
   { href: "/painel/mer-home", label: "MER HOME", permission: "cells.write", icon: "home", churchWide: false, alsoChurch: "people.read" },
   { href: "/painel/papeis", label: "Papéis e acesso", permission: "access_admin.read", icon: "key", churchWide: false },
   { href: "/painel/privacidade", label: "Pedidos LGPD", permission: "privacy_requests.read", icon: "shield", churchWide: false },

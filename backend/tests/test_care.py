@@ -14,7 +14,7 @@ from app.modules.care.models import AbsenceAlert, FollowUpTask, JourneyEnrollmen
 from app.modules.cells import service as cells
 from app.modules.church import service as church
 from app.modules.outbox import service as outbox
-from app.modules.people import records
+from app.modules.people import records, reviews
 from app.modules.people import service as people
 from app.modules.privacy import service as privacy
 from app.modules.services import service as presence
@@ -22,10 +22,9 @@ from app.modules.services.models import Attendance, Service
 from tests.conftest import make_account, sign_in
 
 
-def visitor(db, name="Visitante Novo", **fields):
-    person = records.create(
-        db, {"full_name": name, "phone": "11977776666", "status_key": "visitante", **fields}, allowed=records.STAFF_FIELDS, actor_account_id=None
-    )
+def visitor(db, name="Visitante Novo", source="visitante_site"):
+    """Someone who left the contact through a visitor channel (site card, QR, map, report)."""
+    person = reviews.create_visitor(db, full_name=name, phone="11977776666", email=None, source=source, title="Deixou o contato", details={}, ip=None)
     db.flush()
     return person
 
@@ -317,3 +316,14 @@ def test_members_without_roles_see_only_their_own_tasks(client, db):
 def test_step_model_has_no_orphans(db):
     care.ensure_default_track(db)
     assert db.scalar(select(JourneyStep).where(JourneyStep.track_id.is_(None))) is None
+
+
+def test_members_registering_in_the_campaign_get_no_welcome_task(db):
+    """Signups and people registered by the secretariat start as Visitante but are not new visitors."""
+    care.ensure_default_track(db)
+    staff_made = records.create(db, {"full_name": "Membro Antigo", "status_key": "visitante"}, allowed=records.STAFF_FIELDS, actor_account_id=None)
+    reviews.enqueue(db, staff_made, "cadastro", "app")
+    arrived = visitor(db, "Visitante de Verdade", source="mer_home")
+    care.sweep(db)
+    enrolled = set(db.scalars(select(JourneyEnrollment.person_id)))
+    assert arrived.id in enrolled and staff_made.id not in enrolled

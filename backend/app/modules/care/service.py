@@ -23,7 +23,7 @@ from app.modules.identity.models import UserAccount
 from app.modules.outbox import service as outbox
 from app.modules.people import records
 from app.modules.people import service as people
-from app.modules.people.models import Person, PersonStatus
+from app.modules.people.models import Person, PersonStatus, RegistrationReview
 from app.modules.services import service as presence
 
 # Proposal of Phase 0 (docs/fase-0/10-dados-iniciais.md), editable in the panel.
@@ -56,6 +56,8 @@ ALERT_OUTCOMES = {"contato_feito": "Falei com a pessoa", "nao_atendeu": "Não at
 PASTORS = {"pastor", "senior_pastor"}
 TASK_EMAIL = "care_task"
 DEFAULT_ABSENCE_WEEKS = 3
+# Where visitors come from (see people.reviews.SOURCES): the site card, the QR, the MER HOME map and report.
+VISITOR_SOURCES = ("visitante_site", "visitante_qr", "mer_home", "mer_home_relatorio")
 
 
 def completion_label(completion: str) -> str:
@@ -535,10 +537,13 @@ def enroll_new_visitors(db: Session) -> int:
     if track is None:
         return 0
     enrolled_any = select(JourneyEnrollment.person_id)
+    # Only people who arrived through a visitor channel. Members registering themselves in the
+    # signup campaign also start as "visitante", and must not get a welcome call each.
+    arrived_as_visitor = select(RegistrationReview.person_id).where(RegistrationReview.source.in_(VISITOR_SOURCES))
     visitors = db.scalars(
         select(Person)
         .join(PersonStatus, PersonStatus.id == Person.status_id)
-        .where(PersonStatus.key == "visitante", Person.anonymized_at.is_(None), Person.id.not_in(enrolled_any))
+        .where(PersonStatus.key == "visitante", Person.anonymized_at.is_(None), Person.id.not_in(enrolled_any), Person.id.in_(arrived_as_visitor))
         .order_by(Person.id)
     ).all()
     for person in visitors:

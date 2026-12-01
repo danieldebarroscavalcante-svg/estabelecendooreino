@@ -1,6 +1,6 @@
 # Fase 1 · Acompanhamento
 
-O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) começou em 01/12/2026, em três entregas publicadas na homologação para teste. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
+O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) começou em 01/12/2026; as três entregas estão prontas para teste na homologação e aguardam aprovação. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
 
 ## M1 · Fundação
 
@@ -114,9 +114,9 @@ Regras:
 
 | Entrega | Histórias | Situação |
 |---|---|---|
-| 1 | F1-20 MER HOME e mapa, F1-22 Pedido para participar | Pronta para teste na homologação |
-| 2 | F1-21 Relatório de MER HOME em menos de 1 minuto, sem internet | Pronta para teste na homologação |
-| 3 | F1-13 Trilhas da jornada, F1-14 Consolidação, F1-23 Alerta de afastado | A fazer |
+| 1 | F1-20 MER HOME e mapa, F1-22 Pedido para participar | Na homologação desde 01/12/2026 |
+| 2 | F1-21 Relatório de MER HOME em menos de 1 minuto, sem internet | Na homologação desde 01/12/2026 |
+| 3 | F1-13 Trilhas da jornada, F1-14 Consolidação, F1-23 Alerta de afastado | Pronta para teste na homologação |
 
 ### Entrega 1 · o que testar
 
@@ -176,6 +176,38 @@ Regras:
   - o supervisor e a secretaria só leem;
   - a tesouraria verá apenas os totais de oferta (nota 5), no marco financeiro.
 - **Limite atual:** abrir o app pela primeira vez sem internet ainda não funciona; o modo offline completo chega com o app instalável e as notificações. O que funciona hoje é usar a lista guardada da última vez e enviar o relatório depois.
+
+### Entrega 3 · o que testar
+
+**Antes de tudo:** em Painel → **Cuidado** → **Configurar**, escolha a **equipe de consolidação**, ou seja, quem faz o primeiro contato com os visitantes. Pode ser qualquer pessoa cadastrada, mesmo sem função no painel.
+
+- **Primeiro contato (F1-14):**
+  - quem deixa o contato como visitante (formulário, QR, pedido pelo mapa ou relatório do MER HOME) entra sozinho na trilha **Conexão**, e o sistema abre uma tarefa de boas-vindas com prazo de 48 h para alguém da equipe, em revezamento;
+  - a pessoa recebe o e-mail e abre **Cuidado → Minhas tarefas** (no app aparece "Tarefas de cuidado" em Eu): WhatsApp e ligação com um toque, e o resultado em dois toques (*Falei com a pessoa*, *Não atendeu*, *Número errado*, *Não quer contato*);
+  - sem contato, a tarefa passa ao **líder do MER HOME** do visitante em 72 h e a **um pastor** em 5 dias, com e-mail a cada nível. Sem equipe ou sem grupo, ela já começa no nível seguinte.
+- **Jornada (F1-13):**
+  - a aba **Jornada** mostra cada pessoa na próxima etapa que falta, com atraso destacado;
+  - na ficha da pessoa, a aba **Jornada** marca e desmarca as etapas manuais;
+  - etapas automáticas: primeiro contato registrado, primeira presença num MER HOME, primeira presença no Estudo Bíblico, data de batismo no cadastro e situação Membro;
+  - **Configurar** liga e desliga etapas e cria etapas novas; a API também permite novas trilhas.
+- **Afastados (F1-23):**
+  - o membro que já tinha vindo e ficou **3 semanas sem presença** (culto ou MER HOME) gera um alerta para o líder do MER HOME dele, ou para os pastores se ele não tiver grupo;
+  - o líder registra o contato e o alerta fecha. Se a pessoa voltar, o alerta fecha sozinho;
+  - o número de semanas se ajusta em **Configurar**.
+
+Uma rotina do servidor faz tudo isso a cada 10 minutos: inscrever visitantes, concluir etapas automáticas, escalar tarefas atrasadas e abrir ou fechar alertas.
+
+Como foi verificado:
+- 16 testes novos no backend (578 no total, 95% de cobertura): escalonamento por tempo, etapas automáticas, alcance de líder e pastor, consolidador sem função e "não quer contato", que retira o consentimento;
+- percurso no navegador: o pastor define a consolidadora; uma visitante deixa o contato pelo celular; a rotina abre a tarefa; a consolidadora a encontra no app e registra o contato; o pastor vê a jornada, marca a etapa do Café e trata um alerta de afastado. Sem erros no console.
+
+Regras:
+
+- **Quem entra sozinho na trilha:** só quem chegou por um canal de visitante. Membros que se cadastram na campanha também começam como Visitante, mas não recebem ligação de boas-vindas. Na ficha, quem acompanha inscreve qualquer pessoa numa trilha.
+- **Sem histórico:** o alerta de afastado só vale para quem já teve presença registrada. No começo do uso, ninguém tem presença, e ninguém é "afastado".
+- **"Não quer contato":** retira o consentimento de contato e encerra a trilha (LGPD).
+- **Sem texto livre:** o registro de contato guarda só o resultado. Notas pastorais ficam para o módulo de cuidado pastoral, com criptografia.
+- **Notificação:** por enquanto só por e-mail. A notificação no celular (push) chega com o app instalável.
 
 Aviso só de desenvolvimento: o Next.js 16 mostra no console do `next dev` que não conseguiu validar a navegação instantânea das telas protegidas, porque elas esperam a sessão carregar. Não aparece no site publicado.
 
