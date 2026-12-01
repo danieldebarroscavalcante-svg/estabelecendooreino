@@ -15,6 +15,8 @@ from app.modules.cells.router import me_router as cells_me_router
 from app.modules.cells.router import public_router as cells_public_router
 from app.modules.cells.router import router as cells_router
 from app.modules.church.router import router as church_router
+from app.modules.content.router import me_router as content_me_router
+from app.modules.content.router import router as content_router
 from app.modules.events.router import public_router as events_public_router
 from app.modules.events.router import reception_router as events_reception_router
 from app.modules.events.router import router as events_router
@@ -115,6 +117,8 @@ def create_app() -> FastAPI:
         giving_router,
         giving_me_router,
         announcements_router,
+        content_router,
+        content_me_router,
         notifications_me_router,
         access_router,
         audit_router,

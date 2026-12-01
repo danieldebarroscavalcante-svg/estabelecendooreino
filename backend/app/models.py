@@ -9,6 +9,7 @@ from app.modules.audit.models import AuditLog
 from app.modules.care.models import AbsenceAlert, FollowUpTask, JourneyEnrollment, JourneyStep, JourneyStepProgress, JourneyTrack
 from app.modules.cells.models import Cell, CellJoinRequest, CellMeeting, CellMembership, CellNetwork, CellSupervision
 from app.modules.church.models import Church, Site
+from app.modules.content.models import Devotional, Message, MessageNote, ReadingEnrollment, ReadingPlan, ReadingPlanDay, ReadingProgress, Series
 from app.modules.events.models import (
     Event,
     EventBroadcast,
@@ -49,6 +50,7 @@ __all__ = [
     "Consent",
     "CustomFieldDefinition",
     "DataSubjectRequest",
+    "Devotional",
     "Donation",
     "EmailBounce",
     "Event",
@@ -71,6 +73,8 @@ __all__ = [
     "LegalDocument",
     "LoginCode",
     "MemberCard",
+    "Message",
+    "MessageNote",
     "Ministry",
     "MinistryFunction",
     "MinistryMemberFunction",
@@ -81,6 +85,10 @@ __all__ = [
     "Person",
     "PersonStatus",
     "PushSubscription",
+    "ReadingEnrollment",
+    "ReadingPlan",
+    "ReadingPlanDay",
+    "ReadingProgress",
     "ReceiptCounter",
     "RecoveryCode",
     "RefreshToken",
@@ -90,6 +98,7 @@ __all__ = [
     "Schedule",
     "ScheduleAssignment",
     "ScheduleTemplate",
+    "Series",
     "Service",
     "ServiceOffering",
     "ServiceTemplate",
