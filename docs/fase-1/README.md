@@ -6,7 +6,7 @@ O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 
 
 | História | Situação | Como foi verificado |
 |---|---|---|
-| F1-01 Ambientes, CI e backups | Homologação no ar; faltam os backups agendados na VPS | `docker compose up` subiu o ambiente completo com dados fictícios. CI e deploy escritos e validados como YAML. Backup e restauração testados de ponta a ponta com pasta local no lugar do R2 ([registro](../operacao/restauracoes.md)) |
+| F1-01 Ambientes, CI e backups | Homologação no ar; backup para o R2 e restauração testados em 01/12/2026; falta agendar o backup diário | `docker compose up` subiu o ambiente completo com dados fictícios. CI e deploy escritos e validados como YAML. Backup e restauração testados de ponta a ponta com pasta local no lugar do R2 ([registro](../operacao/restauracoes.md)) |
 | F1-02 Design system e guia vivo | Pronto | Página `/design`; teste automático de contraste AA com 44 pares de cor; revisão visual no celular e no computador, nos temas claro e escuro |
 | F1-03 Login sem senha e com Google | Pronto; Google depende da credencial | Código de 6 dígitos com validade de 10 min, uso único e bloqueio na 6ª tentativa; link mágico; Google com PKCE, testado com respostas simuladas |
 | F1-04 2FA para a gestão | Pronto | Configuração com QR, 10 códigos de recuperação mostrados uma vez e código que não pode ser reutilizado; fluxo percorrido no navegador |
@@ -530,7 +530,7 @@ Pendências:
 O guia completo está em [`docs/operacao/implantacao.md`](../operacao/implantacao.md). A igreja precisa providenciar:
 
 1. ✅ VPS KVM 2 (30/11/2026): Ubuntu 26.04, Docker, usuário `deploy`, firewall e Caddy. DNS de `@`, `www` e `hml` apontando para ela.
-2. ✅ Cloudflare R2 (29/11/2026): conta criada, bucket `mer-backups` com regra de apagar após 30 dias e chave de acesso só de leitura e gravação nele. Falta confirmar o bucket `mer-arquivos`, necessário quando chegarem os uploads de arquivos.
+2. ✅ Cloudflare R2 (29/11/2026): conta criada, bucket `mer-backups` com regra de apagar após 30 dias e chave de acesso só de leitura e gravação nele. O bucket `mer-arquivos` foi criado em 01/12/2026.
 3. Criar o alias `nao-responda@estabelecendooreino.com` na caixa `contato@`.
 4. Opcional: credencial do login com Google.
 5. GitHub ([passo a passo](../operacao/contas.md#github)): ✅ ambientes `homologacao` (só a `main`) e `producao` (aprovação do pastor presidente, só tags `v*`). ✅ Os quatro segredos, a branch `main` como padrão e a regra `main protegida` (30/11/2026): só entra por pull request com os dois checks do CI verdes; sem apagar nem forçar push.
@@ -541,9 +541,9 @@ O guia completo está em [`docs/operacao/implantacao.md`](../operacao/implantaca
 Itens que não bloqueiam o desenvolvimento, mas precisam ser fechados antes de a igreja usar o sistema de verdade:
 
 - **Pix real (M6):** gerar um Pix de R$ 1,00 no app da homologação, pagar pelo app do banco e conferir o recebedor e o valor. Depois confirmar na tesouraria e ver o comprovante. Foi testado só pela conferência do código do QR contra o padrão do Banco Central.
-- **Devoluções de e-mail (M6):** pasta `Devolucoes` e filtro na caixa `contato@` (ADR 0010).
+- ~~**Devoluções de e-mail (M6):** pasta `Devolucoes` e filtro na caixa `contato@` (ADR 0010).~~ Feito em 01/12/2026.
 - **Revisão jurídica** do termo de uso e da política de privacidade (hoje rascunho v3). Junto vem a rotina que apaga os dados ao fim do prazo de guarda.
-- **Bucket `mer-arquivos` no R2:** logo e banner de eventos, áudio e esboço em arquivo.
+- ~~**Bucket `mer-arquivos` no R2**~~ criado em 01/12/2026. Falta só a chave de acesso e ligar o sistema a ele, para logo e banner de eventos, áudio e esboço em arquivo.
 - **NAA e NVI:** pedir os termos à SBB e à Biblica, se a igreja quiser o texto dentro do app.
 - **Troca do EVENTMER:** só depois do evento de 19/12 e com a produção no ar ([roteiro](../operacao/migracao-eventmer.md)).
 
