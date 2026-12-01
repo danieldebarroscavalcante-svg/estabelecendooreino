@@ -1,9 +1,9 @@
 "use client";
 
+import { ContentHome } from "@/components/content/home-cards";
 import { CheckinCard } from "@/components/services/checkin-card";
 import { NextServices } from "@/components/services/next-services";
 import { LargeTitle } from "@/components/ui/nav-bar";
-import { Card } from "@/components/ui/card";
 import { ListLink, List } from "@/components/ui/list";
 import { Icon } from "@/components/ui/icon";
 import { can } from "@/lib/api";
@@ -23,15 +23,8 @@ export default function InicioPage() {
         {greeting()}, {first}
       </LargeTitle>
       <CheckinCard />
+      <ContentHome />
       <NextServices />
-      <Card className="mt-4 reveal">
-        <div className="flex gap-3">
-          <Icon name="info" className="shrink-0 text-accent-text" />
-          <p className="text-text-secondary">
-            O app está nos primeiros passos. Já dá para ver a agenda, fazer check-in no culto, usar a carteirinha e cadastrar a família; MER HOME, escalas e contribuições chegam nas próximas etapas.
-          </p>
-        </div>
-      </Card>
       <List header="Atalhos">
         {can(me, "secretariat.read") && <ListLink href="/app/eu/carteirinha" title="Carteirinha" leading={<Icon name="grid" />} />}
         <ListLink href="/app/eu/privacidade" title="Privacidade e dados" leading={<Icon name="shield" />} />

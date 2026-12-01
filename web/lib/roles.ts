@@ -31,6 +31,8 @@ export const PANEL_SECTIONS = [
   { href: "/painel/tesouraria", label: "Tesouraria", permission: "all_giving.read", icon: "heart", churchWide: true },
   // Leaders send to their groups; the secretariat and pastors to any segment (matrix "Comunicação segmentada").
   { href: "/painel/avisos", label: "Avisos", permission: "communication.write", icon: "info", churchWide: false },
+  // Secretariat and pastors publish what shows in the app: messages, devotionals and reading plans.
+  { href: "/painel/conteudo", label: "Conteúdo", permission: "content.write", icon: "play", churchWide: true },
   { href: "/painel/mer-home", label: "MER HOME", permission: "cells.write", icon: "home", churchWide: false, alsoChurch: "people.read" },
   { href: "/painel/papeis", label: "Papéis e acesso", permission: "access_admin.read", icon: "key", churchWide: false },
   { href: "/painel/privacidade", label: "Pedidos LGPD", permission: "privacy_requests.read", icon: "shield", churchWide: false },

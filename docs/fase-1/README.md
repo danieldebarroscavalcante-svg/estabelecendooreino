@@ -1,6 +1,6 @@
 # Fase 1 · Acompanhamento
 
-O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) foi aprovado em 01/12/2026. O M5 (eventos) foi aprovado em 01/12/2026. O M6 (contribuições, comunicação e conteúdo) começou em 01/12/2026, em três entregas. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
+O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) foi aprovado em 01/12/2026. O M5 (eventos) foi aprovado em 01/12/2026. O M6 (contribuições, comunicação e conteúdo) começou em 01/12/2026, em três entregas, as três prontas para teste. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
 
 ## M1 · Fundação
 
@@ -411,7 +411,7 @@ Pendências:
 |---|---|---|
 | 1 | F1-30 Contribuição por Pix, F1-31 Ofertas do culto | Pronta para teste na homologação |
 | 2 | F1-32 Push e central de notificações, F1-33 Avisos segmentados, F1-34 E-mail transacional | Pronta para teste na homologação |
-| 3 | F1-35 Mensagens e anotações, F1-36 Devocionais, F1-37 Ao vivo, F1-38 Planos de leitura | A fazer |
+| 3 | F1-35 Mensagens e anotações, F1-36 Devocionais, F1-37 Ao vivo, F1-38 Planos de leitura | Pronta para teste na homologação |
 
 ### Entrega 1 · o que testar
 
@@ -491,6 +491,39 @@ Pendências antes de testar o push de verdade:
 - **Chaves do Web Push:** na VPS, rode `python -m app.cli vapid-keys` no contêiner da API e ponha as duas linhas (`MER_VAPID_PUBLIC_KEY` e `MER_VAPID_PRIVATE_KEY`) no `app.env` da homologação. A chave privada fica só lá; não mande por chat. Sem as chaves, o cartão de notificações no celular não aparece e a central funciona normalmente.
 - **Filtro de devoluções:** na `contato@`, crie a pasta `Devolucoes` e um filtro que mova para ela as mensagens de devolução endereçadas a `nao-responda@` (ADR 0010). Sem a pasta, o sistema só registra um aviso no log.
 - **Teste no celular:** o push só funciona em endereço seguro (https), então teste na homologação e não no computador local.
+
+### Entrega 3 · o que testar
+
+- **Painel → Conteúdo** (secretaria e pastores):
+  - **Mensagens:** título, pregador, data, link do vídeo no YouTube, link do áudio, passagens, esboço e série. Dá para guardar como rascunho;
+  - **Devocionais:** cada um aparece no início do app no dia marcado, e só um por dia;
+  - **Planos de leitura:** uma linha por dia e, com mais de uma passagem, separadas por ponto e vírgula (`Salmos 2; Salmos 3`).
+- **App → Conteúdo:**
+  - **ao vivo:** o cartão do culto no canal do YouTube; vira "Ao vivo agora" enquanto um culto está na janela de check-in;
+  - **Mensagens:** o vídeo toca dentro do app, com o áudio, as passagens e o esboço;
+  - **minhas anotações:** ficam na própria mensagem, salvam sozinhas e só a pessoa vê (nem a secretaria);
+  - **Devocionais:** os dos dias que já passaram;
+  - **Planos:** começar, marcar cada dia como lido (e desmarcar) e sair do plano.
+- **Início do app:** o devocional de hoje, o aviso de "Ao vivo agora", a leitura do dia de cada plano em andamento com **Marcar como lido** e a sequência de dias seguidos. A sequência continua se a pessoa leu ontem e ainda não leu hoje.
+- **Passagens da Bíblia:** o sistema não copia o texto da NAA nem da NVI. Cada passagem tem **Ler na NVI** e **Outra versão**, que abrem a YouVersion (pesquisa da Fase 0, sem licença necessária).
+
+Como foi verificado:
+- 5 testes novos no backend (687 no total):
+  - mensagem com série e anotações privadas, inclusive para a secretaria;
+  - rascunho que o membro não vê e link inseguro recusado;
+  - devocional que só aparece no dia;
+  - cartão ao vivo pela janela do culto;
+  - plano com progresso, sequência, desfazer, concluir e sair;
+- percurso no navegador, sem erros no console:
+  1. a secretaria publica uma mensagem, um devocional e um plano;
+  2. o membro abre a mensagem, vê o vídeo, as passagens e o esboço e escreve uma anotação, que continua ali depois de recarregar;
+  3. começa o plano e marca o dia 1;
+  4. o início do app mostra o devocional de hoje, "dia 2 de 3" e a sequência.
+
+Pendências:
+- **Áudio e esboço em arquivo:** dependem do bucket `mer-arquivos` no R2. Por enquanto o áudio é um link e o esboço é texto.
+- **Texto da NAA e da NVI no app:** só com autorização da SBB e da Biblica. A pesquisa recomenda o e-mail de pedido de termos, que posso redigir.
+- **Planos prontos:** o sistema não traz planos de leitura prontos. A igreja cadastra os dela.
 
 ## Para publicar a homologação
 
