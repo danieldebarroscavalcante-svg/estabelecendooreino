@@ -16,5 +16,7 @@ celery_app.conf.update(
         "outbox-sweep": {"task": "outbox.sweep", "schedule": 60.0},
         # Keeps the next 8 weeks of services on the agenda.
         "services-generate": {"task": "services.generate", "schedule": 6 * 3600.0},
+        # Enrolls visitors, completes automatic steps, escalates late contacts and opens absence alerts.
+        "care-sweep": {"task": "care.sweep", "schedule": 600.0},
     },
 )

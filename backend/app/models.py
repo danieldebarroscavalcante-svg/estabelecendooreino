@@ -6,6 +6,7 @@ This is the only place allowed to import the models of every module (see tests/t
 from app.core.db import Base
 from app.modules.access.models import Role, RoleAssignment
 from app.modules.audit.models import AuditLog
+from app.modules.care.models import AbsenceAlert, FollowUpTask, JourneyEnrollment, JourneyStep, JourneyStepProgress, JourneyTrack
 from app.modules.cells.models import Cell, CellJoinRequest, CellMeeting, CellMembership, CellNetwork, CellSupervision
 from app.modules.church.models import Church, Site
 from app.modules.identity.models import AuthIdentity, LoginCode, RecoveryCode, RefreshToken, UserAccount
@@ -15,6 +16,7 @@ from app.modules.privacy.models import Consent, DataSubjectRequest, LegalAccepta
 from app.modules.services.models import Attendance, Headcount, MemberCard, Service, ServiceTemplate
 
 __all__ = [
+    "AbsenceAlert",
     "Attendance",
     "AuditLog",
     "AuthIdentity",
@@ -29,9 +31,14 @@ __all__ = [
     "Consent",
     "CustomFieldDefinition",
     "DataSubjectRequest",
+    "FollowUpTask",
     "Headcount",
     "Household",
     "HouseholdMember",
+    "JourneyEnrollment",
+    "JourneyStep",
+    "JourneyStepProgress",
+    "JourneyTrack",
     "LegalAcceptance",
     "LegalDocument",
     "LoginCode",

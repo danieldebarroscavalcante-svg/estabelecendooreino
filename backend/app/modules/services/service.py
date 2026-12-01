@@ -396,3 +396,13 @@ def last_presence(db: Session, person_ids: set[int]) -> dict[int, datetime]:
         .group_by(Attendance.person_id)
     ).all()
     return dict(rows)
+
+
+def people_with_presence(db: Session, person_ids: set[int], context_type: str, service_name: str | None = None) -> set[int]:
+    """Who among ``person_ids`` has a valid presence in a kind of context (optionally a service by name)."""
+    if not person_ids:
+        return set()
+    stmt = select(Attendance.person_id).where(Attendance.person_id.in_(person_ids), Attendance.context_type == context_type, Attendance.voided_at.is_(None))
+    if service_name is not None:
+        stmt = stmt.join(Service, Service.id == Attendance.context_id).where(func.lower(Service.name) == service_name.lower())
+    return set(db.scalars(stmt.distinct()))
