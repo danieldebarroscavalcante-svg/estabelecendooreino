@@ -18,6 +18,9 @@ from app.modules.people.router import public_router as people_public_router
 from app.modules.people.router import router as people_router
 from app.modules.privacy.router import public_router as legal_router
 from app.modules.privacy.router import router as privacy_router
+from app.modules.services.router import cards_router
+from app.modules.services.router import me_router as services_me_router
+from app.modules.services.router import router as services_router
 
 API_PREFIX = "/api/v1"
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
@@ -78,6 +81,9 @@ def create_app() -> FastAPI:
         people_router,
         people_me_router,
         people_public_router,
+        services_router,
+        services_me_router,
+        cards_router,
         access_router,
         audit_router,
         legal_router,

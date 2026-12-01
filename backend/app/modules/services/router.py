@@ -146,7 +146,12 @@ def _service_out(db: Session, s: Service, *, person_id: int | None = None, staff
 
 def _manager(ctx: AccessContext) -> None:
     """Sets up services and fixes presences: secretariat and pastors (not the reception volunteer, note 7)."""
-    if not (ctx.church_wide("attendance.write") and ctx.unrestricted("attendance.write")):
+    # The member's own check-in grant has no note either, so only a church-wide grant without notes counts.
+    full = any(
+        g.permission == "attendance.write" and not g.notes and (g.reach == "church" or (g.reach == "assignment" and g.scope_type == "church"))
+        for g in ctx.grants
+    )
+    if not full:
         raise forbidden()
 
 

@@ -9,6 +9,7 @@ from sqlalchemy import select, text
 from app.core.time import local_tz, utcnow
 from app.modules.church import service as church
 from app.modules.people import records
+from app.modules.people import service as people
 from app.modules.privacy import service as privacy
 from app.modules.services import service as services
 from app.modules.services.models import Attendance, Service, ServiceTemplate
@@ -175,8 +176,8 @@ def test_checkin_rules(client, db, temple):
     # Location is asked only after the specific consent.
     assert checkin(client, service, INSIDE).status_code == 403
     member(client, db, email="outra@exemplo.com")
-    assert checkin(client, open_service(db, minutes_from_now=60)).status_code == 400  # opens 30 min before
-    assert checkin(client, open_service(db, attendance=False, name="Café")).status_code == 400
+    assert checkin(client, open_service(db, minutes_from_now=60), INSIDE).status_code == 400  # opens 30 min before
+    assert checkin(client, open_service(db, attendance=False, name="Café"), INSIDE).status_code == 400
     cancelled = open_service(db)
     cancelled.status = "cancelado"
     db.flush()
@@ -225,7 +226,7 @@ def card_code(client, db, account):
     sign_in(client, db, account)
     response = client.get("/api/v1/me/card")
     assert response.status_code == 200
-    token = services.card_token(db, records.people.get_person(db, account.person_id), None)
+    token = services.card_token(db, people.get_person(db, account.person_id), None)
     return response.json(), token
 
 
@@ -261,7 +262,7 @@ def test_reissued_card_invalidates_the_old_qr(client, db, temple):
     account = member(client, db)
     _, old = card_code(client, db, account)
     staff(client, db, "secretary", "sec@exemplo.com")
-    person_id = str(records.people.get_person(db, account.person_id).public_id)
+    person_id = str(people.get_person(db, account.person_id).public_id)
     assert client.get(f"/api/v1/cards/{person_id}").json()["issued_at"] is not None
     assert client.post(f"/api/v1/cards/{person_id}/reissue").status_code == 200
     service = open_service(db)
@@ -296,7 +297,7 @@ def test_secretary_lists_and_fixes_presences(client, db, temple):
     assert client.delete(f"/api/v1/services/{service.public_id}/attendance/{item_id}").status_code == 409
     assert client.get(f"/api/v1/services/{service.public_id}/attendance").json()["items"] == []
     # After the correction the person can be registered again.
-    person_id = str(records.people.get_person(db, account.person_id).public_id)
+    person_id = str(people.get_person(db, account.person_id).public_id)
     assert client.post(f"/api/v1/services/{service.public_id}/attendance", json={"person_id": person_id}).json()["result"] == "green"
     other = open_service(db, minutes_from_now=-20)
     assert client.delete(f"/api/v1/services/{other.public_id}/attendance/{item_id}").status_code == 404

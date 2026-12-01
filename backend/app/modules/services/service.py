@@ -58,7 +58,9 @@ def save_template(db: Session, data: dict, template: ServiceTemplate | None = No
         for key in ("name", "weekday", "start_time"):
             if data.get(key) is None:
                 raise bad_request("missing_field", "Informe nome, dia e horário do culto.")
-        template = ServiceTemplate(site_id=site.id, name="", weekday=0, start_time=time(0, 0))
+        template = ServiceTemplate(
+            site_id=site.id, name="", weekday=0, start_time=time(0, 0), duration_min=90, takes_attendance=True, checkin_opens_min=30, is_active=True
+        )
         db.add(template)
     for key in ("name", "weekday", "start_time", "duration_min", "takes_attendance", "checkin_opens_min", "is_active"):
         if data.get(key) is not None:
