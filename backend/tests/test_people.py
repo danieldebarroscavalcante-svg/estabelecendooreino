@@ -179,14 +179,13 @@ def test_roles_without_people_access(client, db, role):
     assert client.get("/api/v1/people").status_code == 403
 
 
-def test_members_and_scoped_leaders_cannot_list_people(client, db):
+def test_members_cannot_list_people_and_leaders_see_only_their_group(client, db):
     member(client, db)
     assert client.get("/api/v1/people").status_code == 403
-    leader = make_account(db, "lider@exemplo.com", "Líder", roles=[("cell_leader", "cell", 1)])
+    # A leader whose group has nobody yet sees an empty list (the cells tests cover the full reach).
+    leader = make_account(db, "lider@exemplo.com", "Líder", roles=[("cell_leader", "cell", 999999)])
     sign_in(client, db, leader)
-    response = client.get("/api/v1/people")
-    assert response.status_code == 403
-    assert "M3" in response.json()["detail"]["message"]
+    assert client.get("/api/v1/people").json() == {"total": 0, "items": []}
 
 
 def test_export_csv_requires_export_permission_and_is_audited(client, db):

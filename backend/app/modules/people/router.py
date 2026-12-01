@@ -352,10 +352,24 @@ def _staff_write(ctx: AccessContext) -> None:
         raise forbidden()
 
 
-def _staff_read(ctx: AccessContext) -> None:
-    """Whole-church reading. Scoped readers (leaders) get their people from milestone M3 on."""
-    if not ctx.church_wide("people.read"):
-        raise forbidden("Você vê as pessoas do seu MER HOME ou ministério, disponíveis a partir do marco M3.")
+def _read_scope(db: Session, ctx: AccessContext) -> set[int] | None:
+    """People the caller may read: None for the whole church, or those of their MER HOME (leaders, supervisors).
+
+    Ministry leaders get the people of their ministries in milestone M4.
+    """
+    if ctx.church_wide("people.read"):
+        return None
+    from app.modules.cells import service as cells  # cells reads people: import here to avoid a cycle
+
+    return cells.people_in_scope(db, ctx, "people.read") or set()
+
+
+def _readable(db: Session, ctx: AccessContext, person_id: str) -> Person:
+    scope = _read_scope(db, ctx)
+    person = records.by_public_id(db, person_id)
+    if scope is not None and person.id not in scope:
+        raise not_found("Pessoa não encontrada.")
+    return person
 
 
 def _limited(ctx: AccessContext) -> bool:
@@ -384,9 +398,9 @@ def list_people(
     db: Session = Depends(get_db),
     ctx: AccessContext = Depends(require("people.read")),
 ) -> dict:
-    _staff_read(ctx)
+    scope = _read_scope(db, ctx)
     limit = max(1, min(limit, 200))
-    rows, total = records.search(db, q, None if _limited(ctx) else status, limit=limit, offset=max(0, offset))
+    rows, total = records.search(db, q, None if _limited(ctx) else status, limit=limit, offset=max(0, offset), only_ids=scope)
     return {"total": total, "items": [_summary(p, s, limited=_limited(ctx)) for p, s in rows]}
 
 
@@ -577,8 +591,7 @@ def campaign(ctx: AccessContext = Depends(require("people.write"))) -> dict:
 
 @router.get("/{person_id}")
 def get_person(person_id: str, db: Session = Depends(get_db), ctx: AccessContext = Depends(require("people.read"))) -> PersonDetail | PersonSummary:
-    _staff_read(ctx)
-    person = records.by_public_id(db, person_id)
+    person = _readable(db, ctx, person_id)
     if _limited(ctx):
         return _summary(person, base.get_status(db, person), limited=True)
     return _detail(db, person)
@@ -609,20 +622,18 @@ def update_person(
 def person_timeline(
     person_id: str, before_id: int | None = None, db: Session = Depends(get_db), ctx: AccessContext = Depends(require("people.read"))
 ) -> list[TimelineOut]:
-    _staff_read(ctx)
     if _limited(ctx):
         raise forbidden()
-    person = records.by_public_id(db, person_id)
+    person = _readable(db, ctx, person_id)
     entries = records.timeline(db, person.id, include_pastoral=ctx.unrestricted("pastoral_care.read"), before_id=before_id)
     return [TimelineOut.model_validate(e, from_attributes=True) for e in entries]
 
 
 @router.get("/{person_id}/families")
 def person_families(person_id: str, db: Session = Depends(get_db), ctx: AccessContext = Depends(require("people.read"))) -> list[FamilyOut]:
-    _staff_read(ctx)
     if _limited(ctx):
         raise forbidden()
-    person = records.by_public_id(db, person_id)
+    person = _readable(db, ctx, person_id)
     return _families(db, person.id, None, staff=ctx.church_wide("people.write"))
 
 
@@ -803,15 +814,17 @@ def visitor_card(body: VisitorIn, request: Request, db: Session = Depends(get_db
         return {"ok": True}
     if not body.contact_consent:
         raise bad_request("consent_required", "Para a igreja procurar você, marque a autorização de contato.")
-    phone = br.normalize_phone(body.phone)
-    if phone is None:
-        raise bad_request("invalid_phone", "Telefone inválido. Use DDD e número, como (11) 91234-5678.")
     origin = "QR no culto" if body.source == "qr" else "site"
-    data = {"full_name": body.full_name, "phone": phone, "email": body.email, "status_key": "visitante"}
-    person = records.create(db, data, allowed=records.STAFF_FIELDS, actor_account_id=None, title=f"Deixou o contato como visitante ({origin})")
-    privacy.set_consent(db, person_id=person.id, purpose="contato", granted=True, given_by_person_id=person.id, actor_account_id=None, ip=ip)
-    details = {"how_found": body.how_found, "message": (body.message or "").strip() or None}
-    reviews.enqueue(db, person, "visitante", f"visitante_{body.source}", {k: v for k, v in details.items() if v})
+    person = reviews.create_visitor(
+        db,
+        full_name=body.full_name,
+        phone=body.phone,
+        email=body.email,
+        source=f"visitante_{body.source}",
+        title=f"Deixou o contato como visitante ({origin})",
+        details={"how_found": body.how_found, "message": (body.message or "").strip() or None},
+        ip=ip,
+    )
     audit.record(db, actor_account_id=None, action="visitor.create", entity="person", entity_id=person.id, ip=ip)
     db.commit()
     return {"ok": True}

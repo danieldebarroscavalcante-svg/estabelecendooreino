@@ -24,6 +24,7 @@ SOURCES = {
     "perfil": "Atualizou os próprios dados",
     "visitante_site": "Formulário do site",
     "visitante_qr": "QR no culto",
+    "mer_home": "Pedido pelo mapa do MER HOME",
 }
 # Columns copied from the record that goes away into the one that stays, when the latter is empty.
 FILLABLE = (
@@ -209,3 +210,19 @@ def merge_people(db: Session, source: Person, target: Person, *, actor_account_i
     base.anonymize(db, source)
     records.add_timeline(db, target.id, "cadastro", "Cadastro repetido juntado a este", actor_account_id=actor_account_id)
     db.flush()
+
+
+def create_visitor(db: Session, *, full_name: str, phone: str, email: str | None, source: str, title: str, details: dict, ip: str | None) -> Person:
+    """A visitor who leaves the contact without an account (site, QR, MER HOME map): a person with the
+    status Visitante, the contact consent and a card in the registration queue."""
+    from app.core import br
+    from app.modules.privacy import service as privacy  # privacy imports people at module level
+
+    normalized = br.normalize_phone(phone)
+    if normalized is None:
+        raise bad_request("invalid_phone", "Telefone inválido. Use DDD e número, como (11) 91234-5678.")
+    data = {"full_name": full_name, "phone": normalized, "email": email, "status_key": "visitante"}
+    person = records.create(db, data, allowed=records.STAFF_FIELDS, actor_account_id=None, title=title)
+    privacy.set_consent(db, person_id=person.id, purpose="contato", granted=True, given_by_person_id=person.id, actor_account_id=None, ip=ip)
+    enqueue(db, person, "visitante", source, {k: v for k, v in details.items() if v})
+    return person

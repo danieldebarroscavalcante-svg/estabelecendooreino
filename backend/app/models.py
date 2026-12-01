@@ -6,6 +6,7 @@ This is the only place allowed to import the models of every module (see tests/t
 from app.core.db import Base
 from app.modules.access.models import Role, RoleAssignment
 from app.modules.audit.models import AuditLog
+from app.modules.cells.models import Cell, CellJoinRequest, CellMembership, CellNetwork, CellSupervision
 from app.modules.church.models import Church, Site
 from app.modules.identity.models import AuthIdentity, LoginCode, RecoveryCode, RefreshToken, UserAccount
 from app.modules.outbox.models import OutboxMessage
@@ -18,6 +19,11 @@ __all__ = [
     "AuditLog",
     "AuthIdentity",
     "Base",
+    "Cell",
+    "CellJoinRequest",
+    "CellMembership",
+    "CellNetwork",
+    "CellSupervision",
     "Church",
     "Consent",
     "CustomFieldDefinition",

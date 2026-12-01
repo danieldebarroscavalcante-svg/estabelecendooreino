@@ -190,7 +190,9 @@ def _fold(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c))
 
 
-def search(db: Session, q: str = "", status_key: str | None = None, limit: int = 50, offset: int = 0) -> tuple[list[tuple[Person, PersonStatus]], int]:
+def search(
+    db: Session, q: str = "", status_key: str | None = None, limit: int = 50, offset: int = 0, only_ids: set[int] | None = None
+) -> tuple[list[tuple[Person, PersonStatus]], int]:
     stmt = select(Person, PersonStatus).join(PersonStatus, PersonStatus.id == Person.status_id).where(Person.anonymized_at.is_(None))
     q = q.strip()
     if q:
@@ -215,6 +217,8 @@ def search(db: Session, q: str = "", status_key: str | None = None, limit: int =
         stmt = stmt.where(or_(*alternatives))
     if status_key:
         stmt = stmt.where(PersonStatus.key == status_key)
+    if only_ids is not None:
+        stmt = stmt.where(Person.id.in_(only_ids or {-1}))
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     rows = db.execute(stmt.order_by(func.unaccent(func.lower(Person.full_name)), Person.id).limit(limit).offset(offset)).all()
     return [(p, s) for p, s in rows], total
