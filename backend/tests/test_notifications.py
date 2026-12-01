@@ -184,3 +184,13 @@ def test_bounces_are_read_and_bulk_email_skips_them(db, monkeypatch):
     # A login code (not bulk) still tries.
     send_email(Email(to="sumiu@exemplo.com", subject="Código", text="t", html="h"))
     assert [m.subject for m in memory_sender.sent] == ["Código"]
+
+
+def test_deceased_registrations_never_receive_notices(client, db):
+    secretary = make_account(db, "sec@exemplo.com", "Secretaria", roles=[("secretary", "church", None)])
+    people.create_person(db, full_name="Já Faleceu", email=None, status_key="falecido")
+    alive = people.create_person(db, full_name="Está Viva", email=None, status_key="membro")
+    sign_in(client, db, secretary)
+    ids = notifications.audience_ids(db, {"everyone": True})
+    assert alive.id in ids and not any(people.get_person(db, i).full_name == "Já Faleceu" for i in ids)
+    assert "falecido" not in [s["key"] for s in client.get(f"{ANN}/meta").json()["statuses"]]

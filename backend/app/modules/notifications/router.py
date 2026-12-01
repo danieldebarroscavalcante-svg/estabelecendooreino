@@ -211,7 +211,9 @@ def meta(db: Session = Depends(get_db), ctx: AccessContext = Depends(writer)) ->
         "everyone": reach.everyone,
         "cells": [{"id": str(c.public_id), "name": c.name} for c in cell_list],
         "ministries": [{"id": str(m.public_id), "name": m.name} for m in ministry_list if m.is_active],
-        "statuses": [{"key": s.key, "name": s.name} for s in db.scalars(select(PersonStatus).order_by(PersonStatus.sort_order))],
+        "statuses": [
+            {"key": s.key, "name": s.name} for s in db.scalars(select(PersonStatus).where(PersonStatus.key != "falecido").order_by(PersonStatus.sort_order))
+        ],
         "email_allowed": True,
     }
 

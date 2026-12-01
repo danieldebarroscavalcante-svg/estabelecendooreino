@@ -234,8 +234,8 @@ def audience_ids(db: Session, audience: dict) -> set[int]:
     today = utcnow().astimezone(local_tz()).date()
     result = set()
     for person_id, birth, status in rows:
-        if statuses and status not in statuses:
-            continue
+        if status == "falecido" or (statuses and status not in statuses):
+            continue  # nobody sends a notice to a deceased person's registration
         if age_min is not None or age_max is not None:
             age = _age(birth, today)
             if age is None or (age_min is not None and age < age_min) or (age_max is not None and age > age_max):

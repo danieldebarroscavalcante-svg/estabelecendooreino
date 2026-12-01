@@ -410,7 +410,7 @@ Pendências:
 | Entrega | Histórias | Situação |
 |---|---|---|
 | 1 | F1-30 Contribuição por Pix, F1-31 Ofertas do culto | Pronta para teste na homologação |
-| 2 | F1-32 Push e central de notificações, F1-33 Avisos segmentados, F1-34 E-mail transacional | A fazer |
+| 2 | F1-32 Push e central de notificações, F1-33 Avisos segmentados, F1-34 E-mail transacional | Pronta para teste na homologação |
 | 3 | F1-35 Mensagens e anotações, F1-36 Devocionais, F1-37 Ao vivo, F1-38 Planos de leitura | A fazer |
 
 ### Entrega 1 · o que testar
@@ -455,6 +455,42 @@ Regras:
 - **Recibo:** número em sequência por ano (2026-000001), sem buracos, gerado só na confirmação.
 - **Pix não pago:** sai da lista de conferência depois de 30 dias, como "não encontrada". A tesouraria ainda pode confirmar se ele aparecer no extrato.
 - **Fase 2:** a confirmação automática pela API Pix do Itaú (pergunta 32) e o Pix Automático mensal.
+
+### Entrega 2 · o que testar
+
+- **App → Eu → Avisos e notificações** (o número ao lado mostra os não lidos):
+  - **central:** avisos da igreja e dos seus grupos, escalas e comprovantes. Toque para ler o texto inteiro; **Marcar tudo como lido**;
+  - **Notificações no celular:** **Ativar notificações** pede a permissão (só depois do toque), e **Enviar um teste** confirma que o celular mostra;
+  - **iPhone:** fora da tela de início, o app mostra o passo a passo para instalar (Compartilhar → Adicionar à Tela de Início) antes de pedir a permissão. Exige iOS 16.4 ou mais novo;
+  - **O que chega no celular:** liga e desliga por tema (avisos, escalas, eventos, comprovantes, cuidado). A central continua recebendo tudo.
+- **Painel → Avisos** (liderança):
+  - **Para quem:** MER HOME e ministérios, com filtro opcional de situação e idade, e o contador de quantas pessoas alcança;
+  - **Envio:** agora ou agendado, e com e-mail se quiser;
+  - **Enviados e agendados:** o histórico, com cancelamento do que ainda não saiu;
+  - **Quem alcança o quê:** o líder de MER HOME só a própria célula; o supervisor, a supervisão ou a rede; o líder de ministério, o ministério; a secretaria e os pastores, qualquer grupo e a igreja toda.
+- **Quem recebe o quê:**
+  - a central recebe todo mundo do grupo;
+  - celular e e-mail só recebem quem aceitou "Avisos e comunicados";
+  - cadastros de pessoas falecidas nunca recebem aviso.
+- **Escalas e comprovantes** agora também caem na central e no celular.
+- **E-mail:** os e-mails em massa passam a pular endereços que já voltaram (devolução). O sistema lê a pasta "Devoluções" da caixa `contato@` por IMAP a cada hora.
+
+Como foi verificado:
+- 9 testes novos no backend (682 no total):
+  - central e leitura;
+  - push com preferências e aparelho que o navegador esqueceu;
+  - aviso para a igreja toda com e sem consentimento;
+  - alcance do líder de célula e do ministério, com filtros de idade e situação;
+  - aviso agendado e cancelamento;
+  - escalas e recibos na central;
+  - leitura de devolução e o e-mail em massa que pula o endereço devolvido, enquanto o código de login continua saindo;
+  - pessoa falecida fora do alcance;
+- percurso no navegador, sem erros no console: a secretaria manda um aviso para a igreja toda (33 pessoas), o membro vê o aviso na central com o contador, lê o texto e desliga o tema "Escalas".
+
+Pendências antes de testar o push de verdade:
+- **Chaves do Web Push:** na VPS, rode `python -m app.cli vapid-keys` no contêiner da API e ponha as duas linhas (`MER_VAPID_PUBLIC_KEY` e `MER_VAPID_PRIVATE_KEY`) no `app.env` da homologação. A chave privada fica só lá; não mande por chat. Sem as chaves, o cartão de notificações no celular não aparece e a central funciona normalmente.
+- **Filtro de devoluções:** na `contato@`, crie a pasta `Devolucoes` e um filtro que mova para ela as mensagens de devolução endereçadas a `nao-responda@` (ADR 0010). Sem a pasta, o sistema só registra um aviso no log.
+- **Teste no celular:** o push só funciona em endereço seguro (https), então teste na homologação e não no computador local.
 
 ## Para publicar a homologação
 
