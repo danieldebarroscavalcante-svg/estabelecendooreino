@@ -17,6 +17,8 @@ from app.modules.cells.router import router as cells_router
 from app.modules.church.router import router as church_router
 from app.modules.identity.router import me_router
 from app.modules.identity.router import router as auth_router
+from app.modules.ministries.router import me_router as ministries_me_router
+from app.modules.ministries.router import router as ministries_router
 from app.modules.people.router import me_router as people_me_router
 from app.modules.people.router import public_router as people_public_router
 from app.modules.people.router import router as people_router
@@ -92,6 +94,8 @@ def create_app() -> FastAPI:
         cells_public_router,
         cells_me_router,
         care_router,
+        ministries_router,
+        ministries_me_router,
         access_router,
         audit_router,
         legal_router,

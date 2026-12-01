@@ -20,6 +20,7 @@ from app.modules.care.models import AbsenceAlert, FollowUpTask, JourneyEnrollmen
 from app.modules.cells import service as cells
 from app.modules.church import service as church
 from app.modules.identity.models import UserAccount
+from app.modules.ministries import service as ministries
 from app.modules.outbox import service as outbox
 from app.modules.people import records
 from app.modules.people import service as people
@@ -34,7 +35,7 @@ CONEXAO = [
     ("Estudo Bíblico de domingo", 720, "culto:Estudo Bíblico"),
     ("Batismo", None, "batismo"),
     ("Membresia", None, "membresia"),
-    ("Servir num ministério", None, "manual"),
+    ("Servir num ministério", None, "ministerio"),
 ]
 COMPLETIONS = {
     "manual": "Marcada por quem acompanha",
@@ -42,6 +43,7 @@ COMPLETIONS = {
     "celula": "Primeira presença num MER HOME",
     "batismo": "Data de batismo no cadastro",
     "membresia": "Situação Membro ou data de membresia",
+    "ministerio": "Entrada num ministério",
 }
 FIRST_CONTACT_HOURS = 48
 TO_LEADER_HOURS = 72
@@ -523,6 +525,8 @@ def auto_complete(db: Session) -> int:
                 ok = bool(presence.people_with_presence(db, {person.id}, "service", step.completion.split(":", 1)[1]))
             elif step.completion == "batismo":
                 ok = person.baptism_date is not None
+            elif step.completion == "ministerio":
+                ok = bool(ministries.serving(db, {person.id}))
             elif step.completion == "membresia":
                 ok = person.membership_date is not None or people.get_status(db, person).key == "membro"
             if ok and mark_step(db, enrollment, step, None, automatic=True):

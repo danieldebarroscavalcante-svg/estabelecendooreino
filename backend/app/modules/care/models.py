@@ -26,7 +26,7 @@ class JourneyStep(IdMixin, PublicIdMixin, TimestampMixin, Base):
     name: Mapped[str] = mapped_column(String(80))
     sla_hours: Mapped[int | None] = mapped_column(Integer)
     # How the step completes: manual, contato (consolidation task), celula (first MER HOME presence),
-    # culto:<name> (first presence in that service), batismo, membresia.
+    # culto:<name> (first presence in that service), batismo, membresia, ministerio.
     completion: Mapped[str] = mapped_column(String(60), default="manual")
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
 
