@@ -11,6 +11,7 @@ import csv
 import io
 from datetime import datetime
 
+import segno
 from fastapi import APIRouter, Depends, Header, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, EmailStr, Field, field_validator
@@ -184,6 +185,7 @@ def _order_out(db: Session, order: EventOrder) -> dict:
                 "accessibility_need": v.ticket.accessibility_need,
                 "status": v.ticket.status,
                 "qr": sign_qr(str(v.ticket.public_id)) if v.ticket.status == "valid" else None,
+                "qr_image": segno.make(sign_qr(str(v.ticket.public_id)), error="m").svg_data_uri(scale=6, border=2) if v.ticket.status == "valid" else None,
             }
             for v in reception.attendees(db, events.tickets_of(db, order))
         ],

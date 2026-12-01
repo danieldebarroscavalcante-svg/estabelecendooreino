@@ -15,6 +15,7 @@ Cada decisão técnica relevante vira um arquivo curto: contexto, decisão e con
 | [0009](0009-dados-sensiveis.md) | Escopo obrigatório e criptografia de campo para dados sensíveis | Aceito |
 | [0010](0010-email-transacional.md) | E-mail pela Hostinger, com o SES como plano B | Aceito |
 | [0011](0011-pix-na-chave-cnpj.md) | Contribuições por Pix na chave CNPJ, sem intermediador | Aceito |
+| [0012](0012-eventos-dentro-do-sistema.md) | EVENTMER dentro do sistema: níveis da equipe, QR e recepção | Aceito |
 
 Modelo:
 

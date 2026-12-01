@@ -25,6 +25,8 @@ export const PANEL_SECTIONS = [
   { href: "/painel/ministerios", label: "Ministérios", permission: "ministries.write", icon: "people", churchWide: false, alsoChurch: "ministries.read" },
   // Ministry leaders build the schedules; the secretariat and pastors follow them. A volunteer's own grant only opens "Minhas escalas" in the app.
   { href: "/painel/escalas", label: "Escalas", permission: "schedules.write", icon: "calendar", churchWide: false, notOwn: true, alsoChurch: "schedules.read" },
+  // Secretariat and pastors, ministry leaders (their ministry's events) and the event team; treasury sees totals.
+  { href: "/painel/eventos", label: "Eventos", permission: "event_management.write", icon: "ticket", churchWide: false, alsoAny: "event_management.read" },
   { href: "/painel/mer-home", label: "MER HOME", permission: "cells.write", icon: "home", churchWide: false, alsoChurch: "people.read" },
   { href: "/painel/papeis", label: "Papéis e acesso", permission: "access_admin.read", icon: "key", churchWide: false },
   { href: "/painel/privacidade", label: "Pedidos LGPD", permission: "privacy_requests.read", icon: "shield", churchWide: false },
