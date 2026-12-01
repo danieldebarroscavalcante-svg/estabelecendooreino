@@ -1,6 +1,6 @@
 # Fase 1 · Acompanhamento
 
-O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) foi aprovado em 01/12/2026. O M5 (eventos) começou em 01/12/2026, em três entregas. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
+O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) foi aprovado em 01/12/2026. O M5 (eventos) foi aprovado em 01/12/2026. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
 
 ## M1 · Fundação
 
@@ -274,9 +274,9 @@ Aviso só de desenvolvimento: o Next.js 16 mostra no console do `next dev` que n
 
 | Entrega | Histórias | Situação |
 |---|---|---|
-| 1 | F1-27 EVENTMER como módulo: evento, inscrição, ingresso, lista de espera e recepção | Pronta para teste na homologação |
-| 2 | F1-27 Mensagens editáveis, lembretes, equipe do evento, números e "Teste geral" | Pronta para teste na homologação |
-| 3 | F1-28 Inscritos viram pessoas, F1-29 Migração e troca de hospedagem | Pronta para teste na homologação (a troca em si depois de 19/12) |
+| 1 | F1-27 EVENTMER como módulo: evento, inscrição, ingresso, lista de espera e recepção | Aprovada |
+| 2 | F1-27 Mensagens editáveis, lembretes, equipe do evento, números e "Teste geral" | Aprovada |
+| 3 | F1-28 Inscritos viram pessoas, F1-29 Migração e troca de hospedagem | Aprovada (a troca em si depois de 19/12) |
 
 O evento de 19/12 continua no EVENTMER atual. A troca dos endereços só acontece depois dele ([ADR 0012](../adr/0012-eventos-dentro-do-sistema.md)).
 
@@ -418,4 +418,4 @@ O guia completo está em [`docs/operacao/implantacao.md`](../operacao/implantaca
 
 ## Próximo marco
 
-M5 · Eventos: o EVENTMER dentro do sistema, inscritos entrando no cadastro de pessoas e a troca de hospedagem ([backlog](../fase-0/06-backlog.md#m5--eventos)). A entrega 1 está pronta para teste; a troca dos endereços só acontece depois do evento de 19/12/2026.
+M6 · Contribuições, comunicação e conteúdo: contribuição por Pix, ofertas do culto, push e central de notificações, avisos segmentados, mensagens e anotações, devocionais, ao vivo e planos de leitura ([backlog](../fase-0/06-backlog.md#m6--contribuições-comunicação-e-conteúdo)).
