@@ -406,3 +406,27 @@ def people_with_presence(db: Session, person_ids: set[int], context_type: str, s
     if service_name is not None:
         stmt = stmt.join(Service, Service.id == Attendance.context_id).where(func.lower(Service.name) == service_name.lower())
     return set(db.scalars(stmt.distinct()))
+
+
+def service_by_id(db: Session, service_id: int) -> Service | None:
+    return db.get(Service, service_id)
+
+
+def overlapping_service_ids(db: Session, starts_at: datetime, ends_at: datetime) -> set[int]:
+    """Services that share some time with [starts_at, ends_at) (used for schedule conflicts)."""
+    return set(db.scalars(select(Service.id).where(Service.starts_at < ends_at, Service.ends_at > starts_at, Service.status == "agendado")))
+
+
+def services_by_ids(db: Session, service_ids: set[int]) -> dict[int, Service]:
+    if not service_ids:
+        return {}
+    return {s.id: s for s in db.scalars(select(Service).where(Service.id.in_(service_ids)))}
+
+
+def service_ids_starting_between(db: Session, start: datetime, end: datetime) -> set[int]:
+    """Scheduled services that start in (start, end] (used for reminders)."""
+    return set(db.scalars(select(Service.id).where(Service.starts_at > start, Service.starts_at <= end, Service.status == "agendado")))
+
+
+def service_ids_not_ended(db: Session, now: datetime) -> set[int]:
+    return set(db.scalars(select(Service.id).where(Service.ends_at > now)))

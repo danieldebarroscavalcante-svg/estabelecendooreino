@@ -10,9 +10,11 @@ from app.modules.care.models import AbsenceAlert, FollowUpTask, JourneyEnrollmen
 from app.modules.cells.models import Cell, CellJoinRequest, CellMeeting, CellMembership, CellNetwork, CellSupervision
 from app.modules.church.models import Church, Site
 from app.modules.identity.models import AuthIdentity, LoginCode, RecoveryCode, RefreshToken, UserAccount
+from app.modules.ministries.models import Ministry, MinistryFunction, MinistryMemberFunction, MinistryMembership
 from app.modules.outbox.models import OutboxMessage
 from app.modules.people.models import CustomFieldDefinition, Household, HouseholdMember, Person, PersonStatus, RegistrationReview, TimelineEntry
 from app.modules.privacy.models import Consent, DataSubjectRequest, LegalAcceptance, LegalDocument
+from app.modules.schedules.models import AvailabilityBlock, Schedule, ScheduleAssignment, ScheduleTemplate, SwapRequest
 from app.modules.services.models import Attendance, Headcount, MemberCard, Service, ServiceTemplate
 
 __all__ = [
@@ -20,6 +22,7 @@ __all__ = [
     "Attendance",
     "AuditLog",
     "AuthIdentity",
+    "AvailabilityBlock",
     "Base",
     "Cell",
     "CellJoinRequest",
@@ -43,6 +46,10 @@ __all__ = [
     "LegalDocument",
     "LoginCode",
     "MemberCard",
+    "Ministry",
+    "MinistryFunction",
+    "MinistryMemberFunction",
+    "MinistryMembership",
     "OutboxMessage",
     "Person",
     "PersonStatus",
@@ -51,9 +58,13 @@ __all__ = [
     "RegistrationReview",
     "Role",
     "RoleAssignment",
+    "Schedule",
+    "ScheduleAssignment",
+    "ScheduleTemplate",
     "Service",
     "ServiceTemplate",
     "Site",
+    "SwapRequest",
     "TimelineEntry",
     "UserAccount",
 ]

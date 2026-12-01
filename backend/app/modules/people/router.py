@@ -353,15 +353,14 @@ def _staff_write(ctx: AccessContext) -> None:
 
 
 def _read_scope(db: Session, ctx: AccessContext) -> set[int] | None:
-    """People the caller may read: None for the whole church, or those of their MER HOME (leaders, supervisors).
-
-    Ministry leaders get the people of their ministries in milestone M4.
-    """
+    """People the caller may read: None for the whole church, or those of their MER HOME (leaders,
+    supervisors) and of their ministries (ministry leaders)."""
     if ctx.church_wide("people.read"):
         return None
-    from app.modules.cells import service as cells  # cells reads people: import here to avoid a cycle
+    from app.modules.cells import service as cells  # cells and ministries read people: import here to avoid a cycle
+    from app.modules.ministries import service as ministries
 
-    return cells.people_in_scope(db, ctx, "people.read") or set()
+    return (cells.people_in_scope(db, ctx, "people.read") or set()) | (ministries.people_in_scope(db, ctx, "people.read") or set())
 
 
 def _readable(db: Session, ctx: AccessContext, person_id: str) -> Person:

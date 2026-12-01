@@ -1,6 +1,6 @@
 # Fase 1 · Acompanhamento
 
-O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
+O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) começou em 01/12/2026, em duas entregas, as duas prontas para teste. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
 
 ## M1 · Fundação
 
@@ -116,7 +116,7 @@ Regras:
 |---|---|---|
 | 1 | F1-20 MER HOME e mapa, F1-22 Pedido para participar | Na homologação desde 01/12/2026 |
 | 2 | F1-21 Relatório de MER HOME em menos de 1 minuto, sem internet | Na homologação desde 01/12/2026 |
-| 3 | F1-13 Trilhas da jornada, F1-14 Consolidação, F1-23 Alerta de afastado | Aprovada; entra na homologação com o merge |
+| 3 | F1-13 Trilhas da jornada, F1-14 Consolidação, F1-23 Alerta de afastado | Na homologação desde 01/12/2026 |
 
 ### Entrega 1 · o que testar
 
@@ -208,6 +208,65 @@ Regras:
 - **"Não quer contato":** retira o consentimento de contato e encerra a trilha (LGPD).
 - **Sem texto livre:** o registro de contato guarda só o resultado. Notas pastorais ficam para o módulo de cuidado pastoral, com criptografia.
 - **Notificação:** por enquanto só por e-mail. A notificação no celular (push) chega com o app instalável.
+
+## M4 · Ministérios e escalas
+
+| Entrega | Histórias | Situação |
+|---|---|---|
+| 1 | F1-24 Ministérios e funções | Pronta para teste na homologação |
+| 2 | F1-25 Escalas com conflitos, F1-26 Responder à escala | Pronta para teste na homologação |
+
+### Entrega 1 · o que testar
+
+- **Painel → Ministérios:**
+  - os seis ministérios já vêm cadastrados (MER KIDS, SERMÃO, JOVENS CONECTADOS, MER TEENS, DIACONIA e LOUVOR MER);
+  - funções só onde os dados iniciais falam delas: LOUVOR MER com voz, instrumentos e som; DIACONIA com recepção e check-in. As demais, cada liderança cadastra;
+  - na página do ministério: **Adicionar pessoa** já com as funções; um toque numa função liga ou desliga para aquela pessoa; **Tornar líder**; cadastro e desativação de funções;
+  - departamentos: um ministério novo pode ficar dentro de outro (um nível só), como um coral dentro do LOUVOR MER.
+- **Líder de ministério:** vê e edita só o próprio ministério (e os departamentos dele). Em Pessoas, vê quem serve ali, e em Cuidado → Afastados, os alertas dessas pessoas.
+- **App → Eu → Ministérios:** onde a pessoa serve e em quais funções.
+
+Como foi verificado:
+- 7 testes novos no backend (585 no total);
+- percurso no navegador: o pastor adiciona uma pessoa ao LOUVOR MER com a função Voz, liga a função Som e a torna líder; a líder vê só o LOUVOR MER no painel e as próprias funções no app. Sem erros no console.
+
+Regras:
+
+- **Liderança:** líder de ministério é o papel com o ministério como escopo e usa a verificação em duas etapas. A pessoa precisa ter entrado no app uma vez.
+- **Quem faz o quê:**
+  - criar ministérios, ativar e desativar, organizar departamentos e definir lideranças: secretaria e pastores;
+  - funções e pessoas: também a liderança do ministério.
+- **Jornada:** entrar num ministério conclui sozinha a etapa "Servir num ministério" da trilha Conexão. A migration ajustou a trilha que já existia na homologação.
+- **Centro de custo:** o centro de custo de cada ministério chega com o financeiro, na Fase 2.
+
+### Entrega 2 · o que testar
+
+- **Painel → Escalas** (liderança do ministério):
+  - **Modelo por culto:** quantas pessoas de cada função o ministério precisa em cada culto fixo (ex.: LOUVOR MER no culto de domingo: 2 vozes, 1 som);
+  - **Próximos cultos:** as próximas 8 semanas. **Montar escala** já traz o modelo e repete a equipe do mesmo culto na semana anterior, se ela estiver livre;
+  - na escala, **Escalar** mostra quem tem a função: primeiro quem está livre, depois quem não pode, com o motivo (já escalado em outro ministério no mesmo horário, indisponível no período, função desligada);
+  - **Publicar e avisar:** cada pessoa recebe um e-mail. Enquanto for rascunho, ninguém vê nem recebe aviso. Quem for escalado depois de publicar é avisado na hora;
+  - **Trocas para aprovar:** trocas que o colega já aceitou.
+- **App → Eu → Minhas escalas** (quem foi escalado):
+  - **Confirmar**, **Não posso** (com motivo opcional; a liderança recebe um aviso) ou **Pedir troca** a um colega com a mesma função e livre no horário;
+  - pedidos de troca recebidos: **Aceitar** ou **Não posso**;
+  - **Quando não posso servir:** períodos de viagem, trabalho ou saúde. Nesses dias a liderança não consegue escalar a pessoa.
+- **Lembrete:** cerca de 24 horas antes do culto, por e-mail, para quem ainda está na escala. Avisa também se a pessoa ainda não confirmou.
+- **Secretaria e pastores:** veem todas as escalas, sem editar.
+
+Como foi verificado:
+- 7 testes novos no backend (592 no total);
+- percurso no navegador: a líder do LOUVOR MER define o modelo, monta a escala, escala duas vozes e publica; o pastor confirma pelo celular; a outra voz pede troca e informa uma viagem; a líder aceita a troca no app e aprova no painel. A escala termina com a troca registrada. Sem erros no console.
+
+Regras:
+
+- **Conflito:** a mesma pessoa não fica em dois ministérios em cultos que se sobrepõem no horário. Conta quem está aguardando resposta ou confirmado; quem recusou ou trocou fica livre.
+- **Troca:** o colega aceita e a liderança aprova. Só então a escala muda. Quem pediu sai como "Trocou" e o colega entra já confirmado. O histórico fica na escala.
+- **Quem faz o quê** (linha "Escalas" da matriz):
+  - liderança do ministério: monta, publica e aprova trocas no próprio ministério e nos departamentos dele;
+  - secretaria e pastores: veem;
+  - quem foi escalado: responde, pede troca e informa indisponibilidade só nas próprias escalas (nota 6), sem acesso ao painel.
+- **Privacidade:** na troca e na escolha de quem escalar aparece só o nome, como na recepção.
 
 Aviso só de desenvolvimento: o Next.js 16 mostra no console do `next dev` que não conseguiu validar a navegação instantânea das telas protegidas, porque elas esperam a sessão carregar. Não aparece no site publicado.
 

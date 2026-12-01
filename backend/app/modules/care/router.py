@@ -12,7 +12,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
@@ -24,6 +24,7 @@ from app.modules.audit import service as audit
 from app.modules.care import service as care
 from app.modules.care.models import AbsenceAlert, FollowUpTask, JourneyEnrollment, JourneyStep, JourneyTrack
 from app.modules.cells import service as cells
+from app.modules.ministries import service as ministries
 from app.modules.outbox import service as outbox
 from app.modules.people import records
 from app.modules.people import service as people
@@ -125,8 +126,10 @@ def _alert_out(db: Session, alert: AbsenceAlert) -> dict:
 def _alerts_in_reach(db: Session, ctx: AccessContext, permission: str, status: str) -> list[AbsenceAlert]:
     stmt = select(AbsenceAlert).where(AbsenceAlert.status == status if status == "aberto" else AbsenceAlert.status != "aberto")
     if not _full(ctx, permission):
+        # The MER HOME leader sees the alerts of their group; the ministry leader, those of their ministry.
         scope = cells.cell_ids_in_scope(db, ctx, permission) or set()
-        stmt = stmt.where(AbsenceAlert.cell_id.in_(scope or {-1}))
+        ministry_people = ministries.people_in_scope(db, ctx, permission) or set()
+        stmt = stmt.where(or_(AbsenceAlert.cell_id.in_(scope or {-1}), AbsenceAlert.person_id.in_(ministry_people or {-1})))
     return list(db.scalars(stmt.order_by(AbsenceAlert.created_at.desc()).limit(200)))
 
 

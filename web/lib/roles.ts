@@ -21,6 +21,10 @@ export const PANEL_SECTIONS = [
   { href: "/painel/cultos", label: "Cultos", permission: "attendance.read", icon: "calendar", churchWide: true },
   // Leaders and supervisors (write in their groups) and the secretariat (reads every group).
   { href: "/painel/cuidado", label: "Cuidado", permission: "journey.read", icon: "heart", churchWide: false, alsoAny: "absence_alerts.read" },
+  // Ministry leaders, secretariat and pastors (write); members only see their own in the app.
+  { href: "/painel/ministerios", label: "Ministérios", permission: "ministries.write", icon: "people", churchWide: false, alsoChurch: "ministries.read" },
+  // Ministry leaders build the schedules; the secretariat and pastors follow them. A volunteer's own grant only opens "Minhas escalas" in the app.
+  { href: "/painel/escalas", label: "Escalas", permission: "schedules.write", icon: "calendar", churchWide: false, notOwn: true, alsoChurch: "schedules.read" },
   { href: "/painel/mer-home", label: "MER HOME", permission: "cells.write", icon: "home", churchWide: false, alsoChurch: "people.read" },
   { href: "/painel/papeis", label: "Papéis e acesso", permission: "access_admin.read", icon: "key", churchWide: false },
   { href: "/painel/privacidade", label: "Pedidos LGPD", permission: "privacy_requests.read", icon: "shield", churchWide: false },
