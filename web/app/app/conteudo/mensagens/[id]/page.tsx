@@ -11,7 +11,7 @@ import { Notice } from "@/components/ui/notice";
 import { Spinner } from "@/components/ui/spinner";
 import { TextArea } from "@/components/ui/field";
 import { api, ApiError } from "@/lib/api";
-import { dateLong, type MessageFull } from "@/lib/content";
+import { dateLong, youtubeEmbed, type MessageFull } from "@/lib/content";
 
 /** A message: video, audio, outline and the person's private notes (F1-35). */
 export default function MensagemPage() {
@@ -20,16 +20,6 @@ export default function MensagemPage() {
       <Message />
     </Suspense>
   );
-}
-
-function youtubeEmbed(url: string): string | null {
-  try {
-    const u = new URL(url);
-    const id = u.hostname === "youtu.be" ? u.pathname.slice(1) : u.hostname.endsWith("youtube.com") ? (u.searchParams.get("v") ?? (u.pathname.startsWith("/live/") ? u.pathname.slice(6) : null)) : null;
-    return id && /^[\w-]{6,20}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
-  } catch {
-    return null;
-  }
 }
 
 function Message() {

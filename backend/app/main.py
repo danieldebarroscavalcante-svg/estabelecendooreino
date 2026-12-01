@@ -40,6 +40,7 @@ from app.modules.schedules.router import router as schedules_router
 from app.modules.services.router import cards_router
 from app.modules.services.router import me_router as services_me_router
 from app.modules.services.router import router as services_router
+from app.modules.site.router import router as site_router
 
 API_PREFIX = "/api/v1"
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
@@ -121,6 +122,7 @@ def create_app() -> FastAPI:
         content_router,
         content_me_router,
         insights_router,
+        site_router,
         notifications_me_router,
         access_router,
         audit_router,

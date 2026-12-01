@@ -1,6 +1,6 @@
 # Fase 1 · Acompanhamento
 
-O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) foi aprovado em 01/12/2026. O M5 (eventos) foi aprovado em 01/12/2026. O M6 (contribuições, comunicação e conteúdo) foi aprovado em 01/12/2026, com uma pendência: o teste do Pix real de R$ 1,00, que precisa ser feito antes da produção. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
+O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) foi aprovado em 01/12/2026. O M5 (eventos) foi aprovado em 01/12/2026. O M6 (contribuições, comunicação e conteúdo) foi aprovado em 01/12/2026 e o Pix real de R$ 1,00 foi pago e confirmado na homologação. O M7 (painel e site) está pronto para teste. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
 
 ## M1 · Fundação
 
@@ -547,6 +547,25 @@ Itens que não bloqueiam o desenvolvimento, mas precisam ser fechados antes de a
 - **NAA e NVI:** pedir os termos à SBB e à Biblica, se a igreja quiser o texto dentro do app.
 - **Troca do EVENTMER:** só depois do evento de 19/12 e com a produção no ar ([roteiro](../operacao/migracao-eventmer.md)).
 
+## M7 · Painel e site
+
+| História | Situação | Como foi verificado |
+|---|---|---|
+| F1-40 Painel de saúde inicial | Pronto | Na "Visão geral" do painel: membros ativos (e novos), frequência média por culto, visitantes que voltaram em 90 dias, células por situação e conversão por etapa da jornada, com 4 ou 12 semanas e comparação com o período anterior. Cada número abre a lista de pessoas (ou de células) dentro do alcance de quem está vendo: líder de MER HOME só vê o seu grupo, supervisor a sua rede, secretaria e pastores a igreja toda. Tesouraria e conselho fiscal veem só os totais, sem nomes (nota 5 da matriz). 4 testes automáticos de alcance e conta; conferido no navegador com pastor presidente e tesoureira |
+| F1-41 Site público | Pronto | Página inicial, Cultos, Mapa dos MER HOME (já existia), Mensagens (com vídeo e áudio) e Eventos, tudo sem entrar. Os dados vêm de `/public/site`, que só entrega o que já é público (nunca anotações, rascunhos, endereço de grupo ou pessoas). Lighthouse no celular (build de produção): início 98/100, cultos 91/100, mensagens 94-100/100, eventos 96/100, mapa 97/100 em desempenho; acessibilidade 100 em todas. O vídeo do YouTube só carrega quando a pessoa aperta o botão |
+
+### O que testar no M7
+
+1. Em https://hml.estabelecendooreino.com/painel, veja o bloco "Saúde da igreja" e troque entre 4 e 12 semanas. Toque num número e confira a lista de pessoas. Os números ficam baixos até haver cultos com presença registrada.
+2. Entre com a conta da tesoureira: o bloco aparece, mas sem botão para ver nomes.
+3. Abra a página inicial sem entrar e navegue por Cultos, Mensagens, Eventos e MER HOME. Para aparecer algo em Mensagens e Eventos, publique uma mensagem em Painel > Conteúdo e abra um evento em Painel > Eventos.
+
+### Regras e decisões do M7
+
+- O painel não guarda nada: cada número é calculado na hora a partir de pessoas, presenças, jornada e células, pelas funções de cada módulo (ADR 0001).
+- Retenção: dos visitantes cuja primeira presença caiu na janela que terminou há 90 dias, quantos voltaram em até 90 dias da primeira vez.
+- As mensagens públicas mostram título, pregador, data, série, vídeo e áudio. Esboço e anotações continuam só dentro do app.
+
 ## Próximo marco
 
-M7 · Painel e site: painel de saúde da igreja para o pastor presidente e site público ([backlog](../fase-0/06-backlog.md#m7--painel-e-site)).
+O M7 fecha a Fase 1 do backlog. Depois da aprovação: pendências antes da produção (lista acima) e a virada para o domínio de produção.

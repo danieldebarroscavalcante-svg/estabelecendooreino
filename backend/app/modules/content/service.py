@@ -376,3 +376,12 @@ def streak(db: Session, person_id: int) -> int:
 def my_plans(db: Session, person_id: int) -> list[PlanView]:
     views = [plan_view(db, person_id, p) for p in plans(db)]
     return [v for v in views if v.total_days > 0]
+
+
+def published_with_series(db: Session, limit: int) -> list[tuple[Message, str | None]]:
+    """Published messages (newest first) with their series title, for the public site."""
+    out = []
+    for m in messages(db, limit=limit):
+        series = db.get(Series, m.series_id) if m.series_id else None
+        out.append((m, series.title if series else None))
+    return out
