@@ -1,6 +1,6 @@
 # Fase 1 · Acompanhamento
 
-O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
+O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) começou em 01/12/2026, em duas entregas. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
 
 ## M1 · Fundação
 
@@ -116,7 +116,7 @@ Regras:
 |---|---|---|
 | 1 | F1-20 MER HOME e mapa, F1-22 Pedido para participar | Na homologação desde 01/12/2026 |
 | 2 | F1-21 Relatório de MER HOME em menos de 1 minuto, sem internet | Na homologação desde 01/12/2026 |
-| 3 | F1-13 Trilhas da jornada, F1-14 Consolidação, F1-23 Alerta de afastado | Aprovada; entra na homologação com o merge |
+| 3 | F1-13 Trilhas da jornada, F1-14 Consolidação, F1-23 Alerta de afastado | Na homologação desde 01/12/2026 |
 
 ### Entrega 1 · o que testar
 
@@ -208,6 +208,36 @@ Regras:
 - **"Não quer contato":** retira o consentimento de contato e encerra a trilha (LGPD).
 - **Sem texto livre:** o registro de contato guarda só o resultado. Notas pastorais ficam para o módulo de cuidado pastoral, com criptografia.
 - **Notificação:** por enquanto só por e-mail. A notificação no celular (push) chega com o app instalável.
+
+## M4 · Ministérios e escalas
+
+| Entrega | Histórias | Situação |
+|---|---|---|
+| 1 | F1-24 Ministérios e funções | Pronta para teste na homologação |
+| 2 | F1-25 Escalas com conflitos, F1-26 Responder à escala | A fazer |
+
+### Entrega 1 · o que testar
+
+- **Painel → Ministérios:**
+  - os seis ministérios já vêm cadastrados (MER KIDS, SERMÃO, JOVENS CONECTADOS, MER TEENS, DIACONIA e LOUVOR MER);
+  - funções só onde os dados iniciais falam delas: LOUVOR MER com voz, instrumentos e som; DIACONIA com recepção e check-in. As demais, cada liderança cadastra;
+  - na página do ministério: **Adicionar pessoa** já com as funções; um toque numa função liga ou desliga para aquela pessoa; **Tornar líder**; cadastro e desativação de funções;
+  - departamentos: um ministério novo pode ficar dentro de outro (um nível só), como um coral dentro do LOUVOR MER.
+- **Líder de ministério:** vê e edita só o próprio ministério (e os departamentos dele). Em Pessoas, vê quem serve ali, e em Cuidado → Afastados, os alertas dessas pessoas.
+- **App → Eu → Ministérios:** onde a pessoa serve e em quais funções.
+
+Como foi verificado:
+- 7 testes novos no backend (585 no total);
+- percurso no navegador: o pastor adiciona uma pessoa ao LOUVOR MER com a função Voz, liga a função Som e a torna líder; a líder vê só o LOUVOR MER no painel e as próprias funções no app. Sem erros no console.
+
+Regras:
+
+- **Liderança:** líder de ministério é o papel com o ministério como escopo e usa a verificação em duas etapas. A pessoa precisa ter entrado no app uma vez.
+- **Quem faz o quê:**
+  - criar ministérios, ativar e desativar, organizar departamentos e definir lideranças: secretaria e pastores;
+  - funções e pessoas: também a liderança do ministério.
+- **Jornada:** entrar num ministério conclui sozinha a etapa "Servir num ministério" da trilha Conexão. A migration ajustou a trilha que já existia na homologação.
+- **Centro de custo:** o centro de custo de cada ministério chega com o financeiro, na Fase 2.
 
 Aviso só de desenvolvimento: o Next.js 16 mostra no console do `next dev` que não conseguiu validar a navegação instantânea das telas protegidas, porque elas esperam a sessão carregar. Não aparece no site publicado.
 
