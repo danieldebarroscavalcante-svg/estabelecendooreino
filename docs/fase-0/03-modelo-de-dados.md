@@ -179,7 +179,7 @@ erDiagram
     }
 ```
 
-Na interface, as células se chamam **MER HOME**, com rótulo configurável ([dados iniciais](10-dados-iniciais.md#mer-home)). O ponto da célula no mapa é aproximado (centro do quarteirão), para não expor o endereço do anfitrião ao visitante. O endereço exato só aparece depois que o líder aprova o pedido de participação.
+Na interface, as células se chamam **MER HOME**, com rótulo configurável ([dados iniciais](10-dados-iniciais.md#mer-home)). O ponto da célula no mapa público é aproximado (arredondado numa grade de cerca de 200 m, em `public_latitude` e `public_longitude`), para não expor o endereço do anfitrião ao visitante; o ponto exato fica só para quem participa e para a gestão. O endereço exato só aparece depois que o líder aprova o pedido de participação.
 
 ## 4. Cultos, presença e escalas
 

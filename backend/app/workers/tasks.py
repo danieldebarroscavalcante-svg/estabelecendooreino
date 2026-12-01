@@ -3,6 +3,7 @@ import logging
 from sqlalchemy.orm import Session
 
 from app.core.db import new_session
+from app.modules.cells import service as _cells  # noqa: F401 - registers the outbox handlers
 from app.modules.identity import service as _identity  # noqa: F401 - registers the outbox handlers
 from app.modules.outbox import service as outbox
 from app.modules.services import service as services

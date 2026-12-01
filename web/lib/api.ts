@@ -85,7 +85,7 @@ export function canChurch(me: Me, permission: string): boolean {
 }
 
 export function panelSections(me: Me) {
-  return PANEL_SECTIONS.filter((s) => (s.churchWide ? canChurch(me, s.permission) : can(me, s.permission)));
+  return PANEL_SECTIONS.filter((s) => (s.churchWide ? canChurch(me, s.permission) : can(me, s.permission)) || ("alsoChurch" in s && canChurch(me, s.alsoChurch)));
 }
 
 /** Only relative paths inside the site, never another origin. */

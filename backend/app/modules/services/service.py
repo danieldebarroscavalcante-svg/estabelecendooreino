@@ -354,3 +354,45 @@ def person_by_card(db: Session, token: str) -> Person | None:
 
 def weekday_label(weekday: int) -> str:
     return WEEKDAYS[weekday]
+
+
+# --- presence in other contexts (MER HOME meetings) ------------------------------------------
+
+
+def present_in(db: Session, context_type: str, context_id: int) -> set[int]:
+    """People with a valid presence in a context, such as a MER HOME meeting."""
+    return set(
+        db.scalars(
+            select(Attendance.person_id).where(Attendance.context_type == context_type, Attendance.context_id == context_id, Attendance.voided_at.is_(None))
+        )
+    )
+
+
+def set_presence(db: Session, context_type: str, context_id: int, person_ids: set[int], source: str, actor_account_id: int | None) -> tuple[set[int], set[int]]:
+    """Make the valid presences of a context equal ``person_ids``. Returns (added, removed)."""
+    current = present_in(db, context_type, context_id)
+    added, removed = person_ids - current, current - person_ids
+    for person_id in added:
+        db.add(Attendance(person_id=person_id, context_type=context_type, context_id=context_id, source=source, recorded_by_account_id=actor_account_id))
+    if removed:
+        for attendance in db.scalars(
+            select(Attendance).where(
+                Attendance.context_type == context_type, Attendance.context_id == context_id, Attendance.person_id.in_(removed), Attendance.voided_at.is_(None)
+            )
+        ):
+            attendance.voided_at = utcnow()
+            attendance.voided_by_account_id = actor_account_id
+    db.flush()
+    return added, removed
+
+
+def last_presence(db: Session, person_ids: set[int]) -> dict[int, datetime]:
+    """Most recent valid presence of each person, in any context (services and MER HOME)."""
+    if not person_ids:
+        return {}
+    rows = db.execute(
+        select(Attendance.person_id, func.max(Attendance.recorded_at))
+        .where(Attendance.person_id.in_(person_ids), Attendance.voided_at.is_(None))
+        .group_by(Attendance.person_id)
+    ).all()
+    return dict(rows)

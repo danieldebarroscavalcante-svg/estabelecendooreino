@@ -259,3 +259,15 @@ def has_active_senior_pastor(db: Session) -> bool:
     if role is None:
         return False
     return db.scalar(select(RoleAssignment.id).where(RoleAssignment.role_id == role.id, RoleAssignment.status == "active").limit(1)) is not None
+
+
+def scoped_holders(db: Session, role_key: str, scope_type: str, scope_ids: set[int]) -> list[tuple[int, int, int]]:
+    """Active holders of a role within some scopes, as (assignment_id, scope_id, account_id)."""
+    if not scope_ids:
+        return []
+    rows = db.execute(
+        select(RoleAssignment.id, RoleAssignment.scope_id, RoleAssignment.account_id)
+        .join(Role, Role.id == RoleAssignment.role_id)
+        .where(Role.key == role_key, RoleAssignment.scope_type == scope_type, RoleAssignment.scope_id.in_(scope_ids), RoleAssignment.status == "active")
+    ).all()
+    return [(a, s, acc) for a, s, acc in rows]

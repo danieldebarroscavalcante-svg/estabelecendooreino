@@ -55,6 +55,7 @@ export default function EuPage() {
       <List header="Cadastro">
         <ListLink href="/app/eu/dados" title="Meus dados" leading={<Icon name="person" />} />
         <ListLink href="/app/eu/familia" title="Minha família" leading={<Icon name="people" />} />
+        <ListLink href="/app/eu/mer-home" title="MER HOME" leading={<Icon name="home" />} />
         {can(me, "secretariat.read") && <ListLink href="/app/eu/carteirinha" title="Carteirinha" leading={<Icon name="grid" />} />}
       </List>
 

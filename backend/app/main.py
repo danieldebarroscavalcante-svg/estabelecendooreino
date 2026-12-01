@@ -10,6 +10,9 @@ from app.core.db import get_db
 from app.core.logging import configure_logging
 from app.modules.access.router import router as access_router
 from app.modules.audit.router import router as audit_router
+from app.modules.cells.router import me_router as cells_me_router
+from app.modules.cells.router import public_router as cells_public_router
+from app.modules.cells.router import router as cells_router
 from app.modules.church.router import router as church_router
 from app.modules.identity.router import me_router
 from app.modules.identity.router import router as auth_router
@@ -84,6 +87,9 @@ def create_app() -> FastAPI:
         services_router,
         services_me_router,
         cards_router,
+        cells_router,
+        cells_public_router,
+        cells_me_router,
         access_router,
         audit_router,
         legal_router,
