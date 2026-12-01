@@ -58,6 +58,7 @@ export default function PessoaPage() {
             {person.birth_date && ` · ${age(person.birth_date)} anos`}
             {person.has_account ? " · usa o app" : " · sem acesso ao app"}
           </p>
+          {canChurch(me, "secretariat.write") && person.has_account && <CardReissue personId={person.id} />}
           <div className="mt-6 max-w-md">
             <Segmented<Tab>
               label="Seções da ficha"
@@ -324,5 +325,36 @@ function TimelineTab({ personId }: { personId: string }) {
       </ol>
       <p className="footnote text-text-secondary mt-8">Presenças, MER HOME, ministérios, escalas e eventos entram aqui conforme os próximos marcos ficam prontos.</p>
     </>
+  );
+}
+
+function CardReissue({ personId }: { personId: string }) {
+  const [issuedAt, setIssuedAt] = useState<string | null | undefined>(undefined);
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    api<{ issued_at: string | null }>(`/cards/${personId}`)
+      .then((r) => setIssuedAt(r.issued_at))
+      .catch(() => setIssuedAt(null));
+  }, [personId]);
+
+  async function reissue() {
+    if (!window.confirm("Emitir uma carteirinha nova? O QR atual deixa de valer na hora (use em caso de celular perdido ou print compartilhado).")) return;
+    const r = await api<{ issued_at: string }>(`/cards/${personId}/reissue`, { method: "POST" });
+    setIssuedAt(r.issued_at);
+    setDone(true);
+  }
+
+  if (issuedAt === undefined) return null;
+  return (
+    <p className="footnote text-text-secondary mt-2">
+      Carteirinha: {issuedAt ? `emitida em ${new Date(issuedAt).toLocaleDateString("pt-BR")}` : "ainda não aberta no app"}
+      {issuedAt && !done && (
+        <button type="button" onClick={reissue} className="ml-2 text-accent-text underline-offset-4 hover:underline">
+          Emitir nova
+        </button>
+      )}
+      {done && <span className="ml-2 text-success">nova carteirinha emitida</span>}
+    </p>
   );
 }

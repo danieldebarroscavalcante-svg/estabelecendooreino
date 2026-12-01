@@ -105,6 +105,7 @@ export default function PessoasPage() {
         {!limited && (
           <SelectField
             label="Situação"
+            surface="canvas"
             value={status}
             onChange={(e) => {
               setStatus(e.target.value);

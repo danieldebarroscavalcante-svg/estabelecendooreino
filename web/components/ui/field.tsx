@@ -3,9 +3,17 @@ import { useId, type InputHTMLAttributes, type SelectHTMLAttributes, type Textar
 import { cn } from "@/lib/cn";
 
 const control =
-  "w-full min-h-[48px] rounded-control bg-surface-raised px-4 text-[1.0625rem] text-text placeholder:text-text-secondary outline-none border border-transparent transition-[border-color,box-shadow] duration-200 focus:border-accent focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent)_22%,transparent)] aria-[invalid=true]:border-danger disabled:opacity-50";
+  "w-full min-h-[48px] rounded-control px-4 text-[1.0625rem] text-text placeholder:text-text-secondary outline-none border border-transparent transition-[border-color,box-shadow] duration-200 focus:border-accent focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent)_22%,transparent)] aria-[invalid=true]:border-danger disabled:opacity-50";
 
-type Common = { label: string; hint?: string; error?: string | null };
+type Common = {
+  label: string;
+  hint?: string;
+  error?: string | null;
+  /** "canvas" for a field placed straight on the page background instead of inside a card. */
+  surface?: "card" | "canvas";
+};
+
+const background = (surface: "card" | "canvas") => (surface === "canvas" ? "bg-surface shadow-card" : "bg-surface-raised");
 
 function Help({ id, hint, error }: { id: string; hint?: string; error?: string | null }) {
   if (error) {
@@ -22,7 +30,7 @@ function Help({ id, hint, error }: { id: string; hint?: string; error?: string |
   ) : null;
 }
 
-export function TextField({ label, hint, error, className, id, ...props }: Common & InputHTMLAttributes<HTMLInputElement>) {
+export function TextField({ label, hint, error, surface = "card", className, id, ...props }: Common & InputHTMLAttributes<HTMLInputElement>) {
   const auto = useId();
   const inputId = id ?? auto;
   const helpId = `${inputId}-ajuda`;
@@ -31,7 +39,7 @@ export function TextField({ label, hint, error, className, id, ...props }: Commo
       <label htmlFor={inputId} className="footnote font-medium text-text-secondary block mb-1.5 px-1">
         {label}
       </label>
-      <input id={inputId} className={control} aria-invalid={error ? true : undefined} aria-describedby={hint || error ? helpId : undefined} {...props} />
+      <input id={inputId} className={cn(control, background(surface))} aria-invalid={error ? true : undefined} aria-describedby={hint || error ? helpId : undefined} {...props} />
       <Help id={helpId} hint={hint} error={error} />
     </div>
   );
@@ -46,13 +54,13 @@ export function TextArea({ label, hint, error, className, id, ...props }: Common
       <label htmlFor={inputId} className="footnote font-medium text-text-secondary block mb-1.5 px-1">
         {label}
       </label>
-      <textarea id={inputId} className={cn(control, "py-3 min-h-[110px] resize-y")} aria-invalid={error ? true : undefined} aria-describedby={hint || error ? helpId : undefined} {...props} />
+      <textarea id={inputId} className={cn(control, "bg-surface-raised py-3 min-h-[110px] resize-y")} aria-invalid={error ? true : undefined} aria-describedby={hint || error ? helpId : undefined} {...props} />
       <Help id={helpId} hint={hint} error={error} />
     </div>
   );
 }
 
-export function SelectField({ label, hint, error, className, id, children, ...props }: Common & SelectHTMLAttributes<HTMLSelectElement>) {
+export function SelectField({ label, hint, error, surface = "card", className, id, children, ...props }: Common & SelectHTMLAttributes<HTMLSelectElement>) {
   const auto = useId();
   const inputId = id ?? auto;
   const helpId = `${inputId}-ajuda`;
@@ -62,7 +70,7 @@ export function SelectField({ label, hint, error, className, id, children, ...pr
         {label}
       </label>
       <div className="relative">
-        <select id={inputId} className={cn(control, "appearance-none pr-10")} aria-invalid={error ? true : undefined} aria-describedby={hint || error ? helpId : undefined} {...props}>
+        <select id={inputId} className={cn(control, "appearance-none pr-10", background(surface))} aria-invalid={error ? true : undefined} aria-describedby={hint || error ? helpId : undefined} {...props}>
           {children}
         </select>
         <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
