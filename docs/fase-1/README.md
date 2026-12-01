@@ -1,6 +1,6 @@
 # Fase 1 · Acompanhamento
 
-O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) começou em 01/12/2026, em duas entregas, as duas prontas para teste. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
+O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) foi aprovado em 01/12/2026. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
 
 ## M1 · Fundação
 
@@ -213,8 +213,8 @@ Regras:
 
 | Entrega | Histórias | Situação |
 |---|---|---|
-| 1 | F1-24 Ministérios e funções | Pronta para teste na homologação |
-| 2 | F1-25 Escalas com conflitos, F1-26 Responder à escala | Pronta para teste na homologação |
+| 1 | F1-24 Ministérios e funções | Aprovada |
+| 2 | F1-25 Escalas com conflitos, F1-26 Responder à escala | Aprovada |
 
 ### Entrega 1 · o que testar
 
