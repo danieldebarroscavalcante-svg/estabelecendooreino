@@ -283,4 +283,4 @@ O guia completo está em [`docs/operacao/implantacao.md`](../operacao/implantaca
 
 ## Próximo marco
 
-M2 · Pessoas e cultos: cadastro de pessoas, campanha de cadastro, famílias, linha do tempo, "sou visitante", agenda de domingo, presença por QR, check-in em um toque, contagem de público e carteirinha ([backlog](../fase-0/06-backlog.md#m2--pessoas-e-cultos)).
+M5 · Eventos: o EVENTMER dentro do sistema, inscritos entrando no cadastro de pessoas e a troca de hospedagem ([backlog](../fase-0/06-backlog.md#m5--eventos)). A troca dos endereços só acontece depois do evento de 19/12/2026.
