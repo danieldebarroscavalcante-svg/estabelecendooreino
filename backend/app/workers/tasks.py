@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.core.db import new_session
 from app.modules.identity import service as _identity  # noqa: F401 - registers the outbox handlers
 from app.modules.outbox import service as outbox
+from app.modules.services import service as services
 from app.workers.celery_app import celery_app
 
 log = logging.getLogger(__name__)
@@ -28,3 +29,11 @@ def dispatch_after_commit(_db: Session, ids: list[int]) -> None:
         process_outbox.delay(ids)
     except Exception:
         log.warning("fila indisponível; a varredura da caixa de saída envia depois", exc_info=True)
+
+
+@celery_app.task(name="services.generate")
+def generate_services() -> int:
+    with new_session() as db:
+        created = services.generate(db)
+        db.commit()
+        return created

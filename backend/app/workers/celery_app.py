@@ -14,5 +14,7 @@ celery_app.conf.update(
     broker_connection_retry_on_startup=True,
     beat_schedule={
         "outbox-sweep": {"task": "outbox.sweep", "schedule": 60.0},
+        # Keeps the next 8 weeks of services on the agenda.
+        "services-generate": {"task": "services.generate", "schedule": 6 * 3600.0},
     },
 )

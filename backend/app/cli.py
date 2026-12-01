@@ -15,6 +15,7 @@ from app.modules.identity import service as identity
 from app.modules.identity.models import UserAccount
 from app.modules.people import service as people
 from app.modules.privacy import service as privacy
+from app.modules.services import service as services
 
 
 def seed() -> None:
@@ -24,6 +25,8 @@ def seed() -> None:
         access.ensure_roles(db)
         church.ensure_church(db)
         privacy.ensure_legal_documents(db, production=get_settings().is_production)
+        services.ensure_templates(db)
+        services.generate(db)
         db.commit()
     print("Dados base conferidos.")
 

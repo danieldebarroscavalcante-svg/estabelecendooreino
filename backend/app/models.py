@@ -11,8 +11,10 @@ from app.modules.identity.models import AuthIdentity, LoginCode, RecoveryCode, R
 from app.modules.outbox.models import OutboxMessage
 from app.modules.people.models import CustomFieldDefinition, Household, HouseholdMember, Person, PersonStatus, RegistrationReview, TimelineEntry
 from app.modules.privacy.models import Consent, DataSubjectRequest, LegalAcceptance, LegalDocument
+from app.modules.services.models import Attendance, Headcount, MemberCard, Service, ServiceTemplate
 
 __all__ = [
+    "Attendance",
     "AuditLog",
     "AuthIdentity",
     "Base",
@@ -20,11 +22,13 @@ __all__ = [
     "Consent",
     "CustomFieldDefinition",
     "DataSubjectRequest",
+    "Headcount",
     "Household",
     "HouseholdMember",
     "LegalAcceptance",
     "LegalDocument",
     "LoginCode",
+    "MemberCard",
     "OutboxMessage",
     "Person",
     "PersonStatus",
@@ -33,6 +37,8 @@ __all__ = [
     "RegistrationReview",
     "Role",
     "RoleAssignment",
+    "Service",
+    "ServiceTemplate",
     "Site",
     "TimelineEntry",
     "UserAccount",
