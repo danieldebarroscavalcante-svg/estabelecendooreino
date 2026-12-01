@@ -43,10 +43,7 @@ def cell_ids_in_scope(db: Session, ctx: AccessContext, permission: str) -> set[i
     A whole-church grant limited by a note does not count: the visitor's "V⁴" is the public map
     with an approximate point only (note 4), never the groups themselves.
     """
-    if any(
-        g.permission == permission and not g.notes and (g.reach == "church" or (g.reach == "assignment" and g.scope_type == "church"))
-        for g in ctx.grants
-    ):
+    if any(g.permission == permission and not g.notes and (g.reach == "church" or (g.reach == "assignment" and g.scope_type == "church")) for g in ctx.grants):
         return None
     ids: set[int] = set()
     ids |= ctx.scope_ids(permission, "cell")

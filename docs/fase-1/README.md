@@ -1,6 +1,6 @@
 # Fase 1 · Acompanhamento
 
-O marco M1 (fundação) foi aprovado em 29/11/2026. O M2 começou em 30/11/2026 e é entregue em três partes, cada uma publicada na homologação para teste. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
+O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) começou em 01/12/2026, em três entregas publicadas na homologação para teste. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
 
 ## M1 · Fundação
 
@@ -29,13 +29,13 @@ Números: 473 testes no backend com 92% de cobertura; lint e tipos limpos no web
 - **Telas guardadas em memória:** o Next.js 16 mantém telas visitadas escondidas, com seus dados. Sair do app agora recarrega a página inteira, para nada da pessoa ficar num celular compartilhado.
 - **Texto sobre o laranja:** branco sobre `#F26B1D` não passa no AA (3,05:1). O texto sobre o laranja é escuro, e o hover clareia (`#F47F3A`) em vez de escurecer.
 
-## M2 · Pessoas e cultos
+## M2 · Pessoas e cultos (aprovado em 01/12/2026)
 
 | Entrega | Histórias | Situação |
 |---|---|---|
 | 1 | F1-08 Cadastro de pessoas, F1-09 Famílias, F1-11 Linha do tempo | Na homologação desde 01/12/2026 |
 | 2 | F1-10 Campanha de cadastro, F1-12 "Sou visitante" | Na homologação desde 01/12/2026 |
-| 3 | F1-15 a F1-19: cultos fixos, presença por QR, check-in em um toque, contagem de público e carteirinha | Pronta para teste na homologação |
+| 3 | F1-15 a F1-19: cultos fixos, presença por QR, check-in em um toque, contagem de público e carteirinha | Na homologação desde 01/12/2026 |
 
 ### Entrega 1 · o que testar
 
@@ -109,6 +109,42 @@ Regras:
   - o QR carrega só um código aleatório, sem nome, CPF ou qualquer dado pessoal;
   - o código fica guardado criptografado.
 - **Leitor de QR:** a biblioteca `jsqr` (licença Apache 2.0) funciona também no iPhone, onde o leitor nativo do navegador não existe.
+
+## M3 · MER HOME e cuidado
+
+| Entrega | Histórias | Situação |
+|---|---|---|
+| 1 | F1-20 MER HOME e mapa, F1-22 Pedido para participar | Pronta para teste na homologação |
+| 2 | F1-21 Relatório de MER HOME em menos de 1 minuto, sem internet | A fazer |
+| 3 | F1-13 Trilhas da jornada, F1-14 Consolidação, F1-23 Alerta de afastado | A fazer |
+
+### Entrega 1 · o que testar
+
+- **Painel → MER HOME** (pastores criam e organizam; a secretaria vê todos):
+  - **Novo grupo**, com dia e horário;
+  - na página do grupo: endereço, ponto no mapa (toque no mapa ou "Usar minha localização"), participantes e **Tornar líder**;
+  - aba **Estrutura**: supervisões e redes, só se a igreja quiser usar. Enquanto não houver, as telas mostram só os grupos.
+- **Líder** (Painel → MER HOME): vê só o próprio grupo, edita dia, horário, endereço e ponto, adiciona participantes e responde aos **Pedidos**: aceitar, indicar outro grupo ou recusar. Em Pessoas, vê só quem participa do grupo.
+- **Site público** `/mer-home` e botão **Encontre um MER HOME** na página inicial: mapa com ponto aproximado, dia, horário e bairro, e o formulário **Quero participar**.
+- **App → Eu → MER HOME:** o grupo da pessoa, com endereço e liderança; sem grupo, o mapa para pedir para participar.
+
+Como foi verificado:
+- 13 testes novos no backend (554 no total, 94% de cobertura): alcance de líder, supervisor por supervisão e por rede, participante e visitante; mapa sem endereço e com ponto na grade; e-mail com endereço só depois do aceite.
+- Percurso no navegador: o pastor cria o grupo, marca o ponto e define a líder; uma visitante pede pelo mapa no celular sem login; a líder aceita e recebe o endereço para mandar pelo WhatsApp; "Meu MER HOME" mostra o endereço; um visitante com conta pede pelo app. Sem erros no console.
+
+Regras:
+
+- **Liderança:**
+  - líder é o papel "Líder de MER HOME" com o grupo como escopo, e usa a verificação em duas etapas;
+  - a pessoa precisa ter entrado no app uma vez;
+  - supervisor recebe o papel com a supervisão ou a rede como escopo, em Papéis e acesso, e alcança os grupos abaixo dela.
+- **Endereço:** só participantes, líderes, supervisores e a gestão veem. Quem pede pelo mapa recebe o endereço por e-mail depois do aceite, e o líder também vê para mandar pelo WhatsApp.
+- **Mapa público:**
+  - mostra o ponto arredondado numa grade de cerca de 200 m, que indica só a região, nunca a casa;
+  - grupos pausados ou que não recebem visitantes ficam fora do mapa.
+- **Visitante no mapa:** quem pede sem conta entra como Visitante, com o consentimento de contato, e aparece também em Pessoas → Novos cadastros.
+- **Restrição da nota 4:** a permissão do visitante sobre grupos vale só para o mapa público; a API não abre o detalhe de nenhum grupo para ele.
+- **Mapas:** OpenStreetMap via Leaflet (licença BSD), sem chave e sem rastreamento.
 
 Aviso só de desenvolvimento: o Next.js 16 mostra no console do `next dev` que não conseguiu validar a navegação instantânea das telas protegidas, porque elas esperam a sessão carregar. Não aparece no site publicado.
 
