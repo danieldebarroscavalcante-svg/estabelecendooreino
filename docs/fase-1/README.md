@@ -115,7 +115,7 @@ Regras:
 | Entrega | Histórias | Situação |
 |---|---|---|
 | 1 | F1-20 MER HOME e mapa, F1-22 Pedido para participar | Pronta para teste na homologação |
-| 2 | F1-21 Relatório de MER HOME em menos de 1 minuto, sem internet | A fazer |
+| 2 | F1-21 Relatório de MER HOME em menos de 1 minuto, sem internet | Pronta para teste na homologação |
 | 3 | F1-13 Trilhas da jornada, F1-14 Consolidação, F1-23 Alerta de afastado | A fazer |
 
 ### Entrega 1 · o que testar
@@ -145,6 +145,37 @@ Regras:
 - **Visitante no mapa:** quem pede sem conta entra como Visitante, com o consentimento de contato, e aparece também em Pessoas → Novos cadastros.
 - **Restrição da nota 4:** a permissão do visitante sobre grupos vale só para o mapa público; a API não abre o detalhe de nenhum grupo para ele.
 - **Mapas:** OpenStreetMap via Leaflet (licença BSD), sem chave e sem rastreamento.
+
+### Entrega 2 · o que testar
+
+- **Líder → Painel → MER HOME → grupo → Enviar relatório do encontro**, no celular:
+  - a data já vem no último dia de encontro;
+  - todos vêm marcados como no encontro anterior (no primeiro relatório, todos marcados); um toque desmarca quem faltou;
+  - **+ Visitante:** nome e, se a pessoa autorizar, o celular;
+  - oferta e observações ficam recolhidas, para não atrasar quem não usa;
+  - **Enviar** fica fixo no rodapé, com o total de presentes.
+- **Sem internet:** se o sinal cair ao enviar, o relatório fica guardado no celular e é enviado sozinho quando a conexão volta. Se a tela for reaberta sem sinal, ela usa a última lista guardada.
+- **Correção:** enviar de novo para a mesma data substitui as presenças.
+- **Supervisores, secretaria e pastores:** a aba **Relatórios** em Painel → MER HOME mostra quais grupos ainda não enviaram o relatório do último encontro. Cada grupo tem o histórico na própria página.
+
+Como foi verificado:
+- 8 testes novos no backend (562 no total);
+- teste de ponta a ponta no navegador, no tamanho de um celular: grupo de 12 pessoas com 1 visitante enviado em 4 toques. O sistema respondeu em menos de 2 s, carregamento incluído; no ritmo de uma pessoa (1 s por toque e 6 letras por segundo), cerca de 7 a 8 s, bem abaixo do limite de 60 s;
+- queda de internet simulada: o relatório ficou guardado e foi enviado quando a conexão voltou.
+
+Regras:
+
+- **Visitante do relatório:**
+  - vira cadastro com a situação Visitante, entra na fila de Novos cadastros e passa a constar no grupo como "visitante" (vem pré-marcado no encontro seguinte);
+  - o celular só é guardado se o líder confirmar que a pessoa autorizou o contato;
+  - a tarefa de consolidação chega na entrega 3.
+- **Envio duplicado:** cada relatório leva um identificador criado no celular, e um mesmo relatório enviado duas vezes é gravado uma só.
+- **Datas:** só os últimos 60 dias, nunca uma data futura.
+- **Quem faz o quê (matriz):**
+  - o líder envia e vê o histórico do próprio grupo;
+  - o supervisor e a secretaria só leem;
+  - a tesouraria verá apenas os totais de oferta (nota 5), no marco financeiro.
+- **Limite atual:** abrir o app pela primeira vez sem internet ainda não funciona; o modo offline completo chega com o app instalável e as notificações. O que funciona hoje é usar a lista guardada da última vez e enviar o relatório depois.
 
 Aviso só de desenvolvimento: o Next.js 16 mostra no console do `next dev` que não conseguiu validar a navegação instantânea das telas protegidas, porque elas esperam a sessão carregar. Não aparece no site publicado.
 

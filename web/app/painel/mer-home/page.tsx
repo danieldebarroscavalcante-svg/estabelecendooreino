@@ -9,14 +9,16 @@ import { Notice } from "@/components/ui/notice";
 import { Segmented } from "@/components/ui/segmented";
 import { Sheet } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, can } from "@/lib/api";
 import { STATUS_LABELS, type CellMeta, type CellSummary, type JoinRequest } from "@/lib/cells";
 import { formatPhone } from "@/lib/people";
 import { WEEKDAYS } from "@/lib/services";
+import { useSession } from "@/lib/session";
 
-type Tab = "grupos" | "pedidos" | "estrutura";
+type Tab = "grupos" | "relatorios" | "pedidos" | "estrutura";
 
 export default function MerHomePanel() {
+  const { me } = useSession();
   const [meta, setMeta] = useState<CellMeta | null>(null);
   const [items, setItems] = useState<CellSummary[] | null>(null);
   const [tab, setTab] = useState<Tab>("grupos");
@@ -42,6 +44,7 @@ export default function MerHomePanel() {
   const showHierarchy = (meta?.supervisions.length ?? 0) > 0;
   const tabs: { value: Tab; label: string }[] = [
     { value: "grupos", label: "Grupos" },
+    ...(can(me, "cell_reports.read") ? [{ value: "relatorios" as Tab, label: "Relatórios" }] : []),
     { value: "pedidos", label: pending ? `Pedidos (${pending})` : "Pedidos" },
     ...(meta?.can_manage ? [{ value: "estrutura" as Tab, label: "Estrutura" }] : []),
   ];
@@ -110,6 +113,7 @@ export default function MerHomePanel() {
                 </table>
               </div>
             )}
+            {tab === "relatorios" && <Overview />}
             {tab === "pedidos" && <Requests cells={items} onChange={load} />}
             {tab === "estrutura" && <Structure meta={meta} onChange={load} />}
           </div>
@@ -344,5 +348,55 @@ function NewCellSheet({ open, meta, onClose, onDone }: { open: boolean; meta: Ce
         </Button>
       </div>
     </Sheet>
+  );
+}
+
+type OverviewRow = { id: string; name: string; meeting: string; leaders: string[]; last_report: string | null; last_present: number | null; last_visitors: number | null; missing_last_week: boolean };
+
+/** Which groups sent the report of their last meeting (supervisors, secretariat, pastors). */
+function Overview() {
+  const [rows, setRows] = useState<OverviewRow[] | null>(null);
+  useEffect(() => {
+    api<OverviewRow[]>("/cells/reports/overview")
+      .then(setRows)
+      .catch(() => setRows([]));
+  }, []);
+  if (!rows) return <Spinner size={24} />;
+  const missing = rows.filter((r) => r.missing_last_week).length;
+  return (
+    <div className="space-y-3">
+      <p className="text-text-secondary">{missing ? `${missing} ${missing === 1 ? "grupo ainda não enviou" : "grupos ainda não enviaram"} o relatório do último encontro.` : "Todos os grupos enviaram o relatório do último encontro."}</p>
+      <div className="overflow-x-auto rounded-card bg-surface shadow-card">
+        <table className="w-full text-left">
+          <thead className="footnote text-text-secondary">
+            <tr>
+              <th className="px-4 py-3 font-medium">Grupo</th>
+              <th className="px-4 py-3 font-medium">Último relatório</th>
+              <th className="px-4 py-3 font-medium text-right">Presentes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id} className="border-t border-separator/70">
+                <td className="px-4 py-3">
+                  <Link href={`/painel/mer-home/${r.id}`} className="font-medium hover:underline underline-offset-4">
+                    {r.name}
+                  </Link>
+                  <span className="block footnote text-text-secondary">{r.leaders.join(", ") || "sem liderança"}</span>
+                </td>
+                <td className={`px-4 py-3 ${r.missing_last_week ? "text-warning" : "text-text-secondary"}`}>
+                  {r.last_report ? new Date(r.last_report + "T12:00:00").toLocaleDateString("pt-BR") : "nunca enviou"}
+                  {r.missing_last_week && <span className="block footnote">falta o último encontro</span>}
+                </td>
+                <td className="px-4 py-3 text-right tabular-nums">
+                  {r.last_present ?? "—"}
+                  {r.last_visitors ? <span className="block footnote text-text-secondary">+{r.last_visitors} visitante(s)</span> : null}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }

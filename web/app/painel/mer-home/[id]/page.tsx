@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { CellMap } from "@/components/cells/cell-map";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { CheckField, SelectField, TextArea, TextField } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { Notice } from "@/components/ui/notice";
@@ -13,15 +13,17 @@ import { SearchField } from "@/components/ui/search-field";
 import { Segmented } from "@/components/ui/segmented";
 import { Sheet } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, can } from "@/lib/api";
 import { STATUS_LABELS, type CellDetail, type CellMeta } from "@/lib/cells";
 import { digits, formatCep, formatPhone } from "@/lib/people";
 import { WEEKDAYS } from "@/lib/services";
+import { useSession } from "@/lib/session";
 
-type Tab = "dados" | "pessoas";
+type Tab = "dados" | "pessoas" | "relatorios";
 
 export default function CellPage() {
   const { id } = useParams<{ id: string }>();
+  const { me } = useSession();
   const [cell, setCell] = useState<CellDetail | null>(null);
   const [meta, setMeta] = useState<CellMeta | null>(null);
   const [tab, setTab] = useState<Tab>("pessoas");
@@ -61,19 +63,27 @@ export default function CellPage() {
             {cell.meeting} · {STATUS_LABELS[cell.status]}
             {cell.leaders.length > 0 && ` · liderança: ${cell.leaders.join(", ")}`}
           </p>
-          <div className="mt-6 max-w-sm">
+          {can(me, "cell_reports.write") && (
+            <Link href={`/painel/mer-home/${cell.id}/relatorio`} className={buttonClass("primary", "large") + " mt-5"}>
+              Enviar relatório do encontro
+            </Link>
+          )}
+          <div className="mt-6 max-w-md">
             <Segmented<Tab>
               label="Seções do grupo"
               value={tab}
               onChange={setTab}
               options={[
                 { value: "pessoas", label: "Pessoas" },
+                { value: "relatorios", label: "Relatórios" },
                 { value: "dados", label: "Dados e mapa" },
               ]}
             />
           </div>
           <div className="mt-8">
-            {tab === "pessoas" ? <People cell={cell} onChange={load} /> : <CellForm key={cell.id} cell={cell} meta={meta} onSaved={setCell} />}
+            {tab === "pessoas" && <People cell={cell} onChange={load} />}
+            {tab === "relatorios" && <History cellId={cell.id} />}
+            {tab === "dados" && <CellForm key={cell.id} cell={cell} meta={meta} onSaved={setCell} />}
           </div>
         </>
       )}
@@ -341,5 +351,49 @@ function CellForm({ cell, meta, onSaved }: { cell: CellDetail; meta: CellMeta; o
         </Button>
       )}
     </form>
+  );
+}
+
+function History({ cellId }: { cellId: string }) {
+  const [items, setItems] = useState<{ id: string; held_on: string; present: number; visitors: number; notes: string | null }[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    api<{ id: string; held_on: string; present: number; visitors: number; notes: string | null }[]>(`/cells/${cellId}/reports`)
+      .then(setItems)
+      .catch((e) => setError(e instanceof ApiError ? e.message : "Não foi possível carregar."));
+  }, [cellId]);
+  if (error) return <Notice tone="error" title={error} />;
+  if (!items) return <Spinner size={24} />;
+  return (
+    <div className="overflow-x-auto rounded-card bg-surface shadow-card">
+      <table className="w-full text-left">
+        <thead className="footnote text-text-secondary">
+          <tr>
+            <th className="px-4 py-3 font-medium">Encontro</th>
+            <th className="px-4 py-3 font-medium text-right">Presentes</th>
+            <th className="px-4 py-3 font-medium text-right">Visitantes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((r) => (
+            <tr key={r.id} className="border-t border-separator/70">
+              <td className="px-4 py-3">
+                {new Date(r.held_on + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" })}
+                {r.notes && <span className="block footnote text-text-secondary">{r.notes}</span>}
+              </td>
+              <td className="px-4 py-3 text-right tabular-nums">{r.present}</td>
+              <td className="px-4 py-3 text-right tabular-nums">{r.visitors}</td>
+            </tr>
+          ))}
+          {items.length === 0 && (
+            <tr>
+              <td colSpan={3} className="px-4 py-8 text-center text-text-secondary">
+                Nenhum relatório enviado ainda.
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
   );
 }
