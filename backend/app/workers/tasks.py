@@ -7,6 +7,7 @@ from app.modules.care import service as care
 from app.modules.cells import service as _cells  # noqa: F401 - registers the outbox handlers
 from app.modules.events import emails as _event_emails  # noqa: F401 - registers the outbox handlers
 from app.modules.events import service as events
+from app.modules.giving import service as giving
 from app.modules.identity import service as _identity  # noqa: F401 - registers the outbox handlers
 from app.modules.outbox import service as outbox
 from app.modules.schedules import service as schedules
@@ -66,3 +67,11 @@ def events_sweep() -> int:
         called = events.sweep(db)
         outbox.commit(db)
         return called
+
+
+@celery_app.task(name="giving.expire")
+def giving_expire() -> int:
+    with new_session() as db:
+        expired = giving.expire_stale(db)
+        db.commit()
+        return expired

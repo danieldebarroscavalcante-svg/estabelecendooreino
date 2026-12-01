@@ -18,6 +18,8 @@ from app.modules.church.router import router as church_router
 from app.modules.events.router import public_router as events_public_router
 from app.modules.events.router import reception_router as events_reception_router
 from app.modules.events.router import router as events_router
+from app.modules.giving.router import me_router as giving_me_router
+from app.modules.giving.router import router as giving_router
 from app.modules.identity.router import me_router
 from app.modules.identity.router import router as auth_router
 from app.modules.ministries.router import me_router as ministries_me_router
@@ -106,6 +108,8 @@ def create_app() -> FastAPI:
         events_router,
         events_public_router,
         events_reception_router,
+        giving_router,
+        giving_me_router,
         access_router,
         audit_router,
         legal_router,

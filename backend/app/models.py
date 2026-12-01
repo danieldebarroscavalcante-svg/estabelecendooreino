@@ -21,6 +21,7 @@ from app.modules.events.models import (
     TicketType,
     WaitlistEntry,
 )
+from app.modules.giving.models import Donation, GivingFund, ReceiptCounter, ServiceOffering
 from app.modules.identity.models import AuthIdentity, LoginCode, RecoveryCode, RefreshToken, UserAccount
 from app.modules.ministries.models import Ministry, MinistryFunction, MinistryMemberFunction, MinistryMembership
 from app.modules.outbox.models import OutboxMessage
@@ -46,6 +47,7 @@ __all__ = [
     "Consent",
     "CustomFieldDefinition",
     "DataSubjectRequest",
+    "Donation",
     "Event",
     "EventBroadcast",
     "EventCheckin",
@@ -54,6 +56,7 @@ __all__ = [
     "EventSession",
     "EventTeamMember",
     "FollowUpTask",
+    "GivingFund",
     "Headcount",
     "Household",
     "HouseholdMember",
@@ -72,6 +75,7 @@ __all__ = [
     "OutboxMessage",
     "Person",
     "PersonStatus",
+    "ReceiptCounter",
     "RecoveryCode",
     "RefreshToken",
     "RegistrationReview",
@@ -81,6 +85,7 @@ __all__ = [
     "ScheduleAssignment",
     "ScheduleTemplate",
     "Service",
+    "ServiceOffering",
     "ServiceTemplate",
     "Site",
     "SwapRequest",

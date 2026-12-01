@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     # Signs event ticket QR codes and "my tickets" links. Copy EVENTMER's QR_SECRET here on the
     # migration day so the links already sent keep working; empty derives one from the JWT secret.
     events_qr_secret: SecretStr = SecretStr("")
+    # Pix key of the church (ADR 0011): CNPJ digits, name and city as the bank apps show them.
+    pix_key: str = "32075447000116"
+    pix_name: str = "ESTABELECENDO O REINO"
+    pix_city: str = "SAO PAULO"
 
     login_code_minutes: int = 10
     login_code_max_attempts: int = 5

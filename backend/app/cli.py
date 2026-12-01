@@ -13,6 +13,7 @@ from app.modules.access import service as access
 from app.modules.care import service as care
 from app.modules.church import service as church
 from app.modules.events.migration import MigrationError, migrate
+from app.modules.giving import service as giving
 from app.modules.identity import service as identity
 from app.modules.identity.models import UserAccount
 from app.modules.ministries import service as ministries
@@ -32,6 +33,7 @@ def seed() -> None:
         services.ensure_templates(db)
         care.ensure_default_track(db)
         ministries.ensure_ministries(db)
+        giving.ensure_funds(db)
         services.generate(db)
         db.commit()
     print("Dados base conferidos.")
