@@ -1,6 +1,6 @@
 # Fase 1 · Acompanhamento
 
-O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) foi aprovado em 01/12/2026. O M5 (eventos) foi aprovado em 01/12/2026. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
+O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) foi aprovado em 01/12/2026. O M5 (eventos) foi aprovado em 01/12/2026. O M6 (contribuições, comunicação e conteúdo) começou em 01/12/2026, em três entregas. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
 
 ## M1 · Fundação
 
@@ -404,6 +404,57 @@ Como foi verificado:
 Pendências:
 - **Prazo de guarda:** os 12 meses de guarda (dos visitantes e agora dos inscritos em eventos) ainda não têm a rotina que apaga os dados sozinha. Ela entra junto com a revisão jurídica, antes da produção.
 - **Imagens:** logo e banner dos eventos dependem do bucket `mer-arquivos` no R2.
+
+## M6 · Contribuições, comunicação e conteúdo
+
+| Entrega | Histórias | Situação |
+|---|---|---|
+| 1 | F1-30 Contribuição por Pix, F1-31 Ofertas do culto | Pronta para teste na homologação |
+| 2 | F1-32 Push e central de notificações, F1-33 Avisos segmentados, F1-34 E-mail transacional | A fazer |
+| 3 | F1-35 Mensagens e anotações, F1-36 Devocionais, F1-37 Ao vivo, F1-38 Planos de leitura | A fazer |
+
+### Entrega 1 · o que testar
+
+- **App → Contribuir:**
+  - escolha o fundo (Dízimo, Oferta ou Missões) e o valor, e toque em **Gerar Pix**;
+  - aparecem o QR Code e o botão **Copiar código Pix**. O Pix é na chave CNPJ da igreja, no Itaú, sem intermediário (ADR 0011);
+  - **Não vou pagar este Pix** tira o pedido da lista da tesouraria;
+  - **Minhas contribuições** mostra o histórico, o total confirmado no ano e, nas confirmadas, o **comprovante** (dá para imprimir ou salvar em PDF).
+- **Painel → Tesouraria:**
+  - os totais do mês por fundo: contribuições, ofertas do culto e total;
+  - **Conferir Pix**: os Pix gerados no app. Procure no extrato o valor e o nome e clique em **Confirmar**, com a data do extrato e o valor que caiu, se for diferente. O membro recebe o comprovante por e-mail, com o número do recibo. **Não achei** tira o Pix da lista;
+  - **Contribuições do mês**: as confirmadas, com nome e CPF, e a **Planilha**. **Lançar contribuição** serve para o que chegou fora do app, como envelope com nome, Pix direto na chave ou transferência; sem pessoa, fica anônima;
+  - **Ofertas do culto**: o lançamento do que foi recebido no culto, em dinheiro ou Pix, com quem contou;
+  - **Fundos**: criar e desligar fundos.
+- **Quem vê o quê** (matriz):
+  - tesouraria: confere, lança e exporta;
+  - pastor presidente: vê nomes e valores e exporta, mas não confirma;
+  - pastores e conselho fiscal: só os totais por fundo e mês (nota 10);
+  - cada membro: só as próprias contribuições.
+
+**Teste importante antes da produção:** gere um Pix de R$ 1,00 no app e pague pelo app do banco. Confira se o banco mostra o recebedor e o valor certos. Depois confirme na tesouraria e veja o comprovante chegar.
+
+Como foi verificado:
+- 9 testes novos no backend (673 no total):
+  - o QR segue o padrão BR Code do Banco Central, com CRC conferido pelo valor de referência;
+  - fluxo do membro e limites de valor;
+  - confirmação com número de recibo em sequência e e-mail;
+  - valor corrigido na confirmação;
+  - "não achei" e Pix vencidos (30 dias);
+  - lançamento manual e anônimo;
+  - ofertas e totais do mês;
+  - quem vê o quê;
+- percurso no navegador, sem erros no console:
+  1. o membro gera um Pix de R$ 100 pelo celular e copia o código;
+  2. a tesouraria confirma e lança R$ 320,50 de oferta;
+  3. os totais mostram R$ 420,50;
+  4. o membro abre o comprovante nº 2026-000001, que também chegou por e-mail.
+
+Regras:
+
+- **Recibo:** número em sequência por ano (2026-000001), sem buracos, gerado só na confirmação.
+- **Pix não pago:** sai da lista de conferência depois de 30 dias, como "não encontrada". A tesouraria ainda pode confirmar se ele aparecer no extrato.
+- **Fase 2:** a confirmação automática pela API Pix do Itaú (pergunta 32) e o Pix Automático mensal.
 
 ## Para publicar a homologação
 

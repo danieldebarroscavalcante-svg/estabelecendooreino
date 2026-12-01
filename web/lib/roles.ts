@@ -27,6 +27,8 @@ export const PANEL_SECTIONS = [
   { href: "/painel/escalas", label: "Escalas", permission: "schedules.write", icon: "calendar", churchWide: false, notOwn: true, alsoChurch: "schedules.read" },
   // Secretariat and pastors, ministry leaders (their ministry's events) and the event team; treasury sees totals.
   { href: "/painel/eventos", label: "Eventos", permission: "event_management.write", icon: "ticket", churchWide: false, alsoAny: "event_management.read" },
+  // Treasury (confirms and records), senior pastor (names), fiscal council and pastors (totals only, note 10).
+  { href: "/painel/tesouraria", label: "Tesouraria", permission: "all_giving.read", icon: "heart", churchWide: true },
   { href: "/painel/mer-home", label: "MER HOME", permission: "cells.write", icon: "home", churchWide: false, alsoChurch: "people.read" },
   { href: "/painel/papeis", label: "Papéis e acesso", permission: "access_admin.read", icon: "key", churchWide: false },
   { href: "/painel/privacidade", label: "Pedidos LGPD", permission: "privacy_requests.read", icon: "shield", churchWide: false },
