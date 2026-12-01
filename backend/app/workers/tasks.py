@@ -7,11 +7,15 @@ from app.modules.care import service as care
 from app.modules.cells import service as _cells  # noqa: F401 - registers the outbox handlers
 from app.modules.events import emails as _event_emails  # noqa: F401 - registers the outbox handlers
 from app.modules.events import service as events
+from app.modules.giving import service as giving
 from app.modules.identity import service as _identity  # noqa: F401 - registers the outbox handlers
+from app.modules.notifications import service as notifications
 from app.modules.outbox import service as outbox
 from app.modules.schedules import service as schedules
 from app.modules.services import service as services
 from app.workers.celery_app import celery_app
+
+notifications.install_suppression()
 
 log = logging.getLogger(__name__)
 
@@ -66,3 +70,27 @@ def events_sweep() -> int:
         called = events.sweep(db)
         outbox.commit(db)
         return called
+
+
+@celery_app.task(name="giving.expire")
+def giving_expire() -> int:
+    with new_session() as db:
+        expired = giving.expire_stale(db)
+        db.commit()
+        return expired
+
+
+@celery_app.task(name="announcements.send")
+def announcements_send() -> int:
+    with new_session() as db:
+        sent = notifications.send_due(db)
+        outbox.commit(db)
+        return sent
+
+
+@celery_app.task(name="email.bounces")
+def email_bounces() -> int:
+    with new_session() as db:
+        found = notifications.read_bounces(db)
+        db.commit()
+        return found

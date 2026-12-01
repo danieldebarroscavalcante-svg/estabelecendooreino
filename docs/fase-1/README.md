@@ -1,6 +1,6 @@
 # Fase 1 · Acompanhamento
 
-O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) foi aprovado em 01/12/2026. O M5 (eventos) começou em 01/12/2026, em três entregas. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
+O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) foi aprovado em 01/12/2026. O M5 (eventos) foi aprovado em 01/12/2026. O M6 (contribuições, comunicação e conteúdo) começou em 01/12/2026, em três entregas, as três prontas para teste. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
 
 ## M1 · Fundação
 
@@ -274,9 +274,9 @@ Aviso só de desenvolvimento: o Next.js 16 mostra no console do `next dev` que n
 
 | Entrega | Histórias | Situação |
 |---|---|---|
-| 1 | F1-27 EVENTMER como módulo: evento, inscrição, ingresso, lista de espera e recepção | Pronta para teste na homologação |
-| 2 | F1-27 Mensagens editáveis, lembretes, equipe do evento, números e "Teste geral" | Pronta para teste na homologação |
-| 3 | F1-28 Inscritos viram pessoas, F1-29 Migração e troca de hospedagem | Pronta para teste na homologação (a troca em si depois de 19/12) |
+| 1 | F1-27 EVENTMER como módulo: evento, inscrição, ingresso, lista de espera e recepção | Aprovada |
+| 2 | F1-27 Mensagens editáveis, lembretes, equipe do evento, números e "Teste geral" | Aprovada |
+| 3 | F1-28 Inscritos viram pessoas, F1-29 Migração e troca de hospedagem | Aprovada (a troca em si depois de 19/12) |
 
 O evento de 19/12 continua no EVENTMER atual. A troca dos endereços só acontece depois dele ([ADR 0012](../adr/0012-eventos-dentro-do-sistema.md)).
 
@@ -405,6 +405,126 @@ Pendências:
 - **Prazo de guarda:** os 12 meses de guarda (dos visitantes e agora dos inscritos em eventos) ainda não têm a rotina que apaga os dados sozinha. Ela entra junto com a revisão jurídica, antes da produção.
 - **Imagens:** logo e banner dos eventos dependem do bucket `mer-arquivos` no R2.
 
+## M6 · Contribuições, comunicação e conteúdo
+
+| Entrega | Histórias | Situação |
+|---|---|---|
+| 1 | F1-30 Contribuição por Pix, F1-31 Ofertas do culto | Pronta para teste na homologação |
+| 2 | F1-32 Push e central de notificações, F1-33 Avisos segmentados, F1-34 E-mail transacional | Pronta para teste na homologação |
+| 3 | F1-35 Mensagens e anotações, F1-36 Devocionais, F1-37 Ao vivo, F1-38 Planos de leitura | Pronta para teste na homologação |
+
+### Entrega 1 · o que testar
+
+- **App → Contribuir:**
+  - escolha o fundo (Dízimo, Oferta ou Missões) e o valor, e toque em **Gerar Pix**;
+  - aparecem o QR Code e o botão **Copiar código Pix**. O Pix é na chave CNPJ da igreja, no Itaú, sem intermediário (ADR 0011);
+  - **Não vou pagar este Pix** tira o pedido da lista da tesouraria;
+  - **Minhas contribuições** mostra o histórico, o total confirmado no ano e, nas confirmadas, o **comprovante** (dá para imprimir ou salvar em PDF).
+- **Painel → Tesouraria:**
+  - os totais do mês por fundo: contribuições, ofertas do culto e total;
+  - **Conferir Pix**: os Pix gerados no app. Procure no extrato o valor e o nome e clique em **Confirmar**, com a data do extrato e o valor que caiu, se for diferente. O membro recebe o comprovante por e-mail, com o número do recibo. **Não achei** tira o Pix da lista;
+  - **Contribuições do mês**: as confirmadas, com nome e CPF, e a **Planilha**. **Lançar contribuição** serve para o que chegou fora do app, como envelope com nome, Pix direto na chave ou transferência; sem pessoa, fica anônima;
+  - **Ofertas do culto**: o lançamento do que foi recebido no culto, em dinheiro ou Pix, com quem contou;
+  - **Fundos**: criar e desligar fundos.
+- **Quem vê o quê** (matriz):
+  - tesouraria: confere, lança e exporta;
+  - pastor presidente: vê nomes e valores e exporta, mas não confirma;
+  - pastores e conselho fiscal: só os totais por fundo e mês (nota 10);
+  - cada membro: só as próprias contribuições.
+
+**Teste importante antes da produção:** gere um Pix de R$ 1,00 no app e pague pelo app do banco. Confira se o banco mostra o recebedor e o valor certos. Depois confirme na tesouraria e veja o comprovante chegar.
+
+Como foi verificado:
+- 9 testes novos no backend (673 no total):
+  - o QR segue o padrão BR Code do Banco Central, com CRC conferido pelo valor de referência;
+  - fluxo do membro e limites de valor;
+  - confirmação com número de recibo em sequência e e-mail;
+  - valor corrigido na confirmação;
+  - "não achei" e Pix vencidos (30 dias);
+  - lançamento manual e anônimo;
+  - ofertas e totais do mês;
+  - quem vê o quê;
+- percurso no navegador, sem erros no console:
+  1. o membro gera um Pix de R$ 100 pelo celular e copia o código;
+  2. a tesouraria confirma e lança R$ 320,50 de oferta;
+  3. os totais mostram R$ 420,50;
+  4. o membro abre o comprovante nº 2026-000001, que também chegou por e-mail.
+
+Regras:
+
+- **Recibo:** número em sequência por ano (2026-000001), sem buracos, gerado só na confirmação.
+- **Pix não pago:** sai da lista de conferência depois de 30 dias, como "não encontrada". A tesouraria ainda pode confirmar se ele aparecer no extrato.
+- **Fase 2:** a confirmação automática pela API Pix do Itaú (pergunta 32) e o Pix Automático mensal.
+
+### Entrega 2 · o que testar
+
+- **App → Eu → Avisos e notificações** (o número ao lado mostra os não lidos):
+  - **central:** avisos da igreja e dos seus grupos, escalas e comprovantes. Toque para ler o texto inteiro; **Marcar tudo como lido**;
+  - **Notificações no celular:** **Ativar notificações** pede a permissão (só depois do toque), e **Enviar um teste** confirma que o celular mostra;
+  - **iPhone:** fora da tela de início, o app mostra o passo a passo para instalar (Compartilhar → Adicionar à Tela de Início) antes de pedir a permissão. Exige iOS 16.4 ou mais novo;
+  - **O que chega no celular:** liga e desliga por tema (avisos, escalas, eventos, comprovantes, cuidado). A central continua recebendo tudo.
+- **Painel → Avisos** (liderança):
+  - **Para quem:** MER HOME e ministérios, com filtro opcional de situação e idade, e o contador de quantas pessoas alcança;
+  - **Envio:** agora ou agendado, e com e-mail se quiser;
+  - **Enviados e agendados:** o histórico, com cancelamento do que ainda não saiu;
+  - **Quem alcança o quê:** o líder de MER HOME só a própria célula; o supervisor, a supervisão ou a rede; o líder de ministério, o ministério; a secretaria e os pastores, qualquer grupo e a igreja toda.
+- **Quem recebe o quê:**
+  - a central recebe todo mundo do grupo;
+  - celular e e-mail só recebem quem aceitou "Avisos e comunicados";
+  - cadastros de pessoas falecidas nunca recebem aviso.
+- **Escalas e comprovantes** agora também caem na central e no celular.
+- **E-mail:** os e-mails em massa passam a pular endereços que já voltaram (devolução). O sistema lê a pasta "Devoluções" da caixa `contato@` por IMAP a cada hora.
+
+Como foi verificado:
+- 9 testes novos no backend (682 no total):
+  - central e leitura;
+  - push com preferências e aparelho que o navegador esqueceu;
+  - aviso para a igreja toda com e sem consentimento;
+  - alcance do líder de célula e do ministério, com filtros de idade e situação;
+  - aviso agendado e cancelamento;
+  - escalas e recibos na central;
+  - leitura de devolução e o e-mail em massa que pula o endereço devolvido, enquanto o código de login continua saindo;
+  - pessoa falecida fora do alcance;
+- percurso no navegador, sem erros no console: a secretaria manda um aviso para a igreja toda (33 pessoas), o membro vê o aviso na central com o contador, lê o texto e desliga o tema "Escalas".
+
+Pendências antes de testar o push de verdade:
+- **Chaves do Web Push:** na VPS, rode `python -m app.cli vapid-keys` no contêiner da API e ponha as duas linhas (`MER_VAPID_PUBLIC_KEY` e `MER_VAPID_PRIVATE_KEY`) no `app.env` da homologação. A chave privada fica só lá; não mande por chat. Sem as chaves, o cartão de notificações no celular não aparece e a central funciona normalmente.
+- **Filtro de devoluções:** na `contato@`, crie a pasta `Devolucoes` e um filtro que mova para ela as mensagens de devolução endereçadas a `nao-responda@` (ADR 0010). Sem a pasta, o sistema só registra um aviso no log.
+- **Teste no celular:** o push só funciona em endereço seguro (https), então teste na homologação e não no computador local.
+
+### Entrega 3 · o que testar
+
+- **Painel → Conteúdo** (secretaria e pastores):
+  - **Mensagens:** título, pregador, data, link do vídeo no YouTube, link do áudio, passagens, esboço e série. Dá para guardar como rascunho;
+  - **Devocionais:** cada um aparece no início do app no dia marcado, e só um por dia;
+  - **Planos de leitura:** uma linha por dia e, com mais de uma passagem, separadas por ponto e vírgula (`Salmos 2; Salmos 3`).
+- **App → Conteúdo:**
+  - **ao vivo:** o cartão do culto no canal do YouTube; vira "Ao vivo agora" enquanto um culto está na janela de check-in;
+  - **Mensagens:** o vídeo toca dentro do app, com o áudio, as passagens e o esboço;
+  - **minhas anotações:** ficam na própria mensagem, salvam sozinhas e só a pessoa vê (nem a secretaria);
+  - **Devocionais:** os dos dias que já passaram;
+  - **Planos:** começar, marcar cada dia como lido (e desmarcar) e sair do plano.
+- **Início do app:** o devocional de hoje, o aviso de "Ao vivo agora", a leitura do dia de cada plano em andamento com **Marcar como lido** e a sequência de dias seguidos. A sequência continua se a pessoa leu ontem e ainda não leu hoje.
+- **Passagens da Bíblia:** o sistema não copia o texto da NAA nem da NVI. Cada passagem tem **Ler na NVI** e **Outra versão**, que abrem a YouVersion (pesquisa da Fase 0, sem licença necessária).
+
+Como foi verificado:
+- 5 testes novos no backend (687 no total):
+  - mensagem com série e anotações privadas, inclusive para a secretaria;
+  - rascunho que o membro não vê e link inseguro recusado;
+  - devocional que só aparece no dia;
+  - cartão ao vivo pela janela do culto;
+  - plano com progresso, sequência, desfazer, concluir e sair;
+- percurso no navegador, sem erros no console:
+  1. a secretaria publica uma mensagem, um devocional e um plano;
+  2. o membro abre a mensagem, vê o vídeo, as passagens e o esboço e escreve uma anotação, que continua ali depois de recarregar;
+  3. começa o plano e marca o dia 1;
+  4. o início do app mostra o devocional de hoje, "dia 2 de 3" e a sequência.
+
+Pendências:
+- **Áudio e esboço em arquivo:** dependem do bucket `mer-arquivos` no R2. Por enquanto o áudio é um link e o esboço é texto.
+- **Texto da NAA e da NVI no app:** só com autorização da SBB e da Biblica. A pesquisa recomenda o e-mail de pedido de termos, que posso redigir.
+- **Planos prontos:** o sistema não traz planos de leitura prontos. A igreja cadastra os dela.
+
 ## Para publicar a homologação
 
 O guia completo está em [`docs/operacao/implantacao.md`](../operacao/implantacao.md). A igreja precisa providenciar:
@@ -418,4 +538,4 @@ O guia completo está em [`docs/operacao/implantacao.md`](../operacao/implantaca
 
 ## Próximo marco
 
-M5 · Eventos: o EVENTMER dentro do sistema, inscritos entrando no cadastro de pessoas e a troca de hospedagem ([backlog](../fase-0/06-backlog.md#m5--eventos)). A entrega 1 está pronta para teste; a troca dos endereços só acontece depois do evento de 19/12/2026.
+M6 · Contribuições, comunicação e conteúdo: contribuição por Pix, ofertas do culto, push e central de notificações, avisos segmentados, mensagens e anotações, devocionais, ao vivo e planos de leitura ([backlog](../fase-0/06-backlog.md#m6--contribuições-comunicação-e-conteúdo)).

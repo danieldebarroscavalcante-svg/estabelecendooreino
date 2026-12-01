@@ -22,5 +22,11 @@ celery_app.conf.update(
         "schedules-remind": {"task": "schedules.remind", "schedule": 900.0},
         # Expired waiting-list holds go to the next in line.
         "events-sweep": {"task": "events.sweep", "schedule": 300.0},
+        # Pix QR codes never paid leave the treasury's waiting list after 30 days.
+        "giving-expire": {"task": "giving.expire", "schedule": 6 * 3600.0},
+        # Scheduled announcements whose time came.
+        "announcements-send": {"task": "announcements.send", "schedule": 120.0},
+        # Bounced addresses, from the mailbox folder (ADR 0010).
+        "email-bounces": {"task": "email.bounces", "schedule": 3600.0},
     },
 )

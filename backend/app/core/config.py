@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     # Signs event ticket QR codes and "my tickets" links. Copy EVENTMER's QR_SECRET here on the
     # migration day so the links already sent keep working; empty derives one from the JWT secret.
     events_qr_secret: SecretStr = SecretStr("")
+    # Pix key of the church (ADR 0011): CNPJ digits, name and city as the bank apps show them.
+    pix_key: str = "32075447000116"
+    pix_name: str = "ESTABELECENDO O REINO"
+    pix_city: str = "SAO PAULO"
 
     login_code_minutes: int = 10
     login_code_max_attempts: int = 5
@@ -55,6 +59,15 @@ class Settings(BaseSettings):
     email_daily_cap: int = 1500
     # Homologation sends only to these addresses (comma separated). Empty means everyone.
     email_allowlist: str = ""
+    # Bounces (ADR 0010): a filter in the mailbox moves them to this folder; the worker reads it by IMAP.
+    imap_host: str = "imap.hostinger.com"
+    imap_port: int = 993
+    bounce_folder: str = "Devolucoes"
+
+    # Web Push (F1-32). Generate with `python -m app.cli vapid-keys`; empty turns push off.
+    vapid_public_key: str = ""
+    vapid_private_key: SecretStr = SecretStr("")
+    vapid_subject: str = "mailto:contato@estabelecendooreino.com"
 
     google_client_id: str = ""
     google_client_secret: SecretStr = SecretStr("")

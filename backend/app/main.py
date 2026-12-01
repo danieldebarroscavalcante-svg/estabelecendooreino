@@ -15,13 +15,20 @@ from app.modules.cells.router import me_router as cells_me_router
 from app.modules.cells.router import public_router as cells_public_router
 from app.modules.cells.router import router as cells_router
 from app.modules.church.router import router as church_router
+from app.modules.content.router import me_router as content_me_router
+from app.modules.content.router import router as content_router
 from app.modules.events.router import public_router as events_public_router
 from app.modules.events.router import reception_router as events_reception_router
 from app.modules.events.router import router as events_router
+from app.modules.giving.router import me_router as giving_me_router
+from app.modules.giving.router import router as giving_router
 from app.modules.identity.router import me_router
 from app.modules.identity.router import router as auth_router
 from app.modules.ministries.router import me_router as ministries_me_router
 from app.modules.ministries.router import router as ministries_router
+from app.modules.notifications import service as notifications
+from app.modules.notifications.router import me_router as notifications_me_router
+from app.modules.notifications.router import router as announcements_router
 from app.modules.people.router import me_router as people_me_router
 from app.modules.people.router import public_router as people_public_router
 from app.modules.people.router import router as people_router
@@ -52,6 +59,7 @@ def _origin(url: str) -> str:
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging()
+    notifications.install_suppression()
     if settings.sentry_dsn:
         import sentry_sdk
 
@@ -106,6 +114,12 @@ def create_app() -> FastAPI:
         events_router,
         events_public_router,
         events_reception_router,
+        giving_router,
+        giving_me_router,
+        announcements_router,
+        content_router,
+        content_me_router,
+        notifications_me_router,
         access_router,
         audit_router,
         legal_router,

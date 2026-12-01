@@ -17,6 +17,13 @@ export default function EuPage() {
   const leadership = me.roles.filter((r) => r !== "member" && r !== "visitor");
   const panel = panelSections(me).length > 0;
   const [careCount, setCareCount] = useState(0);
+  const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    api<{ unread: number }>("/me/notifications/count")
+      .then((r) => setUnread(r.unread))
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     api<{ tasks: unknown[]; alerts: unknown[] }>("/care/my")
@@ -52,6 +59,10 @@ export default function EuPage() {
           Você recebeu a função {me.roles_waiting_mfa.map((r) => ROLE_NAMES[r] ?? r).join(", ")}. Saia e entre de novo para ativar a verificação em duas etapas e usá-la.
         </p>
       )}
+
+      <List>
+        <ListLink href="/app/avisos" title="Avisos e notificações" detail={unread > 0 ? String(unread) : undefined} leading={<Icon name="info" />} />
+      </List>
 
       {careCount > 0 && (
         <List header="Cuidado">

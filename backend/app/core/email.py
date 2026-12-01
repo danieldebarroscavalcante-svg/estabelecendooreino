@@ -3,6 +3,7 @@
 import logging
 import smtplib
 import ssl
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from email.message import EmailMessage
 from email.utils import make_msgid
@@ -98,6 +99,14 @@ class SmtpSender:
 
 memory_sender = MemorySender()
 
+# Addresses that came back (bounces). The notifications module plugs its check here, so bulk e-mail skips them.
+_suppressed: Callable[[str], bool] | None = None
+
+
+def set_suppression_check(check: Callable[[str], bool] | None) -> None:
+    global _suppressed
+    _suppressed = check
+
 
 def _sender() -> Sender:
     backend = get_settings().email_backend
@@ -118,6 +127,9 @@ def send_email(email: Email) -> bool:
     allowlist = settings.allowlist
     if allowlist and email.to.lower() not in allowlist:
         log.info("e-mail descartado fora da lista de teste", extra={"data": {"subject": email.subject}})
+        return False
+    if email.bulk and _suppressed is not None and _suppressed(email.to.lower()):
+        log.info("e-mail em massa pulado: endereço devolvido antes", extra={"data": {"subject": email.subject}})
         return False
     today = utcnow().astimezone(local_tz()).date().isoformat()
     limit = settings.email_daily_cap - (TRANSACTIONAL_RESERVE if email.bulk else 0)
