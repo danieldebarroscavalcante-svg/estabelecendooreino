@@ -391,3 +391,8 @@ def _send_accepted(db: Session, payload: dict) -> None:
 
 def meeting_label(cell: Cell) -> str:
     return f"{WEEKDAYS[cell.meeting_weekday]}, {cell.meeting_time:%Hh%M}".replace("h00", "h")
+
+
+def cell_name(db: Session, cell_id: int | None) -> str | None:
+    cell = db.get(Cell, cell_id) if cell_id else None
+    return cell.name if cell else None

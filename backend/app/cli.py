@@ -10,6 +10,7 @@ import sys
 from app.core.config import get_settings
 from app.core.db import new_session
 from app.modules.access import service as access
+from app.modules.care import service as care
 from app.modules.church import service as church
 from app.modules.identity import service as identity
 from app.modules.identity.models import UserAccount
@@ -26,6 +27,7 @@ def seed() -> None:
         church.ensure_church(db)
         privacy.ensure_legal_documents(db, production=get_settings().is_production)
         services.ensure_templates(db)
+        care.ensure_default_track(db)
         services.generate(db)
         db.commit()
     print("Dados base conferidos.")

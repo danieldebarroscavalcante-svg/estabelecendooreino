@@ -271,3 +271,14 @@ def scoped_holders(db: Session, role_key: str, scope_type: str, scope_ids: set[i
         .where(Role.key == role_key, RoleAssignment.scope_type == scope_type, RoleAssignment.scope_id.in_(scope_ids), RoleAssignment.status == "active")
     ).all()
     return [(a, s, acc) for a, s, acc in rows]
+
+
+def church_holders(db: Session, role_keys: set[str]) -> list[int]:
+    """Accounts holding any of these roles for the whole church (for example, the pastors)."""
+    rows = db.scalars(
+        select(RoleAssignment.account_id)
+        .join(Role, Role.id == RoleAssignment.role_id)
+        .where(Role.key.in_(role_keys), RoleAssignment.scope_type == "church", RoleAssignment.status == "active")
+        .order_by(RoleAssignment.id)
+    )
+    return list(dict.fromkeys(rows))

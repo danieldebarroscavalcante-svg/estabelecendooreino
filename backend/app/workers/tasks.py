@@ -3,6 +3,7 @@ import logging
 from sqlalchemy.orm import Session
 
 from app.core.db import new_session
+from app.modules.care import service as care
 from app.modules.cells import service as _cells  # noqa: F401 - registers the outbox handlers
 from app.modules.identity import service as _identity  # noqa: F401 - registers the outbox handlers
 from app.modules.outbox import service as outbox
@@ -38,3 +39,11 @@ def generate_services() -> int:
         created = services.generate(db)
         db.commit()
         return created
+
+
+@celery_app.task(name="care.sweep")
+def care_sweep() -> dict:
+    with new_session() as db:
+        result = care.sweep(db)
+        outbox.commit(db)
+        return result.__dict__
