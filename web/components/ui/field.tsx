@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { useId, type InputHTMLAttributes, type SelectHTMLAttributes, type ComponentProps } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -45,7 +45,7 @@ export function TextField({ label, hint, error, surface = "card", className, id,
   );
 }
 
-export function TextArea({ label, hint, error, className, id, ...props }: Common & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function TextArea({ label, hint, error, className, id, ...props }: Common & ComponentProps<"textarea">) {
   const auto = useId();
   const inputId = id ?? auto;
   const helpId = `${inputId}-ajuda`;

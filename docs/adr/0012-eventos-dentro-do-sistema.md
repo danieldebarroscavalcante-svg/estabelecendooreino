@@ -32,4 +32,13 @@ No sistema, o acesso vem da matriz de permissões. A linha "Eventos: gestão" d�
 
 - Um voluntário pode estar na equipe de um evento sem enxergar nada do resto da igreja.
 - A equipe do EVENTMER entra com o mesmo e-mail, sem senha, e recebe o nível dela no evento na migração (entrega 3).
-- As telas de mensagens editáveis, lembretes, equipe e "Teste geral" chegam na entrega 2. Até lá, os e-mails usam os textos padrão do EVENTMER.
+- Mensagens editáveis, lembretes, equipe e "Teste geral" chegaram na entrega 2. Os lembretes saem pela caixa de saída, uma mensagem por inscrição, então uma falha não para as outras e o limite diário de e-mails é respeitado.
+- Logo e banner do evento esperam o bucket de arquivos no R2 (as imagens não vão para o banco, como faziam no EVENTMER).
+
+## Adendo (entrega 3, 01/12/2026)
+
+- **Inscritos no cadastro:** o responsável e cada acompanhante viram pessoas, com status Visitante (resposta do pastor presidente em 01/12):
+  - o responsável é ligado pelo e-mail;
+  - os acompanhantes entram na família do responsável e são reaproveitados pelo nome dentro dela;
+  - um celular igual com outro e-mail vai para a fila de revisão, sem fusão automática.
+- **Migração:** os `public_id` do EVENTMER (hexadecimal de 32 caracteres) viram o mesmo UUID. A assinatura é conferida sobre o texto que veio no QR ou no link, então os ingressos antigos continuam válidos sem converter nada.

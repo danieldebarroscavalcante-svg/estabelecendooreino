@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/e/:slug", "destination": "https://estabelecendooreino.com/e/:slug", "permanent": true },
+    { "source": "/ingresso/:token", "destination": "https://estabelecendooreino.com/ingresso/:token", "permanent": true },
+    { "source": "/checkin/:slug", "destination": "https://estabelecendooreino.com/recepcao/evento/:slug", "permanent": true },
+    { "source": "/painel/:path*", "destination": "https://estabelecendooreino.com/painel/eventos", "permanent": true },
+    { "source": "/:path*", "destination": "https://estabelecendooreino.com/", "permanent": true }
+  ]
+}

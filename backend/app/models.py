@@ -9,7 +9,18 @@ from app.modules.audit.models import AuditLog
 from app.modules.care.models import AbsenceAlert, FollowUpTask, JourneyEnrollment, JourneyStep, JourneyStepProgress, JourneyTrack
 from app.modules.cells.models import Cell, CellJoinRequest, CellMeeting, CellMembership, CellNetwork, CellSupervision
 from app.modules.church.models import Church, Site
-from app.modules.events.models import Event, EventCheckin, EventOrder, EventSession, EventTeamMember, Ticket, TicketType, WaitlistEntry
+from app.modules.events.models import (
+    Event,
+    EventBroadcast,
+    EventCheckin,
+    EventMessageTemplate,
+    EventOrder,
+    EventSession,
+    EventTeamMember,
+    Ticket,
+    TicketType,
+    WaitlistEntry,
+)
 from app.modules.identity.models import AuthIdentity, LoginCode, RecoveryCode, RefreshToken, UserAccount
 from app.modules.ministries.models import Ministry, MinistryFunction, MinistryMemberFunction, MinistryMembership
 from app.modules.outbox.models import OutboxMessage
@@ -36,7 +47,9 @@ __all__ = [
     "CustomFieldDefinition",
     "DataSubjectRequest",
     "Event",
+    "EventBroadcast",
     "EventCheckin",
+    "EventMessageTemplate",
     "EventOrder",
     "EventSession",
     "EventTeamMember",

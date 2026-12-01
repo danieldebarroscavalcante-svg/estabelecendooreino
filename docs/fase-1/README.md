@@ -275,8 +275,8 @@ Aviso só de desenvolvimento: o Next.js 16 mostra no console do `next dev` que n
 | Entrega | Histórias | Situação |
 |---|---|---|
 | 1 | F1-27 EVENTMER como módulo: evento, inscrição, ingresso, lista de espera e recepção | Pronta para teste na homologação |
-| 2 | F1-27 Mensagens editáveis, lembretes, equipe do evento, números e "Teste geral" | A fazer |
-| 3 | F1-28 Inscritos viram pessoas, F1-29 Migração e troca de hospedagem | A fazer |
+| 2 | F1-27 Mensagens editáveis, lembretes, equipe do evento, números e "Teste geral" | Pronta para teste na homologação |
+| 3 | F1-28 Inscritos viram pessoas, F1-29 Migração e troca de hospedagem | Pronta para teste na homologação (a troca em si depois de 19/12) |
 
 O evento de 19/12 continua no EVENTMER atual. A troca dos endereços só acontece depois dele ([ADR 0012](../adr/0012-eventos-dentro-do-sistema.md)).
 
@@ -333,6 +333,77 @@ Regras:
   - o voluntário atribuído a um evento trabalha nele no nível que a equipe deu: administração, produção ou recepção. A tela da equipe chega na entrega 2.
 - **Recepção sem conta:** o código vale só para o check-in daquele evento. O voluntário não vê e-mails nem telefones e desfaz só as próprias leituras.
 - **QR e links do EVENTMER:** o formato é o mesmo. No dia da migração, o segredo do EVENTMER vem para o sistema e os ingressos já enviados continuam valendo.
+
+### Entrega 2 · o que testar
+
+Na página do evento (**Painel → Eventos → evento**), as abas novas:
+
+- **Números e lembretes:**
+  - inscritos, presentes, famílias, atendimento prioritário e cancelados;
+  - por faixa etária, por origem, por dia e a lista de espera;
+  - aviso quando um ingresso ainda não saiu por e-mail;
+  - os botões **Faltam poucos dias** e **É amanhã!**: o lembrete vai para todas as inscrições ativas, com os QR Codes de novo, e o progresso aparece na tela (enviados e falhas).
+- **Mensagens:** os cinco e-mails do evento: ingresso, os dois lembretes, entrada na lista de espera e "abriu vaga".
+  - Para cada um dá para mudar assunto, título, texto e botão, com prévia ao lado.
+  - Um toque insere os campos automáticos, como `{nome}`, `{data}` e `{codigo}`.
+  - **Enviar teste para mim** manda um exemplo para o seu e-mail.
+  - **Voltar ao padrão** desfaz a personalização.
+- **Teste geral:** cria uma inscrição de teste com três pessoas (uma com atendimento prioritário), mesmo com o evento em rascunho, e o ingresso vai para o seu e-mail.
+  - Leia um QR na recepção para conferir a entrada.
+  - **Apagar testes** devolve as vagas e apaga as entradas de teste.
+  - Testes não recebem lembretes e não entram nos números nem na planilha.
+- **Equipe:** adicionar voluntários ao evento, em recepção, produção ou administração. A pessoa precisa ter entrado no app uma vez e recebe um e-mail. Dá para trocar o nível e tirar da equipe.
+- **Quem está na equipe:** vê só este evento no painel, no nível que recebeu. Quem está na recepção tem o atalho **Abrir a tela da porta**.
+
+Como foi verificado:
+- 14 testes novos no backend (654 no total), portados de `test_messages_identity`, `test_broadcasts_stats`, `test_test_registration` e `test_team` do EVENTMER;
+- percurso no navegador, sem erros no console:
+  1. a secretaria personaliza o e-mail do ingresso, vê a prévia e envia um teste;
+  2. adiciona uma voluntária na recepção, que recebe o e-mail;
+  3. cria e apaga um Teste geral;
+  4. manda o lembrete "É amanhã!" (1 de 1 enviado);
+  5. a voluntária vê só Configurações e Números.
+
+Regras:
+
+- **Lembretes:** cada inscrição vira uma mensagem na caixa de saída. Uma falha conta como falha e não para as outras. Se o limite diário de e-mails chegar, o envio continua sozinho no dia seguinte.
+- **Equipe:** o acesso vem do papel de voluntário com escopo do evento (ADR 0012). Tirar da equipe revoga o papel.
+- **Logo e banner do evento:** ficam para quando o bucket `mer-arquivos` do R2 estiver pronto. O nome e o tema do evento já aparecem na página pública.
+
+### Entrega 3 · o que testar
+
+- **Inscritos viram pessoas** (resposta de 01/12: o responsável e a família):
+  - o responsável entra no cadastro como visitante, com nome, e-mail e celular;
+  - com um e-mail que já existe no cadastro, a inscrição liga a essa pessoa;
+  - com o mesmo celular de outra pessoa, mas outro e-mail, o cadastro vai para **Pessoas → Novos cadastros** como "Possível cadastro repetido", origem "Inscrição em evento". Nada é juntado sozinho;
+  - cada acompanhante vira uma pessoa na família do responsável (criança como filho ou filha; os demais como "outro");
+  - quem já está na família com o mesmo nome é reaproveitado, então a família que vai a vários eventos não se repete;
+  - na linha do tempo aparecem "Inscrição no <evento>" e, depois da porta, "Esteve no <evento>";
+  - as inscrições do Teste geral não entram no cadastro.
+- **Formulário de inscrição:** o aviso agora diz que quem se inscreve entra no cadastro da igreja como visitante.
+- **Política de privacidade:** rascunho v3, com a inscrição em eventos nas finalidades e no prazo de guarda (12 meses depois do evento, para quem não tem outro vínculo). Na homologação, cada pessoa vai ver o pedido de aceite da versão nova no próximo acesso.
+- **Migração do EVENTMER:** o comando `migrate-eventmer` e o roteiro do dia em [`docs/operacao/migracao-eventmer.md`](../operacao/migracao-eventmer.md). Dá para fazer o ensaio na homologação a qualquer momento, sem mexer no EVENTMER. A troca de verdade acontece depois de 19/12 e depende da produção no ar.
+- **Redirecionamentos:** o projeto da Vercel em `infra/eventmer-redirects`, para publicar só no dia da troca.
+
+Como foi verificado:
+- 10 testes novos no backend (664 no total):
+  - ligação por e-mail;
+  - fila de revisão pelo celular;
+  - família criada e reaproveitada;
+  - Teste geral fora do cadastro;
+  - linha do tempo na entrada;
+  - religação das inscrições antigas;
+- a migração ensaiada com um banco no formato do EVENTMER:
+  - as contagens batem;
+  - as datas ficam no fuso certo (21h30 UTC vira 18h30 em São Paulo);
+  - o QR e o link "meus ingressos" assinados pelo EVENTMER continuam valendo;
+  - a equipe chega com o nível certo e entra na recepção;
+  - rodar de novo não duplica nada;
+  - uma entrada perdida no caminho faz a migração parar sem gravar nada.
+
+Pendências:
+- **Prazo de guarda:** os 12 meses de guarda (dos visitantes e agora dos inscritos em eventos) ainda não têm a rotina que apaga os dados sozinha. Ela entra junto com a revisão jurídica, antes da produção.
+- **Imagens:** logo e banner dos eventos dependem do bucket `mer-arquivos` no R2.
 
 ## Para publicar a homologação
 

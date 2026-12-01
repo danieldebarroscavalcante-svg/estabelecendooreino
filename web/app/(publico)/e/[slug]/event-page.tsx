@@ -118,7 +118,7 @@ function Consent({ checked, onChange }: { checked: boolean; onChange: (v: boolea
     <>
       <CheckField label="Li e aceito o termo de uso e a política de privacidade" checked={checked} onChange={(e) => onChange(e.target.checked)} className="px-1" />
       <p className="footnote text-text-secondary px-1">
-        Usamos seus dados só para a inscrição e a entrada no evento.{" "}
+        Usamos os dados para a inscrição e a entrada no evento. Você e as pessoas inscritas entram no cadastro da igreja como visitantes.{" "}
         <Link href="/privacidade" className="text-accent-text underline-offset-4 hover:underline">
           Política de privacidade
         </Link>

@@ -159,3 +159,33 @@ class EventTeamMember(IdMixin, TimestampMixin, Base):
     person_id: Mapped[int] = mapped_column(ForeignKey("person.id"))
     level: Mapped[str] = mapped_column(String(20))  # administracao, producao, recepcao
     role_assignment_id: Mapped[int | None] = mapped_column(BigInteger)
+
+
+class EventMessageTemplate(IdMixin, TimestampMixin, Base):
+    """Custom text of one e-mail of the event. No row means the default text."""
+
+    __tablename__ = "event_message_template"
+    __table_args__ = (UniqueConstraint("event_id", "kind"),)
+
+    event_id: Mapped[int] = mapped_column(ForeignKey("event.id", ondelete="CASCADE"), index=True)
+    # confirmation, reminder_confirm, reminder_tomorrow, waitlist_joined, waitlist_invite
+    kind: Mapped[str] = mapped_column(String(30))
+    subject: Mapped[str] = mapped_column(String(200))
+    heading: Mapped[str] = mapped_column(String(200))
+    body: Mapped[str] = mapped_column(Text)
+    button_label: Mapped[str] = mapped_column(String(60))
+
+
+class EventBroadcast(IdMixin, TimestampMixin, Base):
+    """A reminder sent to everyone registered, with its progress."""
+
+    __tablename__ = "event_broadcast"
+
+    event_id: Mapped[int] = mapped_column(ForeignKey("event.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(20))  # confirm ("faltam poucos dias"), tomorrow ("é amanhã")
+    status: Mapped[str] = mapped_column(String(20), default="running")  # running, done
+    requested_by: Mapped[str] = mapped_column(String(150))
+    total: Mapped[int] = mapped_column(Integer, default=0)
+    sent: Mapped[int] = mapped_column(Integer, default=0)
+    failed: Mapped[int] = mapped_column(Integer, default=0)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

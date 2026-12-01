@@ -26,12 +26,14 @@ from app.modules.access.deps import client_ip, get_access, require
 from app.modules.access.service import AccessContext
 from app.modules.audit import service as audit
 from app.modules.events import checkin as reception
-from app.modules.events import emails as _emails  # noqa: F401 - registers the outbox handlers
+from app.modules.events import emails as messages
 from app.modules.events import service as events
-from app.modules.events.models import Event, EventOrder, Ticket, TicketType, WaitlistEntry
+from app.modules.events.models import Event, EventBroadcast, EventOrder, Ticket, TicketType, WaitlistEntry
 from app.modules.events.tokens import read_reception_token, reception_token, sign_qr
+from app.modules.identity.models import UserAccount
 from app.modules.ministries import service as ministries
 from app.modules.outbox import service as outbox
+from app.modules.people import records
 from app.modules.people import service as people
 
 router = APIRouter(prefix="/events", tags=["eventos"])
@@ -299,6 +301,9 @@ def cancel_order(token: str, body: CancelIn, db: Session = Depends(get_db)) -> d
 # --- panel ----------------------------------------------------------------------------------
 
 
+event_writer = require("event_management.write")
+
+
 def event_reader(ctx: AccessContext = Depends(get_access)) -> AccessContext:
     """Read access to the panel: "event_management.read" or ".write". A volunteer on an event team
     has only write (E·t) and still needs to see the event; the level then decides what they see."""
@@ -377,7 +382,7 @@ def list_events(db: Session = Depends(get_db), ctx: AccessContext = Depends(even
 
 
 @router.post("", status_code=201)
-def create_event(body: CreateIn, request: Request, db: Session = Depends(get_db), ctx: AccessContext = Depends(require("event_management.write"))) -> dict:
+def create_event(body: CreateIn, request: Request, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_writer)) -> dict:
     allowed = events.creatable_ministries(db, ctx)
     ministry_id = ministries.by_public_id(db, body.ministry_id).id if body.ministry_id else None
     if allowed is not None and (ministry_id is None or ministry_id not in allowed):
@@ -397,9 +402,7 @@ def get_settings(slug: str, db: Session = Depends(get_db), ctx: AccessContext = 
 
 
 @router.put("/{slug}")
-def update_settings(
-    slug: str, body: SettingsBody, request: Request, db: Session = Depends(get_db), ctx: AccessContext = Depends(require("event_management.write"))
-) -> dict:
+def update_settings(slug: str, body: SettingsBody, request: Request, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_writer)) -> dict:
     event, level = _event_for(db, ctx, slug, "admin")
     events.update_settings(
         db,
@@ -434,7 +437,7 @@ def reception_info(slug: str, db: Session = Depends(get_db), ctx: AccessContext 
 
 
 @router.post("/{slug}/reception/code")
-def new_reception_code(slug: str, request: Request, db: Session = Depends(get_db), ctx: AccessContext = Depends(require("event_management.write"))) -> dict:
+def new_reception_code(slug: str, request: Request, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_writer)) -> dict:
     """A new code: whoever entered with the old one must enter again."""
     event, _ = _event_for(db, ctx, slug, "admin")
     event.checkin_code = events.new_checkin_code()
@@ -559,7 +562,7 @@ def list_registrations(slug: str, db: Session = Depends(get_db), ctx: AccessCont
 
 @router.put("/{slug}/registrations/{code}")
 def fix_registration(
-    slug: str, code: str, body: FixOrderIn, request: Request, db: Session = Depends(get_db), ctx: AccessContext = Depends(require("event_management.write"))
+    slug: str, code: str, body: FixOrderIn, request: Request, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_writer)
 ) -> dict:
     event, _ = _event_for(db, ctx, slug, "producao")
     order = events.order_by_code(db, event, code)
@@ -572,7 +575,7 @@ def fix_registration(
 
 
 @router.post("/{slug}/registrations/{code}/resend")
-def resend_registration(slug: str, code: str, db: Session = Depends(get_db), ctx: AccessContext = Depends(require("event_management.write"))) -> dict:
+def resend_registration(slug: str, code: str, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_writer)) -> dict:
     event, _ = _event_for(db, ctx, slug, "producao")
     order = events.order_by_code(db, event, code)
     if order.status != "confirmed":
@@ -584,7 +587,7 @@ def resend_registration(slug: str, code: str, db: Session = Depends(get_db), ctx
 
 @router.post("/{slug}/registrations/{code}/cancel")
 def cancel_registration(
-    slug: str, code: str, body: CancelIn, request: Request, db: Session = Depends(get_db), ctx: AccessContext = Depends(require("event_management.write"))
+    slug: str, code: str, body: CancelIn, request: Request, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_writer)
 ) -> dict:
     event, _ = _event_for(db, ctx, slug, "admin")
     order = events.order_by_code(db, event, code)
@@ -614,11 +617,233 @@ def list_waitlist(slug: str, db: Session = Depends(get_db), ctx: AccessContext =
 
 
 @router.post("/{slug}/waitlist/notify")
-def notify_waitlist(slug: str, db: Session = Depends(get_db), ctx: AccessContext = Depends(require("event_management.write"))) -> dict:
+def notify_waitlist(slug: str, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_writer)) -> dict:
     event, _ = _event_for(db, ctx, slug, "admin")
     called, free = events.notify_next(db, event)
     outbox.commit(db)
     return {"notified": called, "free_seats": free}
+
+
+# --- messages (texts of the e-mails) -------------------------------------------------------
+
+
+class TextsIn(BaseModel):
+    subject: str = Field(min_length=2, max_length=200)
+    heading: str = Field(min_length=2, max_length=200)
+    body: str = Field(min_length=2, max_length=5000)
+    button_label: str = Field(min_length=2, max_length=60)
+
+
+def _message_out(db: Session, event: Event, kind: str) -> dict:
+    title, description = messages.INFO[kind]
+    return {
+        "kind": kind,
+        "title": title,
+        "description": description,
+        "fields": [{"key": k, "label": label} for k, label in messages.fields_for(kind)],
+        **messages.get_texts(db, event, kind),
+    }
+
+
+@router.get("/{slug}/messages")
+def list_messages(slug: str, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_reader)) -> list[dict]:
+    event, _ = _event_for(db, ctx, slug, "producao")
+    return [_message_out(db, event, kind) for kind in messages.KINDS]
+
+
+@router.put("/{slug}/messages/{kind}")
+def save_message(slug: str, kind: str, body: TextsIn, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_writer)) -> dict:
+    event, _ = _event_for(db, ctx, slug, "admin")
+    messages.save_texts(db, event, messages.ensure_kind(kind), body.model_dump())
+    db.commit()
+    return _message_out(db, event, kind)
+
+
+@router.delete("/{slug}/messages/{kind}")
+def reset_message(slug: str, kind: str, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_writer)) -> dict:
+    event, _ = _event_for(db, ctx, slug, "admin")
+    messages.reset_texts(db, event, messages.ensure_kind(kind))
+    db.commit()
+    return _message_out(db, event, kind)
+
+
+@router.post("/{slug}/messages/{kind}/preview")
+def preview_message(slug: str, kind: str, body: TextsIn, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_reader)) -> dict:
+    """The draft with sample data (images embedded), for the preview in the panel."""
+    event, _ = _event_for(db, ctx, slug, "producao")
+    email = messages.sample_email(db, event, messages.ensure_kind(kind), body.model_dump(), to="exemplo@exemplo.com", inline=False)
+    return {"subject": email.subject, "html": email.html}
+
+
+def _my_email(db: Session, ctx: AccessContext) -> str:
+    email = db.scalar(select(UserAccount.email).where(UserAccount.id == ctx.account_id))
+    if not email:
+        raise bad_request("no_email", "Sua conta não tem e-mail.")
+    return email
+
+
+@router.post("/{slug}/messages/{kind}/test")
+def send_test_message(slug: str, kind: str, body: TextsIn, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_writer)) -> dict:
+    """The message with sample data, to the e-mail of whoever is in the panel."""
+    event, _ = _event_for(db, ctx, slug, "admin")
+    to = _my_email(db, ctx)
+    email = messages.sample_email(db, event, messages.ensure_kind(kind), body.model_dump(), to=to, inline=True)
+    email.subject = f"[TESTE] {email.subject}"
+    if not messages.send_email(email):
+        raise AppError(409, "not_allowed", "Na homologação, só os e-mails da lista de teste recebem mensagens.")
+    return {"sent_to": to}
+
+
+# --- reminders and numbers ------------------------------------------------------------------
+
+
+class BroadcastIn(BaseModel):
+    kind: str = Field(pattern="^(confirm|tomorrow)$")
+
+
+def _broadcast_out(b: EventBroadcast) -> dict:
+    return {
+        "id": b.id,
+        "kind": b.kind,
+        "status": b.status,
+        "requested_by": b.requested_by,
+        "total": b.total,
+        "sent": b.sent,
+        "failed": b.failed,
+        "created_at": b.created_at,
+        "finished_at": b.finished_at,
+    }
+
+
+@router.get("/{slug}/broadcasts")
+def list_broadcasts(slug: str, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_reader)) -> dict:
+    event, _ = _event_for(db, ctx, slug, "producao")
+    items = db.scalars(
+        select(EventBroadcast).where(EventBroadcast.event_id == event.id).order_by(EventBroadcast.id.desc()).limit(10).execution_options(populate_existing=True)
+    )
+    return {"recipients": len(messages.recipients(db, event)), "items": [_broadcast_out(b) for b in items]}
+
+
+@router.post("/{slug}/broadcasts", status_code=202)
+def send_broadcast(slug: str, body: BroadcastIn, request: Request, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_writer)) -> dict:
+    event, _ = _event_for(db, ctx, slug, "admin")
+    person = people.get_person(db, ctx.person_id)
+    broadcast = messages.start_broadcast(db, event, body.kind, person.display_name if person else "Equipe")
+    audit.record(db, actor_account_id=ctx.account_id, action="event.broadcast", entity="event", entity_id=event.id, ip=client_ip(request))
+    outbox.commit(db)
+    db.refresh(broadcast)
+    return _broadcast_out(broadcast)
+
+
+@router.get("/{slug}/stats")
+def get_stats(slug: str, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_reader)) -> dict:
+    event, _ = _event_for(db, ctx, slug, "numeros")
+    return events.stats(db, event)
+
+
+# --- "Teste geral" --------------------------------------------------------------------------
+
+
+@router.post("/{slug}/test-registration", status_code=201)
+def create_test_registration(slug: str, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_writer)) -> dict:
+    """A whole registration to rehearse, even with the event in draft. The ticket goes to whoever asked."""
+    event, _ = _event_for(db, ctx, slug, "admin")
+    person = people.get_person(db, ctx.person_id)
+    order = events.create_test_order(db, event, email=_my_email(db, ctx), name=person.display_name if person else "Equipe")
+    outbox.commit(db)
+    db.refresh(order)
+    return {"code": order.code, "token": events.order_token(order), "email": order.buyer_email, "people": 3, "email_sent": order.email_sent_at is not None}
+
+
+@router.get("/{slug}/test-registrations")
+def list_test_registrations(slug: str, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_reader)) -> list[dict]:
+    event, _ = _event_for(db, ctx, slug, "producao")
+    return [
+        {"code": o.code, "token": events.order_token(o), "email": o.buyer_email, "people": n, "present": present, "created_at": o.created_at}
+        for o, n, present in events.test_orders(db, event)
+    ]
+
+
+@router.delete("/{slug}/test-registrations")
+def delete_test_registrations(slug: str, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_writer)) -> dict:
+    event, _ = _event_for(db, ctx, slug, "admin")
+    removed = events.delete_test_orders(db, event)
+    db.commit()
+    return {"removed": removed}
+
+
+# --- event team -----------------------------------------------------------------------------
+
+
+class TeamIn(BaseModel):
+    person_id: str
+    level: str = Field(pattern="^(admin|producao|recepcao)$")
+
+
+class LevelIn(BaseModel):
+    level: str = Field(pattern="^(admin|producao|recepcao)$")
+
+
+def _team_out(db: Session, event: Event) -> list[dict]:
+    result = []
+    for member in events.team(db, event):
+        person = people.get_person(db, member.person_id)
+        if person is None:
+            continue
+        result.append(
+            {
+                "id": str(person.public_id),
+                "name": person.display_name,
+                "level": member.level,
+                "level_label": events.LEVEL_LABEL[member.level],
+                "added_at": member.created_at,
+            }
+        )
+    return result
+
+
+@router.get("/{slug}/team")
+def get_team(slug: str, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_reader)) -> list[dict]:
+    event, _ = _event_for(db, ctx, slug, "admin")
+    return _team_out(db, event)
+
+
+@router.get("/{slug}/team/candidates")
+def team_candidates(slug: str, q: str = "", db: Session = Depends(get_db), ctx: AccessContext = Depends(event_writer)) -> list[dict]:
+    """Find someone with an account. Shows only the name, like the reception search."""
+    event, _ = _event_for(db, ctx, slug, "admin")
+    if len(q.strip()) < 2:
+        return []
+    current = {m.person_id for m in events.team(db, event)}
+    rows, _ = records.search(db, q, limit=10)
+    with_account = set(db.scalars(select(UserAccount.person_id).where(UserAccount.person_id.in_([p.id for p, _ in rows] or [-1]))))
+    return [{"id": str(p.public_id), "name": p.display_name, "has_account": p.id in with_account, "in_team": p.id in current} for p, _ in rows]
+
+
+@router.post("/{slug}/team", status_code=201)
+def add_team_member(slug: str, body: TeamIn, request: Request, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_writer)) -> list[dict]:
+    event, _ = _event_for(db, ctx, slug, "admin")
+    person = records.by_public_id(db, body.person_id)
+    account_id = db.scalar(select(UserAccount.id).where(UserAccount.person_id == person.id))
+    events.add_team_member(db, ctx, event, person_id=person.id, account_id=account_id, level=body.level, ip=client_ip(request))
+    outbox.commit(db)
+    return _team_out(db, event)
+
+
+@router.put("/{slug}/team/{person_id}")
+def change_team_level(slug: str, person_id: str, body: LevelIn, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_writer)) -> list[dict]:
+    event, _ = _event_for(db, ctx, slug, "admin")
+    events.change_level(db, events.team_member(db, event, records.by_public_id(db, person_id).id), body.level)
+    db.commit()
+    return _team_out(db, event)
+
+
+@router.delete("/{slug}/team/{person_id}")
+def remove_team_member(slug: str, person_id: str, request: Request, db: Session = Depends(get_db), ctx: AccessContext = Depends(event_writer)) -> list[dict]:
+    event, _ = _event_for(db, ctx, slug, "admin")
+    events.remove_team_member(db, ctx, events.team_member(db, event, records.by_public_id(db, person_id).id), client_ip(request))
+    db.commit()
+    return _team_out(db, event)
 
 
 # --- reception ------------------------------------------------------------------------------

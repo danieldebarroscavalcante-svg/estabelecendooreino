@@ -5,6 +5,7 @@ reservation, priority quota falling back to the general one, one active registra
 reserved quotas outside the public registration and a 24 h hold for whoever is called from the list.
 """
 
+import contextlib
 import re
 import secrets
 import unicodedata
@@ -19,6 +20,7 @@ from app.core.errors import AppError, bad_request, conflict, not_found
 from app.core.time import utcnow
 from app.modules.access.service import AccessContext
 from app.modules.church import service as church
+from app.modules.events import people_link
 from app.modules.events.models import EVENT_STATUSES, Event, EventOrder, EventSession, EventTeamMember, Ticket, TicketType, WaitlistEntry, registration_limit
 from app.modules.events.tokens import sign_order_token, verify_order_token, verify_waitlist_token
 from app.modules.ministries import service as ministries
@@ -554,6 +556,8 @@ def create_order(
     if not is_test:
         _mark_registered(db, event, email, invited)
     db.flush()
+    if not is_test:
+        people_link.link_order(db, order)  # F1-28: registrations become people
     send_ticket(db, order)
     return order
 
@@ -629,6 +633,7 @@ def delete_test_orders(db: Session, event: Event) -> int:
             for checkin in db.scalars(select(EventCheckin).where(EventCheckin.ticket_id == ticket.id)):
                 db.delete(checkin)
             db.delete(ticket)
+        db.flush()  # tickets first: the order's cascade would otherwise remove them under SQLAlchemy's feet
         db.delete(order)
     db.flush()
     return len(orders)
@@ -675,4 +680,133 @@ def fix_order(db: Session, order: EventOrder, *, buyer_name: str, buyer_email: s
         if len(" ".join(name.split())) < 2:
             raise unprocessable("Informe o nome de cada pessoa.")
         ticket.attendee_name = " ".join(name.split())[:150]
+    db.flush()
+
+
+# --- "Teste geral" --------------------------------------------------------------------------
+
+TEST_PEOPLE = [Attendee("Responsável"), Attendee("Criança", age_group="crianca"), Attendee("Idosa", age_group="idoso", priority=True)]
+
+
+def create_test_order(db: Session, event: Event, *, email: str, name: str) -> EventOrder:
+    """A whole registration for the team to rehearse: ticket e-mail, QR at the door and removal."""
+    return create_order(
+        db,
+        event,
+        buyer_name=f"TESTE · {name}",
+        buyer_email=email,
+        buyer_phone=None,
+        attendees=[Attendee(f"TESTE · {a.name}", a.age_group, a.priority) for a in TEST_PEOPLE],
+        consent=True,
+        source="teste geral",
+        is_test=True,
+    )
+
+
+def test_orders(db: Session, event: Event) -> list[tuple[EventOrder, int, int]]:
+    """(order, people, present) of each test registration."""
+    result = []
+    for order in db.scalars(select(EventOrder).where(EventOrder.event_id == event.id, EventOrder.is_test.is_(True)).order_by(EventOrder.id)):
+        tickets = tickets_of(db, order)
+        result.append((order, sum(1 for t in tickets if t.status != "cancelled"), sum(1 for t in tickets if t.status == "used")))
+    return result
+
+
+# --- numbers --------------------------------------------------------------------------------
+
+AGE_GROUPS = {"adulto": "Adultos", "crianca": "Crianças", "idoso": "Idosos"}
+WAITLIST_LABEL = {
+    "waiting": "Aguardando",
+    "notified": "Avisados (vaga guardada)",
+    "registered": "Inscritos pela lista",
+    "expired": "Não usaram a vaga",
+    "left": "Saíram",
+}
+
+
+def stats(db: Session, event: Event) -> dict:
+    """Totals of the event, without names (what treasury and fiscal council also see, note 5)."""
+    from collections import Counter
+
+    from app.core.time import local_tz
+
+    session = main_session(db, event)
+    rows = db.execute(
+        select(Ticket, EventOrder, TicketType.kind)
+        .join(EventOrder, EventOrder.id == Ticket.order_id)
+        .join(TicketType, TicketType.id == Ticket.ticket_type_id)
+        .where(EventOrder.event_id == event.id, EventOrder.is_test.is_(False))
+    ).all()
+    active = [(t, o, k) for t, o, k in rows if t.status in ("valid", "used")]
+    by_age = Counter(t.age_group for t, _, _ in active)
+    by_day = Counter(o.created_at.astimezone(local_tz()).date() for _, o, _ in rows)
+    by_source = Counter((o.source or "Link direto") for _, o, _ in active)
+    waitlist = Counter(db.scalars(select(WaitlistEntry.status).where(WaitlistEntry.event_id == event.id)))
+    orders = {o.id: o for _, o, _ in rows}
+    return {
+        "capacity": session.capacity,
+        "registration_limit": session.registration_limit,
+        "registered": len(active),
+        "present": sum(1 for t, _, _ in active if t.status == "used"),
+        "cancelled": sum(1 for t, _, _ in rows if t.status == "cancelled"),
+        "orders": sum(1 for o in orders.values() if o.status == "confirmed"),
+        "priority": sum(1 for t, _, k in active if k == "priority" or t.accessibility_need),
+        "by_age": [{"label": label, "people": by_age.get(key, 0)} for key, label in AGE_GROUPS.items()],
+        "by_day": [{"label": f"{day:%d/%m}", "people": n} for day, n in sorted(by_day.items())],
+        "by_source": [{"label": label, "people": n} for label, n in by_source.most_common()],
+        "waitlist": [{"label": WAITLIST_LABEL[k], "people": waitlist[k]} for k in WAITLIST_LABEL if waitlist.get(k)],
+        "emails_not_sent": sum(1 for o in orders.values() if o.status == "confirmed" and o.email_sent_at is None),
+    }
+
+
+# --- event team -----------------------------------------------------------------------------
+
+TEAM_EMAIL = "event_team_email"
+TEAM_LEVELS = ("admin", "producao", "recepcao")
+
+
+def team(db: Session, event: Event) -> list[EventTeamMember]:
+    return list(db.scalars(select(EventTeamMember).where(EventTeamMember.event_id == event.id).order_by(EventTeamMember.id)))
+
+
+def add_team_member(db: Session, ctx: AccessContext, event: Event, *, person_id: int, account_id: int | None, level: str, ip: str | None) -> EventTeamMember:
+    """Access comes from the volunteer role scoped to the event; the level says what they do there."""
+    from app.modules.access import service as access
+
+    if level not in TEAM_LEVELS:
+        raise unprocessable("Nível inválido.")
+    if account_id is None:
+        raise bad_request("no_account", "Essa pessoa ainda não entrou no app. Peça para ela entrar uma vez e tente de novo.")
+    if db.scalar(select(EventTeamMember.id).where(EventTeamMember.event_id == event.id, EventTeamMember.person_id == person_id)) is not None:
+        raise conflict("already_in_team", "Essa pessoa já está na equipe do evento.")
+    assignment = access.assign_role(db, ctx, account_id=account_id, role_key="volunteer", scope_type="event", scope_id=event.id, ip=ip)
+    member = EventTeamMember(event_id=event.id, person_id=person_id, level=level, role_assignment_id=assignment.id)
+    db.add(member)
+    db.flush()
+    outbox.enqueue(db, TEAM_EMAIL, {"member_id": member.id})
+    return member
+
+
+def team_member(db: Session, event: Event, person_id: int) -> EventTeamMember:
+    member = db.scalar(select(EventTeamMember).where(EventTeamMember.event_id == event.id, EventTeamMember.person_id == person_id))
+    if member is None:
+        raise not_found("Essa pessoa não está na equipe do evento.")
+    return member
+
+
+def change_level(db: Session, member: EventTeamMember, level: str) -> None:
+    if level not in TEAM_LEVELS:
+        raise unprocessable("Nível inválido.")
+    member.level = level
+    db.flush()
+
+
+def remove_team_member(db: Session, ctx: AccessContext, member: EventTeamMember, ip: str | None) -> None:
+    from app.modules.access import service as access
+
+    if member.role_assignment_id is not None:
+        # Already revoked elsewhere (Papéis e acesso)? The team row goes anyway.
+        with contextlib.suppress(AppError):
+            access.revoke_assignment(db, ctx, member.role_assignment_id, ip=ip)
+    db.delete(member)
     db.flush()

@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, conflict, forbidden, not_found
 from app.core.time import local_tz, utcnow
+from app.modules.events import people_link
 from app.modules.events.models import Event, EventCheckin, EventOrder, Ticket, TicketType
 from app.modules.events.service import main_session
 from app.modules.events.tokens import code_fingerprint, verify_qr
@@ -162,6 +163,7 @@ def _check_in(db: Session, op: Operator, ticket: Ticket, method: str, device_id:
         )
     )
     db.flush()
+    people_link.attended(db, ticket)
     return True
 
 
