@@ -4,12 +4,15 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+import { EventMessages } from "@/components/events/event-messages";
+import { EventNumbers } from "@/components/events/event-numbers";
+import { EventTeam } from "@/components/events/event-team";
+import { EventTest } from "@/components/events/event-test";
 import { Button } from "@/components/ui/button";
 import { SelectField, TextArea, TextField } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { Notice } from "@/components/ui/notice";
 import { SearchField } from "@/components/ui/search-field";
-import { Segmented } from "@/components/ui/segmented";
 import { Spinner } from "@/components/ui/spinner";
 import { api, ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -27,7 +30,7 @@ import {
   type WaitlistRow,
 } from "@/lib/events";
 
-type Tab = "config" | "inscritos" | "espera" | "recepcao";
+type Tab = "config" | "numeros" | "inscritos" | "espera" | "mensagens" | "equipe" | "teste" | "recepcao";
 
 /** One event: settings and quotas, registrations, waiting list and reception (F1-27). */
 export default function EventoPage() {
@@ -47,8 +50,19 @@ export default function EventoPage() {
     load();
   }, [load]);
 
-  const tabs: { value: Tab; label: string }[] = [{ value: "config", label: "Configurações" }];
-  if (event?.can_view_people) tabs.push({ value: "inscritos", label: "Inscritos" }, { value: "espera", label: "Lista de espera" }, { value: "recepcao", label: "Recepção" });
+  const tabs: { value: Tab; label: string }[] = [
+    { value: "config", label: "Configurações" },
+    { value: "numeros", label: event?.can_view_people ? "Números e lembretes" : "Números" },
+  ];
+  if (event?.can_view_people)
+    tabs.push(
+      { value: "inscritos", label: "Inscritos" },
+      { value: "espera", label: "Lista de espera" },
+      { value: "mensagens", label: "Mensagens" },
+      { value: "teste", label: "Teste geral" },
+      { value: "recepcao", label: "Recepção" },
+    );
+  if (event?.can_edit) tabs.splice(tabs.length - 1, 0, { value: "equipe", label: "Equipe" });
 
   return (
     <>
@@ -80,6 +94,14 @@ export default function EventoPage() {
               </a>
             )}
           </div>
+          {event.level === "recepcao" && (
+            <Notice tone="info" title="Você está na recepção deste evento" className="mt-6">
+              <a href={`/recepcao/evento/${event.slug}`} className="text-accent-text underline-offset-4 hover:underline">
+                Abrir a tela da porta
+              </a>{" "}
+              para ler os QR Codes e buscar pelo nome.
+            </Notice>
+          )}
           <dl className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
             {[
               ["Inscrições", `${event.registered} de ${event.registration_limit}`],
@@ -93,16 +115,29 @@ export default function EventoPage() {
               </div>
             ))}
           </dl>
-          {tabs.length > 1 && (
-            <div className="mt-6 max-w-xl">
-              <Segmented<Tab> label="Seção do evento" value={tab} onChange={setTab} options={tabs} />
-            </div>
-          )}
+          <div role="tablist" aria-label="Seção do evento" className="-mx-4 mt-6 flex gap-1.5 overflow-x-auto px-4 pb-1">
+            {tabs.map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                role="tab"
+                aria-selected={tab === t.value}
+                onClick={() => setTab(t.value)}
+                className={cn("min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-4", tab === t.value ? "bg-text text-bg font-semibold" : "bg-fill text-text")}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
           <div className="mt-6">
             {tab === "config" && <Settings event={event} onSaved={setEvent} />}
             {tab === "inscritos" && <Registrations slug={slug} canCancel={event.can_edit} />}
             {tab === "espera" && <Waitlist slug={slug} canNotify={event.can_edit} />}
             {tab === "recepcao" && <Reception slug={slug} canChange={event.can_edit} />}
+            {tab === "numeros" && <EventNumbers slug={slug} canSend={event.can_edit} showReminders={event.can_view_people} />}
+            {tab === "mensagens" && <EventMessages slug={slug} canEdit={event.can_edit} />}
+            {tab === "equipe" && <EventTeam slug={slug} />}
+            {tab === "teste" && <EventTest slug={slug} canEdit={event.can_edit} />}
           </div>
         </>
       )}

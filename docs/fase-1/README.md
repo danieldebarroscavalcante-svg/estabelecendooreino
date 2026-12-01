@@ -275,7 +275,7 @@ Aviso só de desenvolvimento: o Next.js 16 mostra no console do `next dev` que n
 | Entrega | Histórias | Situação |
 |---|---|---|
 | 1 | F1-27 EVENTMER como módulo: evento, inscrição, ingresso, lista de espera e recepção | Pronta para teste na homologação |
-| 2 | F1-27 Mensagens editáveis, lembretes, equipe do evento, números e "Teste geral" | A fazer |
+| 2 | F1-27 Mensagens editáveis, lembretes, equipe do evento, números e "Teste geral" | Pronta para teste na homologação |
 | 3 | F1-28 Inscritos viram pessoas, F1-29 Migração e troca de hospedagem | A fazer |
 
 O evento de 19/12 continua no EVENTMER atual. A troca dos endereços só acontece depois dele ([ADR 0012](../adr/0012-eventos-dentro-do-sistema.md)).
@@ -333,6 +333,42 @@ Regras:
   - o voluntário atribuído a um evento trabalha nele no nível que a equipe deu: administração, produção ou recepção. A tela da equipe chega na entrega 2.
 - **Recepção sem conta:** o código vale só para o check-in daquele evento. O voluntário não vê e-mails nem telefones e desfaz só as próprias leituras.
 - **QR e links do EVENTMER:** o formato é o mesmo. No dia da migração, o segredo do EVENTMER vem para o sistema e os ingressos já enviados continuam valendo.
+
+### Entrega 2 · o que testar
+
+Na página do evento (**Painel → Eventos → evento**), as abas novas:
+
+- **Números e lembretes:**
+  - inscritos, presentes, famílias, atendimento prioritário e cancelados;
+  - por faixa etária, por origem, por dia e a lista de espera;
+  - aviso quando um ingresso ainda não saiu por e-mail;
+  - os botões **Faltam poucos dias** e **É amanhã!**: o lembrete vai para todas as inscrições ativas, com os QR Codes de novo, e o progresso aparece na tela (enviados e falhas).
+- **Mensagens:** os cinco e-mails do evento: ingresso, os dois lembretes, entrada na lista de espera e "abriu vaga".
+  - Para cada um dá para mudar assunto, título, texto e botão, com prévia ao lado.
+  - Um toque insere os campos automáticos, como `{nome}`, `{data}` e `{codigo}`.
+  - **Enviar teste para mim** manda um exemplo para o seu e-mail.
+  - **Voltar ao padrão** desfaz a personalização.
+- **Teste geral:** cria uma inscrição de teste com três pessoas (uma com atendimento prioritário), mesmo com o evento em rascunho, e o ingresso vai para o seu e-mail.
+  - Leia um QR na recepção para conferir a entrada.
+  - **Apagar testes** devolve as vagas e apaga as entradas de teste.
+  - Testes não recebem lembretes e não entram nos números nem na planilha.
+- **Equipe:** adicionar voluntários ao evento, em recepção, produção ou administração. A pessoa precisa ter entrado no app uma vez e recebe um e-mail. Dá para trocar o nível e tirar da equipe.
+- **Quem está na equipe:** vê só este evento no painel, no nível que recebeu. Quem está na recepção tem o atalho **Abrir a tela da porta**.
+
+Como foi verificado:
+- 14 testes novos no backend (654 no total), portados de `test_messages_identity`, `test_broadcasts_stats`, `test_test_registration` e `test_team` do EVENTMER;
+- percurso no navegador, sem erros no console:
+  1. a secretaria personaliza o e-mail do ingresso, vê a prévia e envia um teste;
+  2. adiciona uma voluntária na recepção, que recebe o e-mail;
+  3. cria e apaga um Teste geral;
+  4. manda o lembrete "É amanhã!" (1 de 1 enviado);
+  5. a voluntária vê só Configurações e Números.
+
+Regras:
+
+- **Lembretes:** cada inscrição vira uma mensagem na caixa de saída. Uma falha conta como falha e não para as outras. Se o limite diário de e-mails chegar, o envio continua sozinho no dia seguinte.
+- **Equipe:** o acesso vem do papel de voluntário com escopo do evento (ADR 0012). Tirar da equipe revoga o papel.
+- **Logo e banner do evento:** ficam para quando o bucket `mer-arquivos` do R2 estiver pronto. O nome e o tema do evento já aparecem na página pública.
 
 ## Para publicar a homologação
 

@@ -32,4 +32,5 @@ No sistema, o acesso vem da matriz de permissões. A linha "Eventos: gestão" d�
 
 - Um voluntário pode estar na equipe de um evento sem enxergar nada do resto da igreja.
 - A equipe do EVENTMER entra com o mesmo e-mail, sem senha, e recebe o nível dela no evento na migração (entrega 3).
-- As telas de mensagens editáveis, lembretes, equipe e "Teste geral" chegam na entrega 2. Até lá, os e-mails usam os textos padrão do EVENTMER.
+- Mensagens editáveis, lembretes, equipe e "Teste geral" chegaram na entrega 2. Os lembretes saem pela caixa de saída, uma mensagem por inscrição, então uma falha não para as outras e o limite diário de e-mails é respeitado.
+- Logo e banner do evento esperam o bucket de arquivos no R2 (as imagens não vão para o banco, como faziam no EVENTMER).
