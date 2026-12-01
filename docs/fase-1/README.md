@@ -33,9 +33,9 @@ Números: 473 testes no backend com 92% de cobertura; lint e tipos limpos no web
 
 | Entrega | Histórias | Situação |
 |---|---|---|
-| 1 | F1-08 Cadastro de pessoas, F1-09 Famílias, F1-11 Linha do tempo | Pronta para teste na homologação |
-| 2 | F1-10 Campanha de cadastro, F1-12 "Sou visitante" | Pronta para teste na homologação |
-| 3 | F1-15 a F1-19: cultos fixos, presença por QR, check-in em um toque, contagem de público e carteirinha | A fazer |
+| 1 | F1-08 Cadastro de pessoas, F1-09 Famílias, F1-11 Linha do tempo | Na homologação desde 01/12/2026 |
+| 2 | F1-10 Campanha de cadastro, F1-12 "Sou visitante" | Na homologação desde 01/12/2026 |
+| 3 | F1-15 a F1-19: cultos fixos, presença por QR, check-in em um toque, contagem de público e carteirinha | Pronta para teste na homologação |
 
 ### Entrega 1 · o que testar
 
@@ -70,6 +70,45 @@ Regras:
 - **Descartar** apaga os dados de fichas sem conta (testes e spam). Fichas com conta só saem da fila.
 - **"Sou visitante"** não exige login. Tem limite de 5 envios por hora por aparelho e um campo invisível contra robôs. A pessoa entra com a situação Visitante e com o consentimento "Contato da equipe". A trilha Visitante e a tarefa de consolidação chegam com a jornada, no M3; até lá, a fila de novos cadastros faz esse papel.
 - **Política de privacidade v2 (rascunho):** inclui a finalidade "Contato da equipe", o prazo de 12 meses para o contato de visitante e a junção de cadastros repetidos. Quem já usa a homologação aceita a versão nova ao entrar.
+
+### Entrega 3 · o que testar
+
+**Antes de tudo, marque o templo:** Painel → **Cultos** → **Templo**. Abra no celular, dentro do templo, de preferência no meio do salão, e toque em **Marcar o templo aqui**. Sem isso, o check-in em um toque não aparece para ninguém.
+
+- **Painel → Cultos:**
+  - **Próximos:** as datas das próximas 8 semanas, com check-ins e público de cada uma. Também dá para cancelar uma data, mudar o horário de uma data só, pôr o link do YouTube ou um aviso, por exemplo "Santa Ceia".
+  - **Cultos fixos:** a agenda de domingo já vem cadastrada (8h Estudo Bíblico, 9h Café sem presença, 10h Culto). Aqui se criam outros cultos fixos.
+  - Abrindo um culto: a lista de presenças, com a origem de cada uma e a opção de tirar uma presença errada.
+- **Painel → Recepção** (no celular de quem fica na porta):
+  - **Carteirinha:** a câmera lê o QR e responde em verde (registrado), âmbar (já estava) ou vermelho (carteirinha inválida, substituída ou culto fora do horário).
+  - **Nome:** o plano B, quando a pessoa não tem o celular à mão.
+  - **Contagem:** botões +1 para adultos e crianças, salvos a cada toque.
+- **App → Início:** durante o culto (de 30 minutos antes até o fim), quem ativou "Check-in por localização" em Privacidade e dados e está dentro do raio do templo vê o botão **Fazer check-in**.
+- **App → Agenda:** os cultos das próximas 4 semanas, com o link do YouTube quando houver.
+- **App → Eu → Carteirinha:** o QR de cada membro. A secretaria emite uma nova na ficha da pessoa (Painel → Pessoas), e a anterior deixa de valer na hora.
+
+Como foi verificado:
+- 18 testes novos no backend (543 no total, 94% de cobertura), entre eles um que confirma que a coordenada do celular não fica em nenhuma tabela nem em log.
+- Percurso no navegador:
+  - um membro longe do templo não vê o botão, e dentro do raio faz o check-in com um toque;
+  - a recepção leu a carteirinha pela câmera, com uma câmera simulada mostrando o QR;
+  - registro pelo nome, contagem salva e presença retirada na lista do culto, sem erros no console.
+
+Regras:
+
+- **Localização:**
+  - só é pedida a quem deu o consentimento específico, e cada pessoa desliga em Privacidade e dados;
+  - a posição vai ao servidor apenas para comparar com o templo e é descartada;
+  - o raio padrão é 80 m, e a imprecisão do GPS amplia o raio no máximo em 50 m.
+- **Presença única:** a mesma pessoa registrada por QR, toque e nome conta uma vez só. Uma presença retirada pode ser registrada de novo.
+- **Quem faz o quê:**
+  - o voluntário da recepção (papel Voluntário na igreja inteira) lê QR, procura pelo nome e conta o público;
+  - secretaria e pastores também configuram os cultos e corrigem presenças;
+  - visitante não tem check-in pelo app: a recepção registra pelo nome.
+- **Carteirinha:**
+  - o QR carrega só um código aleatório, sem nome, CPF ou qualquer dado pessoal;
+  - o código fica guardado criptografado.
+- **Leitor de QR:** a biblioteca `jsqr` (licença Apache 2.0) funciona também no iPhone, onde o leitor nativo do navegador não existe.
 
 Aviso só de desenvolvimento: o Next.js 16 mostra no console do `next dev` que não conseguiu validar a navegação instantânea das telas protegidas, porque elas esperam a sessão carregar. Não aparece no site publicado.
 

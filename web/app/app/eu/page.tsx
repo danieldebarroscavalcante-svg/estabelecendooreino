@@ -6,7 +6,7 @@ import { ThemeSwitcher } from "@/components/theme-switcher";
 import { Icon } from "@/components/ui/icon";
 import { List, ListButton, ListLink, ListRow } from "@/components/ui/list";
 import { LargeTitle } from "@/components/ui/nav-bar";
-import { api, panelSections } from "@/lib/api";
+import { api, can, panelSections } from "@/lib/api";
 import { ROLE_NAMES } from "@/lib/roles";
 import { useSession } from "@/lib/session";
 
@@ -55,6 +55,7 @@ export default function EuPage() {
       <List header="Cadastro">
         <ListLink href="/app/eu/dados" title="Meus dados" leading={<Icon name="person" />} />
         <ListLink href="/app/eu/familia" title="Minha família" leading={<Icon name="people" />} />
+        {can(me, "secretariat.read") && <ListLink href="/app/eu/carteirinha" title="Carteirinha" leading={<Icon name="grid" />} />}
       </List>
 
       <List header="Conta">

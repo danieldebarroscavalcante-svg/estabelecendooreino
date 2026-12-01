@@ -17,6 +17,8 @@ export const ROLE_NAMES: Record<string, string> = {
 /** Panel sections and the permission that opens each one. `churchWide` sections need the permission for the whole church. */
 export const PANEL_SECTIONS = [
   { href: "/painel/pessoas", label: "Pessoas", permission: "people.read", icon: "people", churchWide: true },
+  { href: "/painel/recepcao", label: "Recepção", permission: "attendance.write", icon: "check", churchWide: true },
+  { href: "/painel/cultos", label: "Cultos", permission: "attendance.read", icon: "calendar", churchWide: true },
   { href: "/painel/papeis", label: "Papéis e acesso", permission: "access_admin.read", icon: "key", churchWide: false },
   { href: "/painel/privacidade", label: "Pedidos LGPD", permission: "privacy_requests.read", icon: "shield", churchWide: false },
   { href: "/painel/auditoria", label: "Auditoria", permission: "audit.read", icon: "list", churchWide: false },
