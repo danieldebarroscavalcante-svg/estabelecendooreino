@@ -24,6 +24,9 @@ from app.modules.identity.router import me_router
 from app.modules.identity.router import router as auth_router
 from app.modules.ministries.router import me_router as ministries_me_router
 from app.modules.ministries.router import router as ministries_router
+from app.modules.notifications import service as notifications
+from app.modules.notifications.router import me_router as notifications_me_router
+from app.modules.notifications.router import router as announcements_router
 from app.modules.people.router import me_router as people_me_router
 from app.modules.people.router import public_router as people_public_router
 from app.modules.people.router import router as people_router
@@ -54,6 +57,7 @@ def _origin(url: str) -> str:
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging()
+    notifications.install_suppression()
     if settings.sentry_dsn:
         import sentry_sdk
 
@@ -110,6 +114,8 @@ def create_app() -> FastAPI:
         events_reception_router,
         giving_router,
         giving_me_router,
+        announcements_router,
+        notifications_me_router,
         access_router,
         audit_router,
         legal_router,

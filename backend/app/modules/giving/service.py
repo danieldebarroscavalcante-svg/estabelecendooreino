@@ -23,6 +23,7 @@ from app.core.time import local_tz, utcnow
 from app.modules.giving import pix
 from app.modules.giving.models import Donation, GivingFund, ReceiptCounter, ServiceOffering
 from app.modules.identity.models import UserAccount
+from app.modules.notifications import service as notifications
 from app.modules.outbox import service as outbox
 from app.modules.people import records
 from app.modules.people import service as people
@@ -182,6 +183,14 @@ def confirm(db: Session, donation: Donation, *, paid_on: date, amount: Decimal |
     db.flush()
     if donation.person_id is not None:
         outbox.enqueue(db, RECEIPT_EMAIL, {"donation_id": donation.id})
+        notifications.notify(
+            db,
+            {donation.person_id},
+            "contribuicoes",
+            "Contribuição recebida",
+            f"{brl(donation.amount)} · recibo {donation.receipt_number}",
+            f"/app/contribuir/{donation.public_id}",
+        )
 
 
 def not_found_in_statement(db: Session, donation: Donation) -> None:

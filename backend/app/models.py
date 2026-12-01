@@ -24,6 +24,7 @@ from app.modules.events.models import (
 from app.modules.giving.models import Donation, GivingFund, ReceiptCounter, ServiceOffering
 from app.modules.identity.models import AuthIdentity, LoginCode, RecoveryCode, RefreshToken, UserAccount
 from app.modules.ministries.models import Ministry, MinistryFunction, MinistryMemberFunction, MinistryMembership
+from app.modules.notifications.models import Announcement, EmailBounce, Notification, NotificationPreference, PushSubscription
 from app.modules.outbox.models import OutboxMessage
 from app.modules.people.models import CustomFieldDefinition, Household, HouseholdMember, Person, PersonStatus, RegistrationReview, TimelineEntry
 from app.modules.privacy.models import Consent, DataSubjectRequest, LegalAcceptance, LegalDocument
@@ -32,6 +33,7 @@ from app.modules.services.models import Attendance, Headcount, MemberCard, Servi
 
 __all__ = [
     "AbsenceAlert",
+    "Announcement",
     "Attendance",
     "AuditLog",
     "AuthIdentity",
@@ -48,6 +50,7 @@ __all__ = [
     "CustomFieldDefinition",
     "DataSubjectRequest",
     "Donation",
+    "EmailBounce",
     "Event",
     "EventBroadcast",
     "EventCheckin",
@@ -72,9 +75,12 @@ __all__ = [
     "MinistryFunction",
     "MinistryMemberFunction",
     "MinistryMembership",
+    "Notification",
+    "NotificationPreference",
     "OutboxMessage",
     "Person",
     "PersonStatus",
+    "PushSubscription",
     "ReceiptCounter",
     "RecoveryCode",
     "RefreshToken",

@@ -12,6 +12,7 @@ from app.core.errors import bad_request, conflict, not_found
 from app.core.time import local_tz, utcnow
 from app.modules.identity.models import UserAccount
 from app.modules.ministries import service as ministries
+from app.modules.notifications import service as notifications
 from app.modules.outbox import service as outbox
 from app.modules.people import records
 from app.modules.people import service as people
@@ -417,6 +418,8 @@ def _email(db: Session, person_id: int, subject: str, paragraphs: list[str]) -> 
     person = people.get_person(db, person_id)
     if person is None or person.anonymized_at is not None:
         return
+    # The center and the phone get it too (F1-32), unless the person turned "Escalas" off.
+    notifications.notify(db, {person_id}, "escalas", subject, paragraphs[0], "/app/escalas")
     to = person.email or db.scalar(select(UserAccount.email).where(UserAccount.person_id == person_id))
     if to:
         outbox.enqueue(db, EMAIL, {"to": to, "subject": subject, "paragraphs": paragraphs})

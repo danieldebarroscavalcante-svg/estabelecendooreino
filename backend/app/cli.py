@@ -112,6 +112,20 @@ def migrate_eventmer(source: str, actor_email: str, commit: bool) -> None:
             print("Ensaio: nada foi gravado. Rode de novo com --commit para gravar.")
 
 
+def vapid_keys() -> None:
+    """Print a new key pair for Web Push. The private key goes only to app.env on the VPS."""
+    import base64
+
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    key = ec.generate_private_key(ec.SECP256R1())
+    private = base64.urlsafe_b64encode(key.private_numbers().private_value.to_bytes(32, "big")).decode().rstrip("=")
+    public = key.public_key().public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
+    print(f"MER_VAPID_PUBLIC_KEY={base64.urlsafe_b64encode(public).decode().rstrip('=')}")
+    print(f"MER_VAPID_PRIVATE_KEY={private}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -120,6 +134,7 @@ def main(argv: list[str] | None = None) -> None:
     boot.add_argument("--email", required=True)
     boot.add_argument("--name", required=True)
     sub.add_parser("seed-demo", help="cria pessoas fictícias (só em desenvolvimento)")
+    sub.add_parser("vapid-keys", help="gera as chaves do Web Push (a privada vai só para o app.env)")
     mig = sub.add_parser("migrate-eventmer", help="copia os eventos do EVENTMER (MySQL) e confere as contagens")
     mig.add_argument("--source", required=True, help="mysql+pymysql://usuario:senha@host:porta/banco")
     mig.add_argument("--actor", required=True, help="e-mail de quem conduz a migração (fica na auditoria)")
@@ -131,6 +146,8 @@ def main(argv: list[str] | None = None) -> None:
         bootstrap_admin(args.email, args.name)
     elif args.command == "seed-demo":
         seed_demo()
+    elif args.command == "vapid-keys":
+        vapid_keys()
     elif args.command == "migrate-eventmer":
         migrate_eventmer(args.source, args.actor, args.commit)
 

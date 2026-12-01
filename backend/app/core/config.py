@@ -59,6 +59,15 @@ class Settings(BaseSettings):
     email_daily_cap: int = 1500
     # Homologation sends only to these addresses (comma separated). Empty means everyone.
     email_allowlist: str = ""
+    # Bounces (ADR 0010): a filter in the mailbox moves them to this folder; the worker reads it by IMAP.
+    imap_host: str = "imap.hostinger.com"
+    imap_port: int = 993
+    bounce_folder: str = "Devolucoes"
+
+    # Web Push (F1-32). Generate with `python -m app.cli vapid-keys`; empty turns push off.
+    vapid_public_key: str = ""
+    vapid_private_key: SecretStr = SecretStr("")
+    vapid_subject: str = "mailto:contato@estabelecendooreino.com"
 
     google_client_id: str = ""
     google_client_secret: SecretStr = SecretStr("")
