@@ -44,15 +44,18 @@ def ensure_ministries(db: Session) -> None:
 # --- reach ----------------------------------------------------------------------------------
 
 
-def ministry_ids_in_scope(db: Session, ctx: AccessContext, permission: str) -> set[int] | None:
-    """Ministries reached with ``permission``. None means all (a whole-church grant without notes)."""
+def ministry_ids_in_scope(db: Session, ctx: AccessContext, permission: str, include_own: bool = True) -> set[int] | None:
+    """Ministries reached with ``permission``. None means all (a whole-church grant without notes).
+
+    ``include_own`` adds the ministries the caller serves in when the grant has reach "own".
+    """
     if any(g.permission == permission and not g.notes and (g.reach == "church" or (g.reach == "assignment" and g.scope_type == "church")) for g in ctx.grants):
         return None
     ids = set(ctx.scope_ids(permission, "ministry"))
     if ids:
         # A leader of a ministry also reaches its departments.
         ids |= set(db.scalars(select(Ministry.id).where(Ministry.parent_id.in_(ids))))
-    if any(g.permission == permission and g.reach == "own" for g in ctx.grants):
+    if include_own and any(g.permission == permission and g.reach == "own" for g in ctx.grants):
         ids |= set(
             db.scalars(select(MinistryMembership.ministry_id).where(MinistryMembership.person_id == ctx.person_id, MinistryMembership.left_on.is_(None)))
         )
@@ -139,6 +142,14 @@ def save_function(db: Session, ministry: Ministry, data: dict, function: Ministr
         function.is_active = data["is_active"]
     db.flush()
     return function
+
+
+def ministry_by_id(db: Session, ministry_id: int) -> Ministry | None:
+    return db.get(Ministry, ministry_id)
+
+
+def function_by_id(db: Session, function_id: int) -> MinistryFunction | None:
+    return db.get(MinistryFunction, function_id)
 
 
 def function_by_public_id(db: Session, ministry: Ministry, public_id: str) -> MinistryFunction:

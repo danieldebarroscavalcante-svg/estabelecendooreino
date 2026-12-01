@@ -14,6 +14,7 @@ from app.modules.ministries.models import Ministry, MinistryFunction, MinistryMe
 from app.modules.outbox.models import OutboxMessage
 from app.modules.people.models import CustomFieldDefinition, Household, HouseholdMember, Person, PersonStatus, RegistrationReview, TimelineEntry
 from app.modules.privacy.models import Consent, DataSubjectRequest, LegalAcceptance, LegalDocument
+from app.modules.schedules.models import AvailabilityBlock, Schedule, ScheduleAssignment, ScheduleTemplate, SwapRequest
 from app.modules.services.models import Attendance, Headcount, MemberCard, Service, ServiceTemplate
 
 __all__ = [
@@ -21,6 +22,7 @@ __all__ = [
     "Attendance",
     "AuditLog",
     "AuthIdentity",
+    "AvailabilityBlock",
     "Base",
     "Cell",
     "CellJoinRequest",
@@ -56,9 +58,13 @@ __all__ = [
     "RegistrationReview",
     "Role",
     "RoleAssignment",
+    "Schedule",
+    "ScheduleAssignment",
+    "ScheduleTemplate",
     "Service",
     "ServiceTemplate",
     "Site",
+    "SwapRequest",
     "TimelineEntry",
     "UserAccount",
 ]

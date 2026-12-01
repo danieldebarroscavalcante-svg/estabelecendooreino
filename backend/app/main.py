@@ -24,6 +24,8 @@ from app.modules.people.router import public_router as people_public_router
 from app.modules.people.router import router as people_router
 from app.modules.privacy.router import public_router as legal_router
 from app.modules.privacy.router import router as privacy_router
+from app.modules.schedules.router import me_router as schedules_me_router
+from app.modules.schedules.router import router as schedules_router
 from app.modules.services.router import cards_router
 from app.modules.services.router import me_router as services_me_router
 from app.modules.services.router import router as services_router
@@ -96,6 +98,8 @@ def create_app() -> FastAPI:
         care_router,
         ministries_router,
         ministries_me_router,
+        schedules_router,
+        schedules_me_router,
         access_router,
         audit_router,
         legal_router,

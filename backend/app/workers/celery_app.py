@@ -18,5 +18,7 @@ celery_app.conf.update(
         "services-generate": {"task": "services.generate", "schedule": 6 * 3600.0},
         # Enrolls visitors, completes automatic steps, escalates late contacts and opens absence alerts.
         "care-sweep": {"task": "care.sweep", "schedule": 600.0},
+        # Reminds whoever is scheduled about 24 h before the service.
+        "schedules-remind": {"task": "schedules.remind", "schedule": 900.0},
     },
 )

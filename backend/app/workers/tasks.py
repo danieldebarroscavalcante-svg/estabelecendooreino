@@ -7,6 +7,7 @@ from app.modules.care import service as care
 from app.modules.cells import service as _cells  # noqa: F401 - registers the outbox handlers
 from app.modules.identity import service as _identity  # noqa: F401 - registers the outbox handlers
 from app.modules.outbox import service as outbox
+from app.modules.schedules import service as schedules
 from app.modules.services import service as services
 from app.workers.celery_app import celery_app
 
@@ -47,3 +48,11 @@ def care_sweep() -> dict:
         result = care.sweep(db)
         outbox.commit(db)
         return result.__dict__
+
+
+@celery_app.task(name="schedules.remind")
+def schedules_remind() -> int:
+    with new_session() as db:
+        sent = schedules.send_reminders(db)
+        outbox.commit(db)
+        return sent
