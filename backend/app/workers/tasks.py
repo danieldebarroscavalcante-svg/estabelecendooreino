@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 from app.core.db import new_session
 from app.modules.care import service as care
 from app.modules.cells import service as _cells  # noqa: F401 - registers the outbox handlers
+from app.modules.events import emails as _event_emails  # noqa: F401 - registers the outbox handlers
+from app.modules.events import service as events
 from app.modules.identity import service as _identity  # noqa: F401 - registers the outbox handlers
 from app.modules.outbox import service as outbox
 from app.modules.schedules import service as schedules
@@ -56,3 +58,11 @@ def schedules_remind() -> int:
         sent = schedules.send_reminders(db)
         outbox.commit(db)
         return sent
+
+
+@celery_app.task(name="events.sweep")
+def events_sweep() -> int:
+    with new_session() as db:
+        called = events.sweep(db)
+        outbox.commit(db)
+        return called
