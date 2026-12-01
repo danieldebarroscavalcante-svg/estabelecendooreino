@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from pathlib import Path
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, bad_request, not_found
@@ -42,6 +42,12 @@ PURPOSES: dict[str, Purpose] = {
             "comunicacao",
             "Avisos e comunicados",
             "Receber avisos da igreja por e-mail e notificação. Códigos de acesso e comprovantes chegam de qualquer forma.",
+            "Consentimento (LGPD, art. 7º, I)",
+        ),
+        Purpose(
+            "contato",
+            "Contato da equipe",
+            "Ser procurado pela equipe da igreja por telefone ou WhatsApp, para acolhimento e cuidado.",
             "Consentimento (LGPD, art. 7º, I)",
         ),
         Purpose(
@@ -101,14 +107,20 @@ def ensure_legal_documents(db: Session, *, production: bool = False) -> None:
     db.flush()
 
 
+def _version_number(version: str) -> int:
+    digits = "".join(ch for ch in version if ch.isdigit())
+    return int(digits) if digits else 0
+
+
 def current_documents(db: Session) -> list[LegalDocument]:
-    latest = select(LegalDocument.kind, func.max(LegalDocument.published_at).label("published_at")).group_by(LegalDocument.kind).subquery()
-    stmt = (
-        select(LegalDocument)
-        .join(latest, (LegalDocument.kind == latest.c.kind) & (LegalDocument.published_at == latest.c.published_at))
-        .order_by(LegalDocument.kind)
-    )
-    return list(db.scalars(stmt))
+    """The version in force of each kind: the most recent publication, then the highest version
+    (documents seeded together share the same publication time)."""
+    latest: dict[str, LegalDocument] = {}
+    for doc in db.scalars(select(LegalDocument)):
+        best = latest.get(doc.kind)
+        if best is None or (doc.published_at, _version_number(doc.version)) > (best.published_at, _version_number(best.version)):
+            latest[doc.kind] = doc
+    return [latest[kind] for kind in sorted(latest)]
 
 
 def current_document(db: Session, kind: str) -> LegalDocument:
@@ -301,3 +313,20 @@ def resolve_request(
         details={"kind": request.kind},
     )
     return request
+
+
+def reassign_person(db: Session, source_person_id: int, target_person_id: int) -> None:
+    """Move consents, acceptances and requests when two registrations of the same person are joined."""
+    for consent in db.scalars(select(Consent).where(Consent.person_id == source_person_id)):
+        consent.person_id = target_person_id
+    for consent in db.scalars(select(Consent).where(Consent.given_by_person_id == source_person_id)):
+        consent.given_by_person_id = target_person_id
+    accepted = set(db.scalars(select(LegalAcceptance.document_id).where(LegalAcceptance.person_id == target_person_id)))
+    for acceptance in db.scalars(select(LegalAcceptance).where(LegalAcceptance.person_id == source_person_id)):
+        if acceptance.document_id in accepted:
+            db.delete(acceptance)
+        else:
+            acceptance.person_id = target_person_id
+    for request in db.scalars(select(DataSubjectRequest).where(DataSubjectRequest.person_id == source_person_id)):
+        request.person_id = target_person_id
+    db.flush()

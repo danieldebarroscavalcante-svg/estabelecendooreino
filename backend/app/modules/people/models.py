@@ -53,6 +53,8 @@ class Person(IdMixin, PublicIdMixin, TimestampMixin, Base):
     deceased_at: Mapped[date | None] = mapped_column(Date)
     anonymized_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_by_account_id: Mapped[int | None] = mapped_column(BigInteger)
+    # Set when this record was joined into another one; the record is then anonymized.
+    merged_into_id: Mapped[int | None] = mapped_column(BigInteger)
 
     @property
     def display_name(self) -> str:
@@ -106,3 +108,19 @@ class TimelineEntry(IdMixin, Base):
     sensitivity: Mapped[str] = mapped_column(String(20), default="geral")
     occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     actor_account_id: Mapped[int | None] = mapped_column(BigInteger)
+
+
+class RegistrationReview(IdMixin, TimestampMixin, Base):
+    """A registration the secretariat confirms: self sign-ups, visitor cards and possible duplicates (F1-10, F1-12)."""
+
+    __tablename__ = "registration_review"
+    __table_args__ = (Index("ix_registration_review_status", "status", "created_at"),)
+
+    person_id: Mapped[int] = mapped_column(ForeignKey("person.id"))
+    kind: Mapped[str] = mapped_column(String(20))  # cadastro, visitante, duplicado
+    source: Mapped[str] = mapped_column(String(30))  # app, familia, visitante_site, visitante_qr
+    matched_person_id: Mapped[int | None] = mapped_column(ForeignKey("person.id"))
+    details: Mapped[dict] = mapped_column(JSONB, default=dict)
+    status: Mapped[str] = mapped_column(String(20), default="pendente")  # pendente, confirmado, juntado, descartado
+    resolved_by_account_id: Mapped[int | None] = mapped_column(BigInteger)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

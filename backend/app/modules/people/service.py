@@ -1,6 +1,6 @@
 from datetime import date
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -60,6 +60,17 @@ def create_person(db: Session, *, full_name: str, email: str | None, status_key:
     db.add(person)
     db.flush()
     return person
+
+
+def single_unclaimed_by_email(db: Session, email: str) -> Person | None:
+    """The only living registration with this e-mail and no account, if there is exactly one."""
+    from app.modules.identity.models import UserAccount  # identity is a core module
+
+    with_account = select(UserAccount.person_id)
+    rows = db.scalars(
+        select(Person).where(func.lower(Person.email) == email.lower(), Person.anonymized_at.is_(None), Person.id.not_in(with_account)).limit(2)
+    ).all()
+    return rows[0] if len(rows) == 1 else None
 
 
 def can_sign_in(db: Session, person: Person) -> bool:

@@ -50,7 +50,7 @@ def test_registration_page_lists_documents_and_purposes(client, db):
     info = client.get("/api/v1/auth/register").json()
     assert {d["kind"] for d in info["documents"]} == {"termos", "privacidade"}
     keys = {p["key"] for p in info["purposes"]}
-    assert keys == {"participacao", "comunicacao", "localizacao", "imagem"}  # dados_crianca is guardian-only
+    assert keys == {"participacao", "comunicacao", "contato", "localizacao", "imagem"}  # dados_crianca is guardian-only
 
 
 def test_existing_account_gets_session_and_e_mail_hides_the_code_in_the_database(client, db):

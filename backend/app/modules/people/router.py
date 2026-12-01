@@ -10,23 +10,26 @@ import io
 from datetime import date, datetime
 from typing import Literal
 
+import segno
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.orm import Session
 
-from app.core import br
+from app.core import br, ratelimit
+from app.core.config import get_settings
 from app.core.db import get_db
-from app.core.errors import bad_request, forbidden, not_found
+from app.core.errors import AppError, bad_request, forbidden, not_found
 from app.modules.access.deps import client_ip, require
 from app.modules.access.service import AccessContext
 from app.modules.audit import service as audit
-from app.modules.people import records
+from app.modules.people import records, reviews
 from app.modules.people import service as base
 from app.modules.people.models import CustomFieldDefinition, Person, PersonStatus
 from app.modules.privacy import service as privacy
 
 router = APIRouter(prefix="/people", tags=["pessoas"])
 me_router = APIRouter(prefix="/me", tags=["perfil"])
+public_router = APIRouter(prefix="/public", tags=["público"])
 
 # Note 1 of the matrix: the treasury sees name and CPF only, to issue receipts.
 TREASURY_NOTE = 1
@@ -188,6 +191,54 @@ class StaffHouseholdIn(BaseModel):
     relation: Relation = "responsavel"
 
 
+class ReviewPerson(BaseModel):
+    id: str
+    name: str
+    status: str
+    email: str | None
+    phone: str | None
+    birth_date: date | None
+    has_account: bool
+    created_at: datetime
+
+
+class ReviewOut(BaseModel):
+    id: int
+    kind: str
+    kind_label: str
+    source: str
+    source_label: str
+    status: str
+    created_at: datetime
+    person: ReviewPerson
+    matched: ReviewPerson | None
+    details: dict
+
+
+class ConfirmIn(BaseModel):
+    status_key: str | None = None
+
+
+class MergeIn(BaseModel):
+    keep: Literal["existing", "new"]
+
+
+HowFound = Literal["convite", "familia", "redes_sociais", "youtube", "passando", "evento", "outro"]
+
+
+class VisitorIn(BaseModel):
+    """The "Sou visitante" card (F1-12). ``website`` is a trap field that people never see."""
+
+    full_name: str = Field(min_length=3, max_length=150)
+    phone: str = Field(max_length=20)
+    email: EmailStr | None = None
+    how_found: HowFound | None = None
+    message: str | None = Field(default=None, max_length=500)
+    contact_consent: bool
+    source: Literal["site", "qr"] = "site"
+    website: str = ""
+
+
 # --- helpers --------------------------------------------------------------------------------
 
 
@@ -265,6 +316,35 @@ def _families(db: Session, person_id: int, viewer_person_id: int | None, *, staf
             )
         )
     return out
+
+
+def _review_person(db: Session, person: Person, status: PersonStatus) -> ReviewPerson:
+    return ReviewPerson(
+        id=str(person.public_id),
+        name=person.display_name,
+        status=status.name,
+        email=person.email,
+        phone=person.phone,
+        birth_date=person.birth_date,
+        has_account=records.has_account(db, person.id),
+        created_at=person.created_at,
+    )
+
+
+def _review_out(db: Session, row: reviews.ReviewRow) -> ReviewOut:
+    r = row.review
+    return ReviewOut(
+        id=r.id,
+        kind=r.kind,
+        kind_label=reviews.KINDS.get(r.kind, r.kind),
+        source=r.source,
+        source_label=reviews.SOURCES.get(r.source, r.source),
+        status=r.status,
+        created_at=r.created_at,
+        person=_review_person(db, row.person, row.status),
+        matched=_review_person(db, row.matched, row.matched_status) if row.matched and row.matched_status else None,
+        details={k: v for k, v in (r.details or {}).items() if k != "other_matches"},
+    )
 
 
 def _staff_write(ctx: AccessContext) -> None:
@@ -429,6 +509,72 @@ def update_field(key: str, body: FieldIn, request: Request, db: Session = Depend
     return FieldOut.model_validate(field, from_attributes=True)
 
 
+@router.get("/reviews")
+def list_reviews(
+    status: Literal["pendente", "confirmado", "juntado", "descartado"] = "pendente",
+    db: Session = Depends(get_db),
+    ctx: AccessContext = Depends(require("people.write")),
+) -> list[ReviewOut]:
+    _staff_write(ctx)
+    return [_review_out(db, row) for row in reviews.list_reviews(db, status)]
+
+
+@router.get("/reviews/count")
+def count_reviews(db: Session = Depends(get_db), ctx: AccessContext = Depends(require("people.write"))) -> dict:
+    _staff_write(ctx)
+    return {"pending": reviews.pending_count(db)}
+
+
+@router.post("/reviews/{review_id}/confirm")
+def confirm_review(
+    review_id: int, body: ConfirmIn, request: Request, db: Session = Depends(get_db), ctx: AccessContext = Depends(require("people.write"))
+) -> dict:
+    _staff_write(ctx)
+    review = reviews.get_review(db, review_id)
+    person = reviews.confirm(db, review, body.status_key, ctx.account_id)
+    audit.record(db, actor_account_id=ctx.account_id, action="registration.confirm", entity="person", entity_id=person.id, ip=client_ip(request))
+    db.commit()
+    return {"ok": True}
+
+
+@router.post("/reviews/{review_id}/merge")
+def merge_review(review_id: int, body: MergeIn, request: Request, db: Session = Depends(get_db), ctx: AccessContext = Depends(require("people.write"))) -> dict:
+    _staff_write(ctx)
+    review = reviews.get_review(db, review_id)
+    removed = review.matched_person_id if body.keep == "new" else review.person_id
+    target = reviews.merge(db, review, body.keep, ctx.account_id)
+    audit.record(
+        db,
+        actor_account_id=ctx.account_id,
+        action="registration.merge",
+        entity="person",
+        entity_id=target.id,
+        ip=client_ip(request),
+        details={"merged_person_id": removed},
+    )
+    db.commit()
+    return {"ok": True, "person_id": str(target.public_id)}
+
+
+@router.post("/reviews/{review_id}/discard")
+def discard_review(review_id: int, request: Request, db: Session = Depends(get_db), ctx: AccessContext = Depends(require("people.write"))) -> dict:
+    _staff_write(ctx)
+    review = reviews.get_review(db, review_id)
+    reviews.discard(db, review, ctx.account_id)
+    audit.record(db, actor_account_id=ctx.account_id, action="registration.discard", entity="person", entity_id=review.person_id, ip=client_ip(request))
+    db.commit()
+    return {"ok": True}
+
+
+@router.get("/campaign")
+def campaign(ctx: AccessContext = Depends(require("people.write"))) -> dict:
+    """Links and QR codes to project in the service and send to the groups."""
+    _staff_write(ctx)
+    base_url = get_settings().public_url.rstrip("/")
+    links = {"signup": f"{base_url}/cadastro", "visitor": f"{base_url}/visitante?origem=qr"}
+    return {key: {"url": url, "qr": segno.make(url, error="m").svg_data_uri(scale=10, dark="#1D1D1F", border=2)} for key, url in links.items()}
+
+
 @router.get("/{person_id}")
 def get_person(person_id: str, db: Session = Depends(get_db), ctx: AccessContext = Depends(require("people.read"))) -> PersonDetail | PersonSummary:
     _staff_read(ctx)
@@ -546,6 +692,8 @@ def update_my_profile(
     if "email" in data and records.has_account(db, person.id):
         data.pop("email")
     changed = records.apply_changes(db, person, data, allowed=records.SELF_FIELDS, actor_account_id=ctx.account_id)
+    if {"email", "phone"} & set(changed):
+        reviews.recheck_duplicates(db, person)
     if changed:
         audit.record(
             db,
@@ -589,6 +737,7 @@ def add_my_family_member(
     if body.relation == "filho" or base.is_minor(relative):
         _require_guardian_consent(db, relative, me, body.guardian_consent, ctx.account_id, client_ip(request))
     records.add_member(db, target, relative, body.relation, actor_account_id=ctx.account_id)
+    reviews.enqueue(db, relative, "cadastro", "familia", {"registered_by": me.display_name})
     audit.record(db, actor_account_id=ctx.account_id, action="household.add_member", entity="household", entity_id=target.id, ip=client_ip(request))
     db.commit()
     return _families(db, me.id, me.id, staff=False)
@@ -636,3 +785,33 @@ def remove_my_family_member(
     audit.record(db, actor_account_id=ctx.account_id, action="household.remove_member", entity="household", entity_id=household.id, ip=client_ip(request))
     db.commit()
     return _families(db, ctx.person_id, ctx.person_id, staff=False)
+
+
+# --- public: "Sou visitante" ----------------------------------------------------------------
+
+VISITOR_LIMIT_PER_HOUR = 5
+
+
+@public_router.post("/visitors", status_code=202)
+def visitor_card(body: VisitorIn, request: Request, db: Session = Depends(get_db)) -> dict:
+    """A visitor leaves name and phone so the church can welcome them (F1-12). No login."""
+    ip = client_ip(request)
+    if ip and not ratelimit.allow(f"visitor-ip:{ip}", VISITOR_LIMIT_PER_HOUR, 3600):
+        raise AppError(429, "too_many", "Recebemos vários cadastros deste aparelho. Tente de novo mais tarde ou fale com a recepção.")
+    if body.website:
+        # Filled by bots only; answer as if it worked.
+        return {"ok": True}
+    if not body.contact_consent:
+        raise bad_request("consent_required", "Para a igreja procurar você, marque a autorização de contato.")
+    phone = br.normalize_phone(body.phone)
+    if phone is None:
+        raise bad_request("invalid_phone", "Telefone inválido. Use DDD e número, como (11) 91234-5678.")
+    origin = "QR no culto" if body.source == "qr" else "site"
+    data = {"full_name": body.full_name, "phone": phone, "email": body.email, "status_key": "visitante"}
+    person = records.create(db, data, allowed=records.STAFF_FIELDS, actor_account_id=None, title=f"Deixou o contato como visitante ({origin})")
+    privacy.set_consent(db, person_id=person.id, purpose="contato", granted=True, given_by_person_id=person.id, actor_account_id=None, ip=ip)
+    details = {"how_found": body.how_found, "message": (body.message or "").strip() or None}
+    reviews.enqueue(db, person, "visitante", f"visitante_{body.source}", {k: v for k, v in details.items() if v})
+    audit.record(db, actor_account_id=None, action="visitor.create", entity="person", entity_id=person.id, ip=ip)
+    db.commit()
+    return {"ok": True}

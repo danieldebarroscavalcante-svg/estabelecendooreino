@@ -9,7 +9,7 @@ from app.modules.audit.models import AuditLog
 from app.modules.church.models import Church, Site
 from app.modules.identity.models import AuthIdentity, LoginCode, RecoveryCode, RefreshToken, UserAccount
 from app.modules.outbox.models import OutboxMessage
-from app.modules.people.models import CustomFieldDefinition, Household, HouseholdMember, Person, PersonStatus, TimelineEntry
+from app.modules.people.models import CustomFieldDefinition, Household, HouseholdMember, Person, PersonStatus, RegistrationReview, TimelineEntry
 from app.modules.privacy.models import Consent, DataSubjectRequest, LegalAcceptance, LegalDocument
 
 __all__ = [
@@ -30,6 +30,7 @@ __all__ = [
     "PersonStatus",
     "RecoveryCode",
     "RefreshToken",
+    "RegistrationReview",
     "Role",
     "RoleAssignment",
     "Site",
