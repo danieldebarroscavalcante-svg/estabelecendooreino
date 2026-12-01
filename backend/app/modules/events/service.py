@@ -20,6 +20,7 @@ from app.core.errors import AppError, bad_request, conflict, not_found
 from app.core.time import utcnow
 from app.modules.access.service import AccessContext
 from app.modules.church import service as church
+from app.modules.events import people_link
 from app.modules.events.models import EVENT_STATUSES, Event, EventOrder, EventSession, EventTeamMember, Ticket, TicketType, WaitlistEntry, registration_limit
 from app.modules.events.tokens import sign_order_token, verify_order_token, verify_waitlist_token
 from app.modules.ministries import service as ministries
@@ -555,6 +556,8 @@ def create_order(
     if not is_test:
         _mark_registered(db, event, email, invited)
     db.flush()
+    if not is_test:
+        people_link.link_order(db, order)  # F1-28: registrations become people
     send_ticket(db, order)
     return order
 

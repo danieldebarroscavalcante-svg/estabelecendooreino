@@ -276,7 +276,7 @@ Aviso só de desenvolvimento: o Next.js 16 mostra no console do `next dev` que n
 |---|---|---|
 | 1 | F1-27 EVENTMER como módulo: evento, inscrição, ingresso, lista de espera e recepção | Pronta para teste na homologação |
 | 2 | F1-27 Mensagens editáveis, lembretes, equipe do evento, números e "Teste geral" | Pronta para teste na homologação |
-| 3 | F1-28 Inscritos viram pessoas, F1-29 Migração e troca de hospedagem | A fazer |
+| 3 | F1-28 Inscritos viram pessoas, F1-29 Migração e troca de hospedagem | Pronta para teste na homologação (a troca em si depois de 19/12) |
 
 O evento de 19/12 continua no EVENTMER atual. A troca dos endereços só acontece depois dele ([ADR 0012](../adr/0012-eventos-dentro-do-sistema.md)).
 
@@ -369,6 +369,41 @@ Regras:
 - **Lembretes:** cada inscrição vira uma mensagem na caixa de saída. Uma falha conta como falha e não para as outras. Se o limite diário de e-mails chegar, o envio continua sozinho no dia seguinte.
 - **Equipe:** o acesso vem do papel de voluntário com escopo do evento (ADR 0012). Tirar da equipe revoga o papel.
 - **Logo e banner do evento:** ficam para quando o bucket `mer-arquivos` do R2 estiver pronto. O nome e o tema do evento já aparecem na página pública.
+
+### Entrega 3 · o que testar
+
+- **Inscritos viram pessoas** (resposta de 01/12: o responsável e a família):
+  - o responsável entra no cadastro como visitante, com nome, e-mail e celular;
+  - com um e-mail que já existe no cadastro, a inscrição liga a essa pessoa;
+  - com o mesmo celular de outra pessoa, mas outro e-mail, o cadastro vai para **Pessoas → Novos cadastros** como "Possível cadastro repetido", origem "Inscrição em evento". Nada é juntado sozinho;
+  - cada acompanhante vira uma pessoa na família do responsável (criança como filho ou filha; os demais como "outro");
+  - quem já está na família com o mesmo nome é reaproveitado, então a família que vai a vários eventos não se repete;
+  - na linha do tempo aparecem "Inscrição no <evento>" e, depois da porta, "Esteve no <evento>";
+  - as inscrições do Teste geral não entram no cadastro.
+- **Formulário de inscrição:** o aviso agora diz que quem se inscreve entra no cadastro da igreja como visitante.
+- **Política de privacidade:** rascunho v3, com a inscrição em eventos nas finalidades e no prazo de guarda (12 meses depois do evento, para quem não tem outro vínculo). Na homologação, cada pessoa vai ver o pedido de aceite da versão nova no próximo acesso.
+- **Migração do EVENTMER:** o comando `migrate-eventmer` e o roteiro do dia em [`docs/operacao/migracao-eventmer.md`](../operacao/migracao-eventmer.md). Dá para fazer o ensaio na homologação a qualquer momento, sem mexer no EVENTMER. A troca de verdade acontece depois de 19/12 e depende da produção no ar.
+- **Redirecionamentos:** o projeto da Vercel em `infra/eventmer-redirects`, para publicar só no dia da troca.
+
+Como foi verificado:
+- 10 testes novos no backend (664 no total):
+  - ligação por e-mail;
+  - fila de revisão pelo celular;
+  - família criada e reaproveitada;
+  - Teste geral fora do cadastro;
+  - linha do tempo na entrada;
+  - religação das inscrições antigas;
+- a migração ensaiada com um banco no formato do EVENTMER:
+  - as contagens batem;
+  - as datas ficam no fuso certo (21h30 UTC vira 18h30 em São Paulo);
+  - o QR e o link "meus ingressos" assinados pelo EVENTMER continuam valendo;
+  - a equipe chega com o nível certo e entra na recepção;
+  - rodar de novo não duplica nada;
+  - uma entrada perdida no caminho faz a migração parar sem gravar nada.
+
+Pendências:
+- **Prazo de guarda:** os 12 meses de guarda (dos visitantes e agora dos inscritos em eventos) ainda não têm a rotina que apaga os dados sozinha. Ela entra junto com a revisão jurídica, antes da produção.
+- **Imagens:** logo e banner dos eventos dependem do bucket `mer-arquivos` no R2.
 
 ## Para publicar a homologação
 
