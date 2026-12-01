@@ -1,6 +1,6 @@
 # Fase 1 · Acompanhamento
 
-O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) foi aprovado em 01/12/2026. O M5 (eventos) foi aprovado em 01/12/2026. O M6 (contribuições, comunicação e conteúdo) começou em 01/12/2026, em três entregas, as três prontas para teste. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
+O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) foi aprovado em 01/12/2026. O M5 (eventos) foi aprovado em 01/12/2026. O M6 (contribuições, comunicação e conteúdo) foi aprovado em 01/12/2026, com uma pendência: o teste do Pix real de R$ 1,00, que precisa ser feito antes da produção. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
 
 ## M1 · Fundação
 
@@ -409,9 +409,9 @@ Pendências:
 
 | Entrega | Histórias | Situação |
 |---|---|---|
-| 1 | F1-30 Contribuição por Pix, F1-31 Ofertas do culto | Pronta para teste na homologação |
-| 2 | F1-32 Push e central de notificações, F1-33 Avisos segmentados, F1-34 E-mail transacional | Pronta para teste na homologação |
-| 3 | F1-35 Mensagens e anotações, F1-36 Devocionais, F1-37 Ao vivo, F1-38 Planos de leitura | Pronta para teste na homologação |
+| 1 | F1-30 Contribuição por Pix, F1-31 Ofertas do culto | Aprovada, com o teste do Pix real pendente |
+| 2 | F1-32 Push e central de notificações, F1-33 Avisos segmentados, F1-34 E-mail transacional | Aprovada |
+| 3 | F1-35 Mensagens e anotações, F1-36 Devocionais, F1-37 Ao vivo, F1-38 Planos de leitura | Aprovada |
 
 ### Entrega 1 · o que testar
 
@@ -536,6 +536,17 @@ O guia completo está em [`docs/operacao/implantacao.md`](../operacao/implantaca
 5. GitHub ([passo a passo](../operacao/contas.md#github)): ✅ ambientes `homologacao` (só a `main`) e `producao` (aprovação do pastor presidente, só tags `v*`). ✅ Os quatro segredos, a branch `main` como padrão e a regra `main protegida` (30/11/2026): só entra por pull request com os dois checks do CI verdes; sem apagar nem forçar push.
 6. Antes da produção: revisão do termo de uso e da política de privacidade por um advogado. Hoje eles são rascunho, e a produção se recusa a subir com rascunho.
 
+## Pendências antes da produção
+
+Itens que não bloqueiam o desenvolvimento, mas precisam ser fechados antes de a igreja usar o sistema de verdade:
+
+- **Pix real (M6):** gerar um Pix de R$ 1,00 no app da homologação, pagar pelo app do banco e conferir o recebedor e o valor. Depois confirmar na tesouraria e ver o comprovante. Foi testado só pela conferência do código do QR contra o padrão do Banco Central.
+- **Devoluções de e-mail (M6):** pasta `Devolucoes` e filtro na caixa `contato@` (ADR 0010).
+- **Revisão jurídica** do termo de uso e da política de privacidade (hoje rascunho v3). Junto vem a rotina que apaga os dados ao fim do prazo de guarda.
+- **Bucket `mer-arquivos` no R2:** logo e banner de eventos, áudio e esboço em arquivo.
+- **NAA e NVI:** pedir os termos à SBB e à Biblica, se a igreja quiser o texto dentro do app.
+- **Troca do EVENTMER:** só depois do evento de 19/12 e com a produção no ar ([roteiro](../operacao/migracao-eventmer.md)).
+
 ## Próximo marco
 
-M6 · Contribuições, comunicação e conteúdo: contribuição por Pix, ofertas do culto, push e central de notificações, avisos segmentados, mensagens e anotações, devocionais, ao vivo e planos de leitura ([backlog](../fase-0/06-backlog.md#m6--contribuições-comunicação-e-conteúdo)).
+M7 · Painel e site: painel de saúde da igreja para o pastor presidente e site público ([backlog](../fase-0/06-backlog.md#m7--painel-e-site)).
