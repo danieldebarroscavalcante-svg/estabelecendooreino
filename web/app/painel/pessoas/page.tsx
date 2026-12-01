@@ -25,6 +25,11 @@ export default function PessoasPage() {
   const [error, setError] = useState<string | null>(null);
   const canWrite = canChurch(me, "people.write");
   const canExport = canChurch(me, "people.export");
+  const [pending, setPending] = useState(0);
+
+  useEffect(() => {
+    if (canWrite) api<{ pending: number }>("/people/reviews/count").then((r) => setPending(r.pending)).catch(() => undefined);
+  }, [canWrite]);
 
   useEffect(() => {
     api<Status[]>("/people/statuses").then(setStatuses).catch(() => setStatuses([]));
@@ -55,6 +60,17 @@ export default function PessoasPage() {
           <p className="text-text-secondary mt-1">{result ? `${result.total} ${result.total === 1 ? "pessoa" : "pessoas"}` : "Cadastro da igreja"}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {canWrite && (
+            <Link href="/painel/pessoas/novos" className={buttonClass("secondary")}>
+              Novos cadastros
+              {pending > 0 && <span className="rounded-full bg-accent px-2 py-0.5 text-[0.8125rem] leading-none text-on-accent">{pending}</span>}
+            </Link>
+          )}
+          {canWrite && (
+            <Link href="/painel/pessoas/campanha" className={buttonClass("secondary")}>
+              Campanha
+            </Link>
+          )}
           {canWrite && (
             <Link href="/painel/pessoas/configuracoes" className={buttonClass("secondary")}>
               <Icon name="settings" size={18} />

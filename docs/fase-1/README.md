@@ -34,7 +34,7 @@ Números: 473 testes no backend com 92% de cobertura; lint e tipos limpos no web
 | Entrega | Histórias | Situação |
 |---|---|---|
 | 1 | F1-08 Cadastro de pessoas, F1-09 Famílias, F1-11 Linha do tempo | Pronta para teste na homologação |
-| 2 | F1-10 Campanha de cadastro, F1-12 "Sou visitante" | A fazer |
+| 2 | F1-10 Campanha de cadastro, F1-12 "Sou visitante" | Pronta para teste na homologação |
 | 3 | F1-15 a F1-19: cultos fixos, presença por QR, check-in em um toque, contagem de público e carteirinha | A fazer |
 
 ### Entrega 1 · o que testar
@@ -43,7 +43,7 @@ Números: 473 testes no backend com 92% de cobertura; lint e tipos limpos no web
 - **Painel → Pessoas → Configurar:** situações de cadastro e campos adicionais (texto, número, data, sim ou não, lista de opções), com obrigatório e ativo.
 - **App → Eu → Meus dados e Minha família:** o membro atualiza os próprios dados e cadastra cônjuge e filhos. Criança só entra com a autorização do responsável (LGPD, art. 14).
 
-Como foi verificado: 38 testes novos no backend (511 no total, 94% de cobertura) e 5 no web, inclusive o que cada papel vê; percurso no navegador como secretaria, membro e administrador técnico, no computador e no celular, nos temas claro e escuro.
+Como foi verificado: 38 testes novos no backend (511 no total na entrega 1, 94% de cobertura) e 5 no web, inclusive o que cada papel vê; percurso no navegador como secretaria, membro e administrador técnico, no computador e no celular, nos temas claro e escuro.
 
 Regras que valem a pena saber:
 
@@ -54,6 +54,22 @@ Regras que valem a pena saber:
 - **Família:** quem é responsável ou cônjuge cuida dos dependentes sem e-mail próprio. Quem usa o app edita só os próprios dados. Uma pessoa pode estar em duas famílias (filhos de pais separados).
 - **Linha do tempo:** hoje mostra cadastro, mudanças de situação e entradas e saídas de família. Presenças, MER HOME, ministérios e eventos entram conforme os marcos ficam prontos. Itens pastorais aparecem só para pastores.
 - **Exclusão a pedido (LGPD):** a anonimização também desfaz os vínculos de família.
+
+### Entrega 2 · o que testar
+
+- **Painel → Pessoas → Campanha:** o QR e o link do cadastro da família e do "Sou visitante". O botão Projetar mostra o QR em tela cheia, para o telão.
+- **Celular, sem entrar:** o QR do cadastro leva a `/cadastro`. A pessoa entra com o e-mail, completa celular, nascimento e endereço e cadastra a família (`/app/eu/completar`). O QR do visitante leva a `/visitante`: nome, celular, como conheceu, recado opcional e a autorização de contato.
+- **Painel → Pessoas → Novos cadastros:** a fila de quem se cadastrou pelo app, foi cadastrado pela família ou deixou o contato como visitante. A secretaria confirma a situação de cada pessoa, junta cadastros repetidos ou descarta testes e spam.
+
+Como foi verificado: 14 testes novos no backend (525 no total, 94% de cobertura); percurso no navegador do visitante pelo QR, do membro completando o cadastro com a família e da secretaria resolvendo a fila, sem erros no console.
+
+Regras:
+
+- **Mesmo e-mail:** quem entra no app com o e-mail que a secretaria já cadastrou numa única ficha sem conta assume essa ficha, sem criar outra. O código por e-mail prova que o e-mail é da pessoa.
+- **Possível repetido:** mesmo e-mail ou mesmo celular de outra ficha. "Juntar" leva conta, família, linha do tempo, consentimentos e aceites para a ficha que fica, completa o que faltava nela e anonimiza a outra. Duas fichas que usam o app com e-mails diferentes não são juntadas pelo painel.
+- **Descartar** apaga os dados de fichas sem conta (testes e spam). Fichas com conta só saem da fila.
+- **"Sou visitante"** não exige login. Tem limite de 5 envios por hora por aparelho e um campo invisível contra robôs. A pessoa entra com a situação Visitante e com o consentimento "Contato da equipe". A trilha Visitante e a tarefa de consolidação chegam com a jornada, no M3; até lá, a fila de novos cadastros faz esse papel.
+- **Política de privacidade v2 (rascunho):** inclui a finalidade "Contato da equipe", o prazo de 12 meses para o contato de visitante e a junção de cadastros repetidos. Quem já usa a homologação aceita a versão nova ao entrar.
 
 Aviso só de desenvolvimento: o Next.js 16 mostra no console do `next dev` que não conseguiu validar a navegação instantânea das telas protegidas, porque elas esperam a sessão carregar. Não aparece no site publicado.
 
