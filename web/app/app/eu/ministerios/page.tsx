@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { Icon } from "@/components/ui/icon";
-import { List, ListRow } from "@/components/ui/list";
+import { List, ListLink, ListRow } from "@/components/ui/list";
 import { LargeTitle, NavBar } from "@/components/ui/nav-bar";
 import { Notice } from "@/components/ui/notice";
 import { Spinner } from "@/components/ui/spinner";
@@ -12,7 +12,7 @@ import type { MinistrySummary } from "@/lib/ministries";
 
 type Mine = MinistrySummary & { my_functions: string[] };
 
-/** Where the person serves and in which functions (F1-24). Schedules arrive in the next delivery. */
+/** Where the person serves and in which functions (F1-24). */
 export default function MeusMinisteriosPage() {
   const [items, setItems] = useState<Mine[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -46,6 +46,7 @@ export default function MeusMinisteriosPage() {
             <List key={m.id} header={m.name} footer={m.description ?? undefined}>
               <ListRow title={m.my_functions.length ? m.my_functions.join(", ") : "Sem função definida"} subtitle="Suas funções" leading={<Icon name="check" />} />
               {m.leaders.length > 0 && <ListRow title={m.leaders.join(", ")} subtitle="Liderança" leading={<Icon name="people" />} />}
+              <ListLink href="/app/escalas" title="Minhas escalas" leading={<Icon name="calendar" />} />
             </List>
           ))
         )}

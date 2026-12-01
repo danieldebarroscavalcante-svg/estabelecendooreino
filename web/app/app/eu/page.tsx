@@ -70,6 +70,7 @@ export default function EuPage() {
         <ListLink href="/app/eu/familia" title="Minha família" leading={<Icon name="people" />} />
         <ListLink href="/app/eu/mer-home" title="MER HOME" leading={<Icon name="home" />} />
         <ListLink href="/app/eu/ministerios" title="Ministérios" leading={<Icon name="people" />} />
+        <ListLink href="/app/escalas" title="Minhas escalas" leading={<Icon name="calendar" />} />
         {can(me, "secretariat.read") && <ListLink href="/app/eu/carteirinha" title="Carteirinha" leading={<Icon name="grid" />} />}
       </List>
 

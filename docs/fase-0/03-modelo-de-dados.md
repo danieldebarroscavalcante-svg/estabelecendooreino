@@ -192,7 +192,6 @@ erDiagram
     SERVICE ||--o{ ATTENDANCE : ""
     CELL_MEETING ||--o{ ATTENDANCE : ""
     MINISTRY ||--o{ SCHEDULE_TEMPLATE : "modelo por culto"
-    SCHEDULE_TEMPLATE ||--o{ SCHEDULE_SLOT : "vagas por função"
     SERVICE ||--o{ SCHEDULE : ""
     SCHEDULE ||--o{ SCHEDULE_ASSIGNMENT : ""
     PERSON ||--o{ SCHEDULE_ASSIGNMENT : escalado
@@ -230,6 +229,8 @@ erDiagram
 ```
 
 `ATTENDANCE` é polimórfica (contexto + id) e tem chave única por pessoa e contexto, o que impede presença duplicada vinda de fontes diferentes. A detecção de conflito de escala cruza `SCHEDULE_ASSIGNMENT` da mesma pessoa no mesmo horário em ministérios diferentes, mais `AVAILABILITY_BLOCK`.
+
+Na implementação (M4), as vagas por função ficaram num campo JSON `needs` ({função: quantidade}) em `SCHEDULE_TEMPLATE` e em `SCHEDULE`, no lugar da tabela `SCHEDULE_SLOT`: a lista é pequena e sempre lida inteira. Quem recusou ou trocou continua em `SCHEDULE_ASSIGNMENT` como histórico; a unicidade (escala, pessoa, função) vale só para quem está aguardando ou confirmado.
 
 ## 5. Kids
 
@@ -556,7 +557,7 @@ O painel não tem tabelas próprias. São visões materializadas, atualizadas to
 | Células | `cell_network`, `cell_supervision`, `cell`, `cell_membership`, `cell_meeting`, `cell_join_request` | 1 |
 | Ministérios | `ministry`, `ministry_function`, `ministry_membership` | 1 |
 | Cultos e presença | `service_template`, `service`, `attendance`, `headcount` | 1 |
-| Escalas | `schedule_template`, `schedule_slot`, `schedule`, `schedule_assignment`, `swap_request`, `availability_block` | 1 |
+| Escalas | `schedule_template`, `schedule`, `schedule_assignment`, `swap_request`, `availability_block` | 1 |
 | Kids | `child_profile`, `authorized_guardian`, `kids_room`, `kids_checkin`, `kids_precheckin`, `guardian_call` | 2 (`child_profile` na 1, pelo cadastro familiar) |
 | Eventos | `event`, `event_session`, `ticket_type`, `event_order`, `ticket`, `event_checkin`, `waitlist_entry`, `event_message_template`, `event_broadcast`, `coupon`, `form_field`, `form_answer` | 1 (`coupon` e formulário na 2) |
 | Contribuições | `giving_fund`, `donation`, `recurring_giving`, `payment_intent`, `webhook_event` | 1 (`recurring_giving` na 2) |

@@ -84,8 +84,13 @@ export function canChurch(me: Me, permission: string): boolean {
   return (me.permissions[permission] ?? []).some((reach) => reach === "church" || reach.startsWith("church:"));
 }
 
+/** Has the permission beyond their own records (a group, a ministry or the church). */
+export function canBeyondOwn(me: Me, permission: string): boolean {
+  return (me.permissions[permission] ?? []).some((reach) => reach !== "own");
+}
+
 export function panelSections(me: Me) {
-  return PANEL_SECTIONS.filter((s) => (s.churchWide ? canChurch(me, s.permission) : can(me, s.permission)) || ("alsoChurch" in s && canChurch(me, s.alsoChurch)) || ("alsoAny" in s && can(me, s.alsoAny)));
+  return PANEL_SECTIONS.filter((s) => (s.churchWide ? canChurch(me, s.permission) : "notOwn" in s ? canBeyondOwn(me, s.permission) : can(me, s.permission)) || ("alsoChurch" in s && canChurch(me, s.alsoChurch)) || ("alsoAny" in s && can(me, s.alsoAny)));
 }
 
 /** Only relative paths inside the site, never another origin. */
