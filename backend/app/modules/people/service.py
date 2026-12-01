@@ -1,11 +1,11 @@
 from datetime import date
 
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.core.time import utcnow
-from app.modules.people.models import Person, PersonStatus
+from app.modules.people.models import HouseholdMember, Person, PersonStatus
 
 ADULT_AGE = 18
 
@@ -62,6 +62,17 @@ def create_person(db: Session, *, full_name: str, email: str | None, status_key:
     return person
 
 
+def single_unclaimed_by_email(db: Session, email: str) -> Person | None:
+    """The only living registration with this e-mail and no account, if there is exactly one."""
+    from app.modules.identity.models import UserAccount  # identity is a core module
+
+    with_account = select(UserAccount.person_id)
+    rows = db.scalars(
+        select(Person).where(func.lower(Person.email) == email.lower(), Person.anonymized_at.is_(None), Person.id.not_in(with_account)).limit(2)
+    ).all()
+    return rows[0] if len(rows) == 1 else None
+
+
 def can_sign_in(db: Session, person: Person) -> bool:
     return person.anonymized_at is None and get_status(db, person).allows_login
 
@@ -71,6 +82,7 @@ def anonymize(db: Session, person: Person) -> None:
     person.full_name = "Pessoa anonimizada"
     for column in (
         "social_name",
+        "nickname",
         "birth_date",
         "gender",
         "cpf",
@@ -90,6 +102,8 @@ def anonymize(db: Session, person: Person) -> None:
         setattr(person, column, None)
     person.custom_fields = {}
     person.anonymized_at = utcnow()
+    # Family links identify the person through their relatives.
+    db.execute(delete(HouseholdMember).where(HouseholdMember.person_id == person.id))
     db.flush()
 
 
@@ -97,6 +111,7 @@ def export(person: Person, status: PersonStatus) -> dict:
     return {
         "nome": person.full_name,
         "nome_social": person.social_name,
+        "apelido": person.nickname,
         "nascimento": person.birth_date.isoformat() if person.birth_date else None,
         "genero": person.gender,
         "cpf": person.cpf,

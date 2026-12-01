@@ -75,6 +75,14 @@ Para `prod` e `hml`, copie os modelos de [`infra/env/`](../../infra/env/) para `
 
 Gere cada segredo com `openssl rand -base64 32`, diferente em cada ambiente, e proteja os arquivos com `chmod 600`. A API se recusa a subir com os segredos de desenvolvimento.
 
+**Confira os arquivos depois de colar.** O terminal do navegador da Hostinger pode inserir caracteres invisíveis ao colar texto; na homologação, isso trocou uma letra da `MER_EMAIL_ALLOWLIST` e os e-mails eram descartados. O comando abaixo lista só os nomes das linhas com algo fora do ASCII; o esperado é aparecer apenas `MER_EMAIL_FROM`, por causa do acento:
+
+```bash
+LC_ALL=C grep -naP '[^\x09\x20-\x7E]' /srv/mer/<ambiente>/app.env | cut -d= -f1
+```
+
+Para corrigir uma linha, apague e escreva de novo (`LC_ALL=C sed -i '/^NOME=/d'` e `echo 'NOME=valor' >> app.env`); o `sed` comum para no caractere inválido. Para ver o valor que o sistema enxerga: `docker compose -p mer-<ambiente> exec worker python -c "from app.core.config import get_settings; print(get_settings().allowlist)"`.
+
 **Guarde fora da VPS**, com o pastor presidente: a `MER_FIELD_ENCRYPTION_KEY` de produção (sem ela, os dados criptografados ficam ilegíveis, [ADR 0009](../adr/0009-dados-sensiveis.md)) e a chave privada dos backups (passo 7).
 
 Se o repositório for privado, a VPS precisa entrar no GitHub Container Registry com um token só de leitura de pacotes:

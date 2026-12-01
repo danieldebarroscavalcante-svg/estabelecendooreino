@@ -73,7 +73,7 @@ services:
   beat:
     <<: *app
     command: celery -A app.workers.celery_app beat --loglevel=INFO --schedule /tmp/celerybeat-schedule
-    mem_limit: ${BEAT_MEM:-128m}
+    mem_limit: ${BEAT_MEM:-160m}
     healthcheck:
       disable: true
 

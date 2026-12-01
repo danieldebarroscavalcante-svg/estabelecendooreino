@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -9,14 +10,28 @@ import { Icon, type IconName } from "./icon";
 
 export type Tab = { href: string; label: string; icon: IconName };
 
-/** Bottom tab bar of the member app. On wide screens it stays at the bottom, centered. */
+/**
+ * Bottom tab bar of the member app. On wide screens it stays at the bottom, centered.
+ * The current path is runtime data: only the bar waits for it, never the page content.
+ */
 export function TabBar({ tabs, root }: { tabs: Tab[]; root: string }) {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<Bar tabs={tabs} root={root} pathname={null} />}>
+      <CurrentBar tabs={tabs} root={root} />
+    </Suspense>
+  );
+}
+
+function CurrentBar({ tabs, root }: { tabs: Tab[]; root: string }) {
+  return <Bar tabs={tabs} root={root} pathname={usePathname()} />;
+}
+
+function Bar({ tabs, root, pathname }: { tabs: Tab[]; root: string; pathname: string | null }) {
   return (
     <nav aria-label="Seções do app" className="fixed inset-x-0 bottom-0 z-40 glass border-t border-separator/60 pb-[env(safe-area-inset-bottom)]">
       <ul className="mx-auto grid max-w-xl grid-cols-5">
         {tabs.map((tab) => {
-          const active = tab.href === root ? pathname === root : pathname.startsWith(tab.href);
+          const active = pathname !== null && (tab.href === root ? pathname === root : pathname.startsWith(tab.href));
           return (
             <li key={tab.href}>
               <Link

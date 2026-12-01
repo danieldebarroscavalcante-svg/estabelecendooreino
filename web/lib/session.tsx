@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
 import { Markdown } from "@/components/markdown";
@@ -19,10 +19,13 @@ export function useSession() {
   return value;
 }
 
-/** Loads the signed-in person. Without a session, sends them to /entrar and back afterwards. */
+/**
+ * Loads the signed-in person. Without a session, sends them to /entrar and back afterwards.
+ * The current path is read when needed instead of through usePathname(), so routes with a
+ * dynamic segment (/familia/[id]) still prerender their shell under Cache Components.
+ */
 export function SessionGate({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
@@ -34,13 +37,13 @@ export function SessionGate({ children }: { children: ReactNode }) {
       .then((data) => alive && setMe(data))
       .catch((e) => {
         if (!alive) return;
-        if (e instanceof ApiError && e.status === 401) router.replace(`/entrar?next=${encodeURIComponent(pathname)}`);
+        if (e instanceof ApiError && e.status === 401) router.replace(`/entrar?next=${encodeURIComponent(window.location.pathname)}`);
         else setError(e instanceof ApiError ? e.message : "Não foi possível carregar. Confira sua conexão.");
       });
     return () => {
       alive = false;
     };
-  }, [pathname, router, version]);
+  }, [router, version]);
 
   if (error) {
     return (

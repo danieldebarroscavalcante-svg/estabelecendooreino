@@ -1,12 +1,12 @@
 # Fase 1 · Acompanhamento
 
-O marco M1 (fundação) foi aprovado em 29/11/2026. O M2 está em andamento. A publicação na homologação depende das contas da igreja listadas abaixo; com elas em mãos, o deploy é automático.
+O marco M1 (fundação) foi aprovado em 29/11/2026. O M2 começou em 30/11/2026 e é entregue em três partes, cada uma publicada na homologação para teste. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
 
 ## M1 · Fundação
 
 | História | Situação | Como foi verificado |
 |---|---|---|
-| F1-01 Ambientes, CI e backups | Pronto no código; falta a VPS | `docker compose up` subiu o ambiente completo com dados fictícios. CI e deploy escritos e validados como YAML. Backup e restauração testados de ponta a ponta com pasta local no lugar do R2 ([registro](../operacao/restauracoes.md)) |
+| F1-01 Ambientes, CI e backups | Homologação no ar; faltam os backups agendados na VPS | `docker compose up` subiu o ambiente completo com dados fictícios. CI e deploy escritos e validados como YAML. Backup e restauração testados de ponta a ponta com pasta local no lugar do R2 ([registro](../operacao/restauracoes.md)) |
 | F1-02 Design system e guia vivo | Pronto | Página `/design`; teste automático de contraste AA com 44 pares de cor; revisão visual no celular e no computador, nos temas claro e escuro |
 | F1-03 Login sem senha e com Google | Pronto; Google depende da credencial | Código de 6 dígitos com validade de 10 min, uso único e bloqueio na 6ª tentativa; link mágico; Google com PKCE, testado com respostas simuladas |
 | F1-04 2FA para a gestão | Pronto | Configuração com QR, 10 códigos de recuperação mostrados uma vez e código que não pode ser reutilizado; fluxo percorrido no navegador |
@@ -29,15 +29,59 @@ Números: 473 testes no backend com 92% de cobertura; lint e tipos limpos no web
 - **Telas guardadas em memória:** o Next.js 16 mantém telas visitadas escondidas, com seus dados. Sair do app agora recarrega a página inteira, para nada da pessoa ficar num celular compartilhado.
 - **Texto sobre o laranja:** branco sobre `#F26B1D` não passa no AA (3,05:1). O texto sobre o laranja é escuro, e o hover clareia (`#F47F3A`) em vez de escurecer.
 
+## M2 · Pessoas e cultos
+
+| Entrega | Histórias | Situação |
+|---|---|---|
+| 1 | F1-08 Cadastro de pessoas, F1-09 Famílias, F1-11 Linha do tempo | Pronta para teste na homologação |
+| 2 | F1-10 Campanha de cadastro, F1-12 "Sou visitante" | Pronta para teste na homologação |
+| 3 | F1-15 a F1-19: cultos fixos, presença por QR, check-in em um toque, contagem de público e carteirinha | A fazer |
+
+### Entrega 1 · o que testar
+
+- **Painel → Pessoas** (secretaria e pastores): busca que ignora acentos e acha por nome, apelido, celular, e-mail ou CPF; filtro por situação; exportação em planilha (secretaria e pastor presidente); ficha com as abas Dados, Família e Linha do tempo.
+- **Painel → Pessoas → Configurar:** situações de cadastro e campos adicionais (texto, número, data, sim ou não, lista de opções), com obrigatório e ativo.
+- **App → Eu → Meus dados e Minha família:** o membro atualiza os próprios dados e cadastra cônjuge e filhos. Criança só entra com a autorização do responsável (LGPD, art. 14).
+
+Como foi verificado: 38 testes novos no backend (511 no total na entrega 1, 94% de cobertura) e 5 no web, inclusive o que cada papel vê; percurso no navegador como secretaria, membro e administrador técnico, no computador e no celular, nos temas claro e escuro.
+
+Regras que valem a pena saber:
+
+- **CPF** é opcional, mas quando informado precisa ter os dígitos certos e não pode estar em outro cadastro.
+- **CEP** preenche o endereço pelo ViaCEP. Se a consulta falhar, a tela avisa e a pessoa digita.
+- **Tesouraria** vê só nome e CPF (nota 1 da matriz), sem família nem linha do tempo.
+- **Líderes de MER HOME e de ministério** verão as pessoas do seu grupo a partir do M3, quando os grupos existirem.
+- **Família:** quem é responsável ou cônjuge cuida dos dependentes sem e-mail próprio. Quem usa o app edita só os próprios dados. Uma pessoa pode estar em duas famílias (filhos de pais separados).
+- **Linha do tempo:** hoje mostra cadastro, mudanças de situação e entradas e saídas de família. Presenças, MER HOME, ministérios e eventos entram conforme os marcos ficam prontos. Itens pastorais aparecem só para pastores.
+- **Exclusão a pedido (LGPD):** a anonimização também desfaz os vínculos de família.
+
+### Entrega 2 · o que testar
+
+- **Painel → Pessoas → Campanha:** o QR e o link do cadastro da família e do "Sou visitante". O botão Projetar mostra o QR em tela cheia, para o telão.
+- **Celular, sem entrar:** o QR do cadastro leva a `/cadastro`. A pessoa entra com o e-mail, completa celular, nascimento e endereço e cadastra a família (`/app/eu/completar`). O QR do visitante leva a `/visitante`: nome, celular, como conheceu, recado opcional e a autorização de contato.
+- **Painel → Pessoas → Novos cadastros:** a fila de quem se cadastrou pelo app, foi cadastrado pela família ou deixou o contato como visitante. A secretaria confirma a situação de cada pessoa, junta cadastros repetidos ou descarta testes e spam.
+
+Como foi verificado: 14 testes novos no backend (525 no total, 94% de cobertura); percurso no navegador do visitante pelo QR, do membro completando o cadastro com a família e da secretaria resolvendo a fila, sem erros no console.
+
+Regras:
+
+- **Mesmo e-mail:** quem entra no app com o e-mail que a secretaria já cadastrou numa única ficha sem conta assume essa ficha, sem criar outra. O código por e-mail prova que o e-mail é da pessoa.
+- **Possível repetido:** mesmo e-mail ou mesmo celular de outra ficha. "Juntar" leva conta, família, linha do tempo, consentimentos e aceites para a ficha que fica, completa o que faltava nela e anonimiza a outra. Duas fichas que usam o app com e-mails diferentes não são juntadas pelo painel.
+- **Descartar** apaga os dados de fichas sem conta (testes e spam). Fichas com conta só saem da fila.
+- **"Sou visitante"** não exige login. Tem limite de 5 envios por hora por aparelho e um campo invisível contra robôs. A pessoa entra com a situação Visitante e com o consentimento "Contato da equipe". A trilha Visitante e a tarefa de consolidação chegam com a jornada, no M3; até lá, a fila de novos cadastros faz esse papel.
+- **Política de privacidade v2 (rascunho):** inclui a finalidade "Contato da equipe", o prazo de 12 meses para o contato de visitante e a junção de cadastros repetidos. Quem já usa a homologação aceita a versão nova ao entrar.
+
+Aviso só de desenvolvimento: o Next.js 16 mostra no console do `next dev` que não conseguiu validar a navegação instantânea das telas protegidas, porque elas esperam a sessão carregar. Não aparece no site publicado.
+
 ## Para publicar a homologação
 
 O guia completo está em [`docs/operacao/implantacao.md`](../operacao/implantacao.md). A igreja precisa providenciar:
 
-1. VPS KVM 2: já contratada. Falta passar o acesso root a quem fará a instalação.
-2. ✅ Cloudflare R2 (29/11/2026): conta criada, bucket `mer-backups` com regra de apagar após 30 dias e chave de acesso só de leitura e gravação nele. Falta confirmar o bucket `mer-arquivos`, necessário só no M2.
+1. ✅ VPS KVM 2 (30/11/2026): Ubuntu 26.04, Docker, usuário `deploy`, firewall e Caddy. DNS de `@`, `www` e `hml` apontando para ela.
+2. ✅ Cloudflare R2 (29/11/2026): conta criada, bucket `mer-backups` com regra de apagar após 30 dias e chave de acesso só de leitura e gravação nele. Falta confirmar o bucket `mer-arquivos`, necessário quando chegarem os uploads de arquivos.
 3. Criar o alias `nao-responda@estabelecendooreino.com` na caixa `contato@`.
 4. Opcional: credencial do login com Google.
-5. GitHub ([passo a passo](../operacao/contas.md#github)): ✅ ambientes `homologacao` (só a `main`) e `producao` (aprovação do pastor presidente, só tags `v*`). Depois da instalação da VPS: o segredo `VPS_KNOWN_HOSTS`, a branch `main` e a proteção dela.
+5. GitHub ([passo a passo](../operacao/contas.md#github)): ✅ ambientes `homologacao` (só a `main`) e `producao` (aprovação do pastor presidente, só tags `v*`). ✅ Os quatro segredos, a branch `main` como padrão e a regra `main protegida` (30/11/2026): só entra por pull request com os dois checks do CI verdes; sem apagar nem forçar push.
 6. Antes da produção: revisão do termo de uso e da política de privacidade por um advogado. Hoje eles são rascunho, e a produção se recusa a subir com rascunho.
 
 ## Próximo marco

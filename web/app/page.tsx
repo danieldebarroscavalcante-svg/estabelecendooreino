@@ -36,6 +36,9 @@ export default function HomePage() {
             <LinkButton href="https://www.youtube.com/@EstabelecendooReino" variant="secondary" size="large">
               Assistir no YouTube
             </LinkButton>
+            <LinkButton href="/visitante" variant="secondary" size="large">
+              Sou visitante
+            </LinkButton>
           </div>
         </section>
         <section className="bg-bg-subtle px-4 py-20">

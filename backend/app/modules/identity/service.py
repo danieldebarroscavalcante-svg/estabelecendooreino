@@ -200,10 +200,18 @@ def register_account(db: Session, claims: dict, full_name: str) -> UserAccount:
     email = normalize_email(claims["email"])
     if get_account_by_email(db, email) is not None:
         raise AppError(409, "account_exists", "Já existe uma conta com este e-mail. Entre pelo código.")
-    person = people.create_person(db, full_name=full_name, email=email, status_key=church.signup_status(db))
+    from app.modules.people import reviews  # reviews reads accounts: import here to avoid a cycle
+
+    # Someone the secretariat already registered with this e-mail: the verified e-mail proves it is
+    # them, so the account joins that record instead of creating a second one.
+    person = people.single_unclaimed_by_email(db, email)
+    linked = person is not None
+    if person is None:
+        person = people.create_person(db, full_name=full_name, email=email, status_key=church.signup_status(db))
     account = UserAccount(person_id=person.id, email=email, email_verified_at=utcnow())
     db.add(account)
     db.flush()
+    reviews.enqueue(db, person, "cadastro", "app", {"linked_to_existing": True} if linked else None)
     if claims.get("google_sub"):
         db.add(AuthIdentity(account_id=account.id, provider="google", subject=claims["google_sub"], email=email))
     audit.record(db, actor_account_id=account.id, action="account.create", entity="user_account", entity_id=account.id, sensitivity="acesso")

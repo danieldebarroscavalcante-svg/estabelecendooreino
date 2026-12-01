@@ -13,6 +13,9 @@ from app.modules.audit.router import router as audit_router
 from app.modules.church.router import router as church_router
 from app.modules.identity.router import me_router
 from app.modules.identity.router import router as auth_router
+from app.modules.people.router import me_router as people_me_router
+from app.modules.people.router import public_router as people_public_router
+from app.modules.people.router import router as people_router
 from app.modules.privacy.router import public_router as legal_router
 from app.modules.privacy.router import router as privacy_router
 
@@ -69,7 +72,18 @@ def create_app() -> FastAPI:
         db.execute(text("select 1"))
         return {"status": "ok"}
 
-    for router in (auth_router, me_router, access_router, audit_router, legal_router, privacy_router, church_router):
+    for router in (
+        auth_router,
+        me_router,
+        people_router,
+        people_me_router,
+        people_public_router,
+        access_router,
+        audit_router,
+        legal_router,
+        privacy_router,
+        church_router,
+    ):
         app.include_router(router, prefix=API_PREFIX)
 
     if settings.environment != "test":
