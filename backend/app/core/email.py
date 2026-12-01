@@ -20,6 +20,16 @@ TRANSACTIONAL_RESERVE = 200
 
 
 @dataclass
+class Attachment:
+    """A file sent with the e-mail. With ``cid`` it is an inline image the HTML shows as ``cid:<cid>``."""
+
+    filename: str
+    data: bytes
+    content_type: str
+    cid: str | None = None
+
+
+@dataclass
 class Email:
     to: str
     subject: str
@@ -27,6 +37,7 @@ class Email:
     html: str
     bulk: bool = False
     headers: dict[str, str] = field(default_factory=dict)
+    attachments: list[Attachment] = field(default_factory=list)
 
 
 class EmailCapReached(Exception):
@@ -66,6 +77,13 @@ class SmtpSender:
             msg[name] = value
         msg.set_content(email.text)
         msg.add_alternative(email.html, subtype="html")
+        html_part = msg.get_payload()[-1]
+        for attachment in email.attachments:
+            maintype, subtype = attachment.content_type.split("/", 1)
+            if attachment.cid:
+                html_part.add_related(attachment.data, maintype=maintype, subtype=subtype, cid=f"<{attachment.cid}>", filename=attachment.filename)
+            else:
+                msg.add_attachment(attachment.data, maintype=maintype, subtype=subtype, filename=attachment.filename)
         password = settings.smtp_password.get_secret_value()
         if settings.smtp_use_ssl:
             with smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port, context=ssl.create_default_context(), timeout=20) as smtp:

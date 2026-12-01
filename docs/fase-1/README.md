@@ -1,6 +1,6 @@
 # Fase 1 · Acompanhamento
 
-O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) começou em 01/12/2026, em duas entregas, as duas prontas para teste. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
+O marco M1 (fundação) foi aprovado em 29/11/2026 e o M2 (pessoas e cultos) em 01/12/2026. O M3 (MER HOME e cuidado) foi aprovado em 01/12/2026. O M4 (ministérios e escalas) foi aprovado em 01/12/2026. O M5 (eventos) começou em 01/12/2026, em três entregas. A homologação está no ar desde 30/11/2026 em https://hml.estabelecendooreino.com, publicada pelo deploy automático da branch `main`. O pastor presidente foi criado e entrou com código por e-mail e verificação em duas etapas.
 
 ## M1 · Fundação
 
@@ -213,8 +213,8 @@ Regras:
 
 | Entrega | Histórias | Situação |
 |---|---|---|
-| 1 | F1-24 Ministérios e funções | Pronta para teste na homologação |
-| 2 | F1-25 Escalas com conflitos, F1-26 Responder à escala | Pronta para teste na homologação |
+| 1 | F1-24 Ministérios e funções | Aprovada |
+| 2 | F1-25 Escalas com conflitos, F1-26 Responder à escala | Aprovada |
 
 ### Entrega 1 · o que testar
 
@@ -270,6 +270,70 @@ Regras:
 
 Aviso só de desenvolvimento: o Next.js 16 mostra no console do `next dev` que não conseguiu validar a navegação instantânea das telas protegidas, porque elas esperam a sessão carregar. Não aparece no site publicado.
 
+## M5 · Eventos
+
+| Entrega | Histórias | Situação |
+|---|---|---|
+| 1 | F1-27 EVENTMER como módulo: evento, inscrição, ingresso, lista de espera e recepção | Pronta para teste na homologação |
+| 2 | F1-27 Mensagens editáveis, lembretes, equipe do evento, números e "Teste geral" | A fazer |
+| 3 | F1-28 Inscritos viram pessoas, F1-29 Migração e troca de hospedagem | A fazer |
+
+O evento de 19/12 continua no EVENTMER atual. A troca dos endereços só acontece depois dele ([ADR 0012](../adr/0012-eventos-dentro-do-sistema.md)).
+
+### Entrega 1 · o que testar
+
+- **Painel → Eventos:**
+  - **Novo evento**: nome, data e lugares. O evento nasce como rascunho, que só a equipe vê;
+  - **Configurações**:
+    - situação (rascunho, página no ar, inscrições abertas, encerradas);
+    - horário do início e das portas, local e descrição;
+    - lugares, margem para faltas, máximo por inscrição e cota de prioridade;
+    - cotas reservadas (coral, equipe), com o total calculado na hora;
+  - **Inscritos**: busca, reenvio do ingresso, cancelamento e a planilha (só para a secretaria e o pastor presidente);
+  - **Lista de espera**: quem está na fila, quem foi avisado e até quando;
+  - **Recepção**: o link e o código para os voluntários, e o botão para gerar um código novo.
+- **Página pública** (`/e/<nome-do-evento>`):
+  - a inscrição da família, com faixa etária e atendimento prioritário para cada pessoa;
+  - quando lota, a lista de espera aparece;
+  - "Já se inscreveu?" reenvia o ingresso.
+- **Ingresso** (link do e-mail): um QR Code por pessoa. Dá para cancelar só um ingresso ou a inscrição inteira; a vaga liberada chama o próximo da fila.
+- **Recepção** (`/recepcao/evento/<nome-do-evento>`):
+  - o voluntário entra com o nome e o código, ou entra direto se é da equipe e já está logado;
+  - lê o QR com a câmera ou busca pelo nome;
+  - "Entrar todos" registra a família de uma vez;
+  - mostra os contadores de presentes, inscritos e lugares.
+- **E-mails:** ingresso com os QR Codes, entrada na lista de espera e "abriu vaga". Na homologação, só chegam para os e-mails da lista de teste.
+
+Como foi verificado:
+- 48 testes novos no backend (640 no total), portados dos testes do EVENTMER:
+  - lotação sem passar do limite;
+  - prioridade que cai na cota geral quando lota;
+  - uma inscrição por e-mail;
+  - cancelamento parcial;
+  - lista de espera com vaga guardada e vencida;
+  - check-in que não deixa entrar duas vezes;
+  - quem pode desfazer uma entrada;
+  - níveis da equipe;
+- percurso no navegador:
+  1. a secretaria cria e abre o evento;
+  2. uma família se inscreve pelo celular e recebe dois QR Codes;
+  3. o evento lota e a próxima pessoa entra na lista de espera;
+  4. um cancelamento chama a fila;
+  5. a voluntária entra com o código e registra a família pelo nome;
+  6. a página do ingresso mostra "Já entrou".
+
+  Sem erros no console.
+
+Regras:
+
+- **Quem faz o quê** (linha "Eventos: gestão" da matriz):
+  - secretaria e pastores administram todos os eventos;
+  - o líder de ministério administra os eventos do ministério dele;
+  - a tesouraria e o conselho fiscal veem só os números;
+  - o voluntário atribuído a um evento trabalha nele no nível que a equipe deu: administração, produção ou recepção. A tela da equipe chega na entrega 2.
+- **Recepção sem conta:** o código vale só para o check-in daquele evento. O voluntário não vê e-mails nem telefones e desfaz só as próprias leituras.
+- **QR e links do EVENTMER:** o formato é o mesmo. No dia da migração, o segredo do EVENTMER vem para o sistema e os ingressos já enviados continuam valendo.
+
 ## Para publicar a homologação
 
 O guia completo está em [`docs/operacao/implantacao.md`](../operacao/implantacao.md). A igreja precisa providenciar:
@@ -283,4 +347,4 @@ O guia completo está em [`docs/operacao/implantacao.md`](../operacao/implantaca
 
 ## Próximo marco
 
-M2 · Pessoas e cultos: cadastro de pessoas, campanha de cadastro, famílias, linha do tempo, "sou visitante", agenda de domingo, presença por QR, check-in em um toque, contagem de público e carteirinha ([backlog](../fase-0/06-backlog.md#m2--pessoas-e-cultos)).
+M5 · Eventos: o EVENTMER dentro do sistema, inscritos entrando no cadastro de pessoas e a troca de hospedagem ([backlog](../fase-0/06-backlog.md#m5--eventos)). A entrega 1 está pronta para teste; a troca dos endereços só acontece depois do evento de 19/12/2026.

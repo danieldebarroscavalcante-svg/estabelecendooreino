@@ -24,16 +24,16 @@ function refreshOnce(): Promise<boolean> {
   return refreshing;
 }
 
-type Options = { method?: string; body?: unknown; retry?: boolean };
+type Options = { method?: string; body?: unknown; retry?: boolean; headers?: Record<string, string> };
 
-export async function api<T>(path: string, { method = "GET", body, retry = true }: Options = {}): Promise<T> {
+export async function api<T>(path: string, { method = "GET", body, retry = true, headers }: Options = {}): Promise<T> {
   const response = await fetch(`/api/v1${path}`, {
     method,
     credentials: "same-origin",
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    headers: { ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (response.status === 401 && retry && !path.startsWith("/auth/")) {
+  if (response.status === 401 && retry && !headers && !path.startsWith("/auth/")) {
     if (await refreshOnce()) return api<T>(path, { method, body, retry: false });
   }
   if (!response.ok) {

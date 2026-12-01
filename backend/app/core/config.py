@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     field_encryption_key_id: str = "k1"
     # Mixed into every stored token hash, so a leaked table is useless on its own.
     token_pepper: SecretStr = SecretStr(DEV_TOKEN_PEPPER)
+    # Signs event ticket QR codes and "my tickets" links. Copy EVENTMER's QR_SECRET here on the
+    # migration day so the links already sent keep working; empty derives one from the JWT secret.
+    events_qr_secret: SecretStr = SecretStr("")
 
     login_code_minutes: int = 10
     login_code_max_attempts: int = 5
