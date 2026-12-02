@@ -334,7 +334,9 @@ def test_relatives_with_account_edit_themselves(client, db):
 
 def test_family_removal_rules(client, db):
     member(client, db)
-    family = client.post("/api/v1/me/family/members", json={"full_name": "Lucas Souza", "relation": "filho", "birth_date": "2015-01-01", "guardian_consent": True}).json()[0]
+    family = client.post(
+        "/api/v1/me/family/members", json={"full_name": "Lucas Souza", "relation": "filho", "birth_date": "2015-01-01", "guardian_consent": True}
+    ).json()[0]
     me_row = next(m for m in family["members"] if m["relation"] == "responsavel")
     lucas = next(m for m in family["members"] if m["relation"] == "filho")
     # The family keeps someone who answers for it.
