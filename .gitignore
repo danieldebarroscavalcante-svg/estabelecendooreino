@@ -32,3 +32,4 @@ backups/
 
 # Local Redis snapshots
 dump.rdb
+docs/juridico/assinar/

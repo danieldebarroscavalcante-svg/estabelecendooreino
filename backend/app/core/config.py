@@ -39,6 +39,11 @@ class Settings(BaseSettings):
     pix_name: str = "ESTABELECENDO O REINO"
     pix_city: str = "SAO PAULO"
 
+    # YouVersion Platform (NVI text inside the app). Empty key = off: the app keeps only the "Ler na NVI" link.
+    # The key goes in the server environment (MER_YVP_APP_KEY), never in the code or in a chat.
+    yvp_app_key: SecretStr = SecretStr("")
+    yvp_base_url: str = "https://api.youversion.com/v1"
+
     login_code_minutes: int = 10
     login_code_max_attempts: int = 5
     login_requests_per_email: int = 5

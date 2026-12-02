@@ -6,7 +6,7 @@ reading progress are theirs alone and use the own-profile permission.
 
 from datetime import date
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -15,6 +15,7 @@ from app.modules.access.deps import client_ip, require
 from app.modules.access.service import AccessContext
 from app.modules.audit import service as audit
 from app.modules.content import service as content
+from app.modules.content import yvp
 from app.modules.content.models import Devotional, Message, ReadingPlan
 
 router = APIRouter(prefix="/content", tags=["conteúdo"])
@@ -68,11 +69,17 @@ class ReadIn(BaseModel):
     read: bool = True
 
 
+@router.get("/bible")
+def bible_text(ref: str = Query(max_length=80), ctx: AccessContext = Depends(reader)) -> dict:
+    """The NVI text of a reference when the license allows it; otherwise `available: false` and the app shows the links."""
+    return yvp.read(ref)
+
+
 # --- output ---------------------------------------------------------------------------------
 
 
 def _refs(references: list[str]) -> list[dict]:
-    return [{"text": r, "links": content.bible_links(r)} for r in references]
+    return [{"text": r, "links": content.bible_links(r), "inline": yvp.enabled()} for r in references]
 
 
 def _message_out(db: Session, m: Message, *, full: bool = False, note: str | None = None) -> dict:
@@ -100,6 +107,7 @@ def _devotional_out(d: Devotional) -> dict:
         "title": d.title,
         "reference": d.reference,
         "links": content.bible_links(d.reference) if d.reference else None,
+        "inline": yvp.enabled(),
         "body": d.body,
         "author": d.author,
     }
