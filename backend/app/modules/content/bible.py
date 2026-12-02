@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 MAX_CHAPTERS = 2
 MAX_VERSES = 25
+OPEN_END = 999  # "to the end of the chapter": the real last verse is looked up when the text is fetched
 
 # (USFM code, names people write). Names are compared without accents, case or dots.
 _BOOKS: list[tuple[str, list[str]]] = [
@@ -147,7 +148,7 @@ def parse(reference: str) -> list[Passage] | None:
         return None
     # "João 14.31-15.2": the API refuses a range across chapters, so each chapter is asked apart.
     # The end of the first chapter is not known here, so the first part is "from verse v1 to the end".
-    return [Passage(book, c1, v1, 999), Passage(book, c2, 1, v2)]
+    return [Passage(book, c1, v1, OPEN_END), Passage(book, c2, 1, v2)]
 
 
 def within_license(passages: list[Passage]) -> bool:
@@ -156,5 +157,5 @@ def within_license(passages: list[Passage]) -> bool:
         return False
     if any(p.first is None for p in passages):
         return True  # whole chapters: already inside two chapters
-    verses = sum((p.last or p.first) - p.first + 1 for p in passages if p.last != 999)
+    verses = sum((p.last or p.first) - p.first + 1 for p in passages if p.last != OPEN_END)
     return verses <= MAX_VERSES

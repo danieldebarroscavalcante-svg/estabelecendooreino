@@ -53,3 +53,16 @@ Pontos de atenção para o advogado:
 - Prazo de 2 anos, com renovação automática; a Biblica pode encerrar se o conteúdo não estiver no ar em 12 meses ou em caso de descumprimento (7 dias para corrigir).
 - O acordo termina junto com o contrato da YouVersion (**SDK License**), que também precisa ser lido antes.
 - Quem aceita declara ter poderes para vincular a igreja: deve ser o representante legal (pastor presidente).
+
+## Como ficou no app (preparado, desligado)
+- O servidor busca o trecho na API da YouVersion (NVI, id 129) só quando alguém clica em **Ler aqui**. O texto fica na memória por 10 minutos e não vai para o banco nem para arquivo.
+- Trechos acima de 2 capítulos ou 25 versículos não aparecem (fica só o link). Referências que cruzam capítulo são divididas em duas chamadas.
+- O aviso de direitos vem da própria API e aparece junto, com link para a Biblica. Sem o aviso, o texto não é mostrado.
+- **Desligado por padrão.** Só liga quando o servidor tiver a variável `MER_YVP_APP_KEY`. Sem ela, nada muda: continuam os botões "Ler na NVI" e "Outra versão".
+- A folha de estilos da Bíblia (`cdn.youversion.com`) só é carregada quando a pessoa abre o texto. A fonte Untitled Serif não é carregada (usa a fonte reserva).
+
+## Para ligar (depois que o acordo for aceito)
+1. Advogado lê o acordo da Biblica e você aceita em Licensing → Accept Selected (só a Biblica marcada).
+2. Registrar o app em "Register your YVP App" e copiar a App Key para o cofre da igreja.
+3. No servidor, colocar `MER_YVP_APP_KEY=<chave>` no arquivo de ambiente (hml primeiro) e reiniciar. Testar "Ler aqui" em um plano de leitura.
+4. Conferir na tela: aviso de direitos, link da Biblica e as notas de rodapé (se a API as enviar no HTML).
