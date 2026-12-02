@@ -544,7 +544,7 @@ Itens que não bloqueiam o desenvolvimento, mas precisam ser fechados antes de a
 - ~~**Devoluções de e-mail (M6):** pasta `Devolucoes` e filtro na caixa `contato@` (ADR 0010).~~ Feito em 01/12/2026.
 - **Revisão jurídica** concluída no texto: termo de uso v2 e política de privacidade v4 (sem o aviso de rascunho), com a rotina de eliminação após 12 meses, notas pastorais criptografadas e conta só para maiores de 18 anos. Falta a lista de providências que não são de texto, em `docs/juridico/providencias-lgpd.md`.
 - ~~**Bucket `mer-arquivos` no R2**~~ criado em 01/12/2026. Falta só a chave de acesso e ligar o sistema a ele, para logo e banner de eventos, áudio e esboço em arquivo.
-- **NAA e NVI:** pedir os termos à SBB e à Biblica, se a igreja quiser o texto dentro do app.
+- **Bíblia no app:** decidido usar só a NVI. Falta confirmar a licença da Biblica na YouVersion Platform (ver `docs/juridico/biblia-nvi.md`).
 - **Troca do EVENTMER:** só depois do evento de 19/12 e com a produção no ar ([roteiro](../operacao/migracao-eventmer.md)).
 
 ## M7 · Painel e site
