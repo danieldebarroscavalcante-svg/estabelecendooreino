@@ -130,6 +130,12 @@ def registration_info(request: Request, db: Session = Depends(get_db)) -> dict:
 @router.post("/register")
 def register(body: Registration, request: Request, response: Response, db: Session = Depends(get_db)) -> AuthStep:
     claims = identity.registration_claims(request.cookies.get(REGISTER_COOKIE))
+    if not body.adult:
+        raise AppError(
+            400,
+            "adult_required",
+            "Para ter conta própria é preciso ter 18 anos ou mais. Se você é menor, peça a um dos seus pais para cadastrar você na família.",
+        )
     privacy.validate_signup(db, document_ids=body.document_ids, consents=body.consents)
     account = identity.register_account(db, claims, body.full_name)
     privacy.record_signup(

@@ -23,6 +23,7 @@ export function Registration() {
   const [info, setInfo] = useState<Info | null>(null);
   const [fatal, setFatal] = useState<string | null>(null);
   const [name, setName] = useState("");
+  const [adult, setAdult] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [consents, setConsents] = useState<Record<string, boolean>>({ participacao: true });
   const [reading, setReading] = useState<{ title: string; content_md: string } | null>(null);
@@ -50,7 +51,7 @@ export function Registration() {
     try {
       const step = await api<AuthStep>("/auth/register", {
         method: "POST",
-        body: { full_name: name.trim(), document_ids: accepted ? info.documents.map((d) => d.id) : [], consents },
+        body: { full_name: name.trim(), document_ids: accepted ? info.documents.map((d) => d.id) : [], consents, adult },
       });
       router.replace(nextUrl(step, next));
     } catch (err) {
@@ -105,6 +106,11 @@ export function Registration() {
         </fieldset>
 
         <label className="flex items-start gap-3">
+          <input type="checkbox" required className="mt-1 h-5 w-5 shrink-0 accent-[var(--accent)]" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
+          <span>Tenho 18 anos ou mais. Quem é menor de idade é cadastrado por um dos pais, na família.</span>
+        </label>
+
+        <label className="flex items-start gap-3">
           <input type="checkbox" required className="mt-1 h-5 w-5 shrink-0 accent-[var(--accent)]" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
           <span>
             Li e aceito o{" "}
@@ -121,7 +127,7 @@ export function Registration() {
 
         {!consents.participacao && <Notice tone="warning" title="Sem registrar sua participação, o app não consegue funcionar para você." />}
         {error && <Notice tone="error" title={error} />}
-        <Button type="submit" block size="large" loading={busy} disabled={!accepted || !consents.participacao || name.trim().length < 3}>
+        <Button type="submit" block size="large" loading={busy} disabled={!accepted || !adult || !consents.participacao || name.trim().length < 3}>
           Criar conta
         </Button>
       </form>

@@ -299,12 +299,16 @@ def test_member_registers_child_only_with_guardian_consent(client, db):
     assert client.patch(f"/api/v1/me/family/members/{pedro_id}", json={"nickname": "X"}).status_code == 404
 
 
-def test_adult_relatives_need_no_guardian_consent_and_go_to_the_same_family(client, db):
+def test_adults_need_their_own_account_and_minors_go_to_the_family(client, db):
     member(client, db)
-    client.post("/api/v1/me/family/members", json={"full_name": "João Souza", "relation": "conjuge", "birth_date": "1985-01-01"})
-    families = client.post("/api/v1/me/family/members", json={"full_name": "Lucas Souza", "relation": "filho", "birth_date": "2000-01-01"}).json()
+    refused = client.post("/api/v1/me/family/members", json={"full_name": "João Souza", "relation": "conjuge", "birth_date": "1985-01-01"})
+    assert refused.status_code == 400 and refused.json()["detail"]["code"] == "adult_needs_own_account"
+    adult_son = client.post("/api/v1/me/family/members", json={"full_name": "Lucas Souza", "relation": "filho", "birth_date": "2000-01-01"})
+    assert adult_son.status_code == 400
+    child = {"full_name": "Pedro Souza", "relation": "filho", "birth_date": "2015-01-01", "guardian_consent": True}
+    families = client.post("/api/v1/me/family/members", json=child).json()
     assert len(families) == 1
-    assert sorted(m["relation"] for m in families[0]["members"]) == ["conjuge", "filho", "responsavel"]
+    assert sorted(m["relation"] for m in families[0]["members"]) == ["filho", "responsavel"]
 
 
 def test_minor_cannot_register_a_family(client, db):
@@ -330,7 +334,7 @@ def test_relatives_with_account_edit_themselves(client, db):
 
 def test_family_removal_rules(client, db):
     member(client, db)
-    family = client.post("/api/v1/me/family/members", json={"full_name": "Lucas Souza", "relation": "filho", "birth_date": "2000-01-01"}).json()[0]
+    family = client.post("/api/v1/me/family/members", json={"full_name": "Lucas Souza", "relation": "filho", "birth_date": "2015-01-01", "guardian_consent": True}).json()[0]
     me_row = next(m for m in family["members"] if m["relation"] == "responsavel")
     lucas = next(m for m in family["members"] if m["relation"] == "filho")
     # The family keeps someone who answers for it.

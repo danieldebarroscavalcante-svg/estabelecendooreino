@@ -77,14 +77,17 @@ def test_signup_with_a_shared_e_mail_is_a_possible_duplicate(client, db):
 
 
 def test_relatives_registered_by_the_family_go_to_the_queue_and_duplicates_are_flagged(client, db):
-    records.create(db, {"full_name": "João Souza", "phone": "11955554444"}, allowed=records.STAFF_FIELDS, actor_account_id=None)
+    records.create(db, {"full_name": "Pedro Souza", "phone": "11955554444"}, allowed=records.STAFF_FIELDS, actor_account_id=None)
     member = make_account(db, "maria@exemplo.com", "Maria Souza")
     sign_in(client, db, member)
-    client.post("/api/v1/me/family/members", json={"full_name": "João Souza", "relation": "conjuge", "phone": "(11) 95555-4444"})
+    client.post(
+        "/api/v1/me/family/members",
+        json={"full_name": "Pedro Souza", "relation": "filho", "birth_date": "2016-01-01", "guardian_consent": True, "phone": "(11) 95555-4444"},
+    )
     client.post("/api/v1/me/family/members", json={"full_name": "Ana Souza", "relation": "filho", "birth_date": "2018-01-01", "guardian_consent": True})
     secretary(client, db)
     items = {i["person"]["name"]: i for i in queue(client)}
-    assert items["João Souza"]["kind"] == "duplicado"
+    assert items["Pedro Souza"]["kind"] == "duplicado"
     assert items["Ana Souza"]["kind"] == "cadastro"
     assert items["Ana Souza"]["details"] == {"registered_by": "Maria Souza"}
     assert items["Ana Souza"]["source_label"] == "Cadastrado pela família"

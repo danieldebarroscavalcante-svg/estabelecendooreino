@@ -3,7 +3,7 @@
 - The responsible person: the same e-mail links straight to the registration that exists. A new
   one enters as Visitante; when the phone matches someone else, it goes to the review queue of the
   secretariat (never merged automatically).
-- The family: each attendee becomes a person in the responsible's family. Someone already in that
+- The family: each child attendee becomes a person in the responsible's family; adult attendees stay only on the ticket. Someone already in that
   family with the same name is reused, so a family going to several events is not duplicated.
 - Linking never blocks a registration: any problem leaves the ticket unlinked.
 """
@@ -64,6 +64,9 @@ def _family_member(db: Session, buyer: Person, name: str, age_group: str, event:
         for member in family.members:
             if _key(member.person.full_name) == key or (member.person.social_name and _key(member.person.social_name) == key):
                 return member.person
+    # Adults enter the church record only by their own account (LGPD: nobody registers another adult).
+    if age_group != "crianca":
+        return None
     try:
         person = records.create(
             db,

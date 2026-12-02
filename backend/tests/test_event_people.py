@@ -31,12 +31,13 @@ def test_new_family_enters_the_registry_as_visitors(client, db):
     assert (buyer.full_name, buyer.email, buyer.phone) == ("Maria Silva", "maria@example.com", "11999990000")
     assert people.get_status(db, buyer).key == "visitante"
     tickets = list(db.scalars(select(Ticket).order_by(Ticket.id)))
-    assert tickets[0].person_id == buyer.id and all(t.person_id for t in tickets)
+    # The responsible and the child enter the registry; an adult guest stays only on the ticket.
+    assert tickets[0].person_id == buyer.id
+    assert [t.attendee_name for t in tickets if t.person_id is None] == ["Rosa Silva"]
     [family] = records.families_of(db, buyer.id)
     assert sorted((m.person.full_name, m.relation) for m in family.members) == [
         ("Joãozinho Silva", "filho"),
         ("Maria Silva", "responsavel"),
-        ("Rosa Silva", "outro"),
     ]
     titles = [e.title for e in records.timeline(db, buyer.id, include_pastoral=False)]
     assert "Inscrição no CANTEMOS 2026" in titles
@@ -53,8 +54,8 @@ def test_same_email_links_to_the_existing_person_and_reuses_the_family(client, d
     order = db.scalar(select(EventOrder))
     events.cancel(db, order, [])
     client.post(ORDERS, json=family_payload())
-    assert len(people_named(db, "Joãozinho Silva")) == 1 and len(people_named(db, "Rosa Silva")) == 1
-    assert db.scalar(select(func.count()).select_from(HouseholdMember)) == 3
+    assert len(people_named(db, "Joãozinho Silva")) == 1 and len(people_named(db, "Rosa Silva")) == 0
+    assert db.scalar(select(func.count()).select_from(HouseholdMember)) == 2
 
 
 def test_same_phone_with_another_email_goes_to_the_review_queue(client, db):

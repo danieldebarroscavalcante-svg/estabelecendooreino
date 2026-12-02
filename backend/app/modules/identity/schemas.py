@@ -26,6 +26,8 @@ class Registration(BaseModel):
     full_name: str = Field(min_length=3, max_length=150)
     document_ids: list[int]
     consents: dict[str, bool]
+    # Own accounts are for people of 18 or more; younger ones are registered by a parent in the family.
+    adult: bool = False
 
 
 class MfaCode(BaseModel):
