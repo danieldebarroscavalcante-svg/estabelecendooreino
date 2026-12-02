@@ -18,13 +18,13 @@ Complementa o [guia de implantação](implantacao.md) e o [roteiro do EVENTMER](
 - [ ] Documentos de LGPD assinados: indicação do encarregado, RIPD, teste de legítimo interesse.
 - [ ] DPAs da Hostinger e da Cloudflare guardados em PDF; resposta do advogado sobre as cláusulas da ANPD na Cloudflare.
 - [ ] Segundo backup conferido no R2 (`hml/`).
-- [ ] Decidir o que o endereço `estabelecendooreino.com` mostra hoje e como a troca será feita (ver "Endereço principal").
+- [x] Endereço da produção: `app.estabelecendooreino.com` (ver "Endereço principal").
 - [ ] Chave do R2 para `mer-arquivos` e envio de arquivos ligados (logo e banner de eventos, áudio, esboço).
 - [ ] Tabela de acesso conferida: quem recebe quais papéis na produção (pastor presidente, secretaria, tesouraria, líderes).
 
 ## B. Subir a produção
 1. Pasta `/srv/mer/prod` com `.env`, `app.env` e `backup.env`, segredos novos e diferentes da homologação (`openssl rand -base64 32`), `chmod 600`.
-2. `MER_ENVIRONMENT=production`, `MER_PUBLIC_URL=https://estabelecendooreino.com`, sem `MER_EMAIL_ALLOWLIST` (em produção os e-mails vão para todos).
+2. `MER_ENVIRONMENT=production`, `MER_PUBLIC_URL=https://app.estabelecendooreino.com`, sem `MER_EMAIL_ALLOWLIST` (em produção os e-mails vão para todos).
 3. **Guardar fora da VPS**, com o pastor presidente: a `MER_FIELD_ENCRYPTION_KEY` de produção e a chave privada dos backups. Sem elas, notas pastorais e backups ficam ilegíveis.
 4. Tag `v0.1.0` no GitHub, aprovação do pastor presidente no ambiente `producao`, deploy.
 5. `bootstrap-admin` do pastor presidente, depois ativar o 2FA.
@@ -41,9 +41,19 @@ Complementa o [guia de implantação](implantacao.md) e o [roteiro do EVENTMER](
 - [ ] Notas pastorais: criar uma nota de teste e conferir que só pastores a veem.
 
 ## Endereço principal
-A produção sobe no domínio `estabelecendooreino.com`. Hoje esse endereço já tem um site no ar. Antes da fase B é preciso saber onde ele está hospedado, o que mostra, e escolher uma das opções:
-1. Subir a produção em um endereço temporário (por exemplo `app.estabelecendooreino.com`) e só apontar o principal na virada.
-2. Apontar o principal já, aceitando que o site antigo sai do ar.
+**Decidido em 02/12/2026:** a produção sobe em `app.estabelecendooreino.com`. O site de hoje em `estabelecendooreino.com` e `www` não muda até a virada.
+
+Na fase B:
+1. DNS: registro A `app` apontando para o IP da VPS (não mexer em `@` nem `www`).
+2. `MER_PUBLIC_URL=https://app.estabelecendooreino.com` no `app.env` de produção. Os links de e-mail, ingressos e o login com Google usam esse endereço.
+3. Google: acrescentar `https://app.estabelecendooreino.com/api/v1/auth/google/callback` nos URIs de redirecionamento, se o login com Google for usado.
+4. YouVersion: o app de produção usa esse endereço.
+
+Na virada (fase E):
+1. Apontar `@` e `www` para a VPS e trocar o bloco do Caddy (instruções no `infra/caddy/Caddyfile`).
+2. `MER_PUBLIC_URL=https://estabelecendooreino.com` e reiniciar API e worker.
+3. `app.estabelecendooreino.com` passa a redirecionar para o endereço principal, então links já enviados continuam abrindo.
+4. Só então os redirecionamentos da Vercel do EVENTMER (que apontam para `estabelecendooreino.com`).
 
 ## E. Virada do EVENTMER
 Seguir o [roteiro](migracao-eventmer.md): ensaio na homologação sem "PROBLEMA", eventos fechados, `QR_SECRET` copiado, comando com `--commit`, redirecionamentos na Vercel, três links antigos testados.

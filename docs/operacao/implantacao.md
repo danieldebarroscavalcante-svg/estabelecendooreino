@@ -11,7 +11,7 @@ O que a igreja precisa providenciar está marcado com **[igreja]**. O resto é t
 | **[igreja]** VPS KVM 2 com Ubuntu 24.04 | Painel da Hostinger | Servidor |
 | **[igreja]** Conta na Cloudflare | cloudflare.com | Arquivos e backups no R2 ([ADR 0006](../adr/0006-arquivos-no-r2.md)) |
 | **[igreja]** Senha da caixa `contato@` e alias `nao-responda@` | Painel de e-mail da Hostinger | Envio dos e-mails do sistema ([ADR 0010](../adr/0010-email-transacional.md)) |
-| **[igreja]** Login com Google (opcional) | console.cloud.google.com → Credenciais → ID do cliente OAuth (aplicativo da Web) | Botão "Entrar com Google". URI de redirecionamento: `https://estabelecendooreino.com/api/v1/auth/google/callback` (e o mesmo com `hml.`) |
+| **[igreja]** Login com Google (opcional) | console.cloud.google.com → Credenciais → ID do cliente OAuth (aplicativo da Web) | Botão "Entrar com Google". URI de redirecionamento: `https://app.estabelecendooreino.com/api/v1/auth/google/callback` (e o mesmo com `app.` e `hml.`) |
 | Acesso de administrador ao repositório no GitHub | github.com | Segredos e ambientes de deploy |
 
 ## 2. DNS
@@ -20,9 +20,9 @@ No painel da Hostinger, zona de `estabelecendooreino.com`:
 
 | Tipo | Nome | Valor |
 |---|---|---|
-| A | `@` | IP da VPS |
-| A | `www` | IP da VPS |
+| A | `app` | IP da VPS (produção, endereço temporário) |
 | A | `hml` | IP da VPS |
+| A | `@` e `www` | **só na virada** (hoje continuam no site atual) |
 | TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:contato@estabelecendooreino.com` |
 
 Não mexa nos registros MX, SPF e DKIM que a Hostinger criou para o e-mail. Depois de algumas semanas sem problemas, troque o DMARC para `p=quarantine`.
@@ -121,7 +121,7 @@ Em *Settings → Secrets and variables → Actions*:
    ```
 
 4. Abra `https://hml.estabelecendooreino.com`, entre com o e-mail e configure a verificação em duas etapas.
-5. Produção: antes, publique os textos legais revisados pelo advogado; com rascunho, a produção não sobe. Depois, crie a tag `v0.1.0`, aprove no GitHub e rode o passo 3 em `/srv/mer/prod` com `-p mer-prod`.
+5. Produção (em `app.estabelecendooreino.com`): antes, publique os textos legais revisados pelo advogado; com rascunho, a produção não sobe. Depois, crie a tag `v0.1.0`, aprove no GitHub e rode o passo 3 em `/srv/mer/prod` com `-p mer-prod`.
 
 ## 7. Backups
 
@@ -144,7 +144,7 @@ Em *Settings → Secrets and variables → Actions*:
 
 ## 8. Monitoramento
 
-- Monitor de disponibilidade (o UptimeRobot já usado pelo EVENTMER) em `https://estabelecendooreino.com/api/v1/health/db`, a cada 5 minutos.
+- Monitor de disponibilidade (o UptimeRobot já usado pelo EVENTMER) em `https://app.estabelecendooreino.com/api/v1/health/db`, a cada 5 minutos.
 - Sentry (opcional): crie um projeto gratuito e preencha `MER_SENTRY_DSN`.
 
 ## Desenvolvimento local
