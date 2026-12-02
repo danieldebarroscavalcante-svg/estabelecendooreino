@@ -349,3 +349,11 @@ def _send_receipt(db: Session, payload: dict) -> None:
         "Contribuição recebida", paragraphs, highlight=donation.receipt_number, button=("Ver no app", f"{get_settings().public_url}/app/contribuir")
     )
     send_email(Email(to=to, subject=f"Comprovante {donation.receipt_number} · {fund.name}", text=text, html=html))
+
+
+# --- data retention (LGPD, 12 months) ---------------------------------------------------------
+
+
+def donor_ids(db: Session) -> set[int]:
+    """People with any donation: the records stay for the tax period, so the person stays too."""
+    return set(db.scalars(select(Donation.person_id).where(Donation.person_id.is_not(None))))
