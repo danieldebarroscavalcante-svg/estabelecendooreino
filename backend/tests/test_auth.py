@@ -209,7 +209,7 @@ def test_new_terms_version_blocks_until_accepted(client, db):
     db.add(
         LegalDocument(
             kind="termos",
-            version="v2",
+            version="v99",
             title="Termo de uso",
             content_md="# Termo de uso\n\nNovo.",
             content_sha256="x",

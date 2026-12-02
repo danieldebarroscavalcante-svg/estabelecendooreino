@@ -104,6 +104,10 @@ def anonymize(db: Session, person: Person) -> None:
     person.anonymized_at = utcnow()
     # Family links identify the person through their relatives.
     db.execute(delete(HouseholdMember).where(HouseholdMember.person_id == person.id))
+    # The history and the registration details can name the person, so they go too.
+    db.execute(delete(TimelineEntry).where(TimelineEntry.person_id == person.id))
+    for review in db.scalars(select(RegistrationReview).where(RegistrationReview.person_id == person.id)):
+        review.details = {}
     db.flush()
 
 

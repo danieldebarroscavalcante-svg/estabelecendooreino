@@ -10,7 +10,7 @@ from app.core import br
 from app.modules.audit.models import AuditLog
 from app.modules.people import records
 from app.modules.people import service as people
-from app.modules.people.models import HouseholdMember, Person
+from app.modules.people.models import HouseholdMember, Person, TimelineEntry
 from app.modules.privacy import service as privacy
 from tests.conftest import make_account, sign_in
 
@@ -402,9 +402,11 @@ def test_anonymization_removes_family_links(client, db):
     created = new_person(client, full_name="Pessoa Que Sai", nickname="Sai")
     person = records.by_public_id(db, created["id"])
     records.create_household(db, person, actor_account_id=None)
+    records.add_timeline(db, person.id, "nota", "Visita feita a Pessoa Que Sai", actor_account_id=None)
     people.anonymize(db, person)
     assert person.nickname is None
     assert db.scalar(select(HouseholdMember).where(HouseholdMember.person_id == person.id)) is None
+    assert db.scalar(select(TimelineEntry).where(TimelineEntry.person_id == person.id)) is None
     assert client.get(f"/api/v1/people/{created['id']}").status_code == 404
 
 
