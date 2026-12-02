@@ -66,3 +66,16 @@ Pontos de atenção para o advogado:
 2. Registrar o app em "Register your YVP App" e copiar a App Key para o cofre da igreja.
 3. No servidor, colocar `MER_YVP_APP_KEY=<chave>` no arquivo de ambiente (hml primeiro) e reiniciar. Testar "Ler aqui" em um plano de leitura.
 4. Conferir na tela: aviso de direitos, link da Biblica e as notas de rodapé (se a API as enviar no HTML).
+
+## Leitura dos Termos de Uso da YouVersion Platform (revisão de 17/08/2026)
+Licença gratuita, sem prazo, que qualquer parte pode encerrar com 30 dias de aviso. A YouVersion também pode parar ou mudar a oferta a qualquer momento, sem aviso (por isso o app cai no link se a API falhar). O acordo da Biblica termina junto com este.
+
+Compatível com o nosso uso: sem cobrança pelo app, sem IA em conversa com pessoas, sem uso das marcas da YouVersion, chave em sigilo no servidor, nenhum dado pessoal de quem lê é enviado a eles (o servidor é quem chama a API).
+
+Pontos de atenção (levar ao advogado):
+1. **Foro e lei de Oklahoma (EUA)**; ações só no condado de Oklahoma; renúncia a ação coletiva.
+2. **Indenização ampla** da igreja à YouVersion por qualquer ação de terceiros ligada ao app, ao uso pelos usuários ou ao uso das ferramentas. A responsabilidade da YouVersion é praticamente excluída ("como está").
+3. **Dados de uso agregados** (sem identificar pessoas) pertencem à YouVersion, e a igreja não pode desligar o relatório de uso embutido na API.
+4. **Dados do desenvolvedor** (quem registra o app) são repassados às editoras, como a Biblica, para conferir a licença.
+5. Instalar correções de segurança indicadas por eles de imediato; a conta pode ser suspensa se não o fizer.
+6. **Privacidade:** ao abrir o texto, o navegador carrega a folha de estilos da Bíblia de `cdn.youversion.com`, e a YouVersion passa a ver o IP de quem lê. Incluir uma linha sobre isso na próxima versão da política de privacidade (de preferência antes da produção, para evitar novo aceite geral).
