@@ -66,3 +66,25 @@ Pontos de atenção para o advogado:
 2. Registrar o app em "Register your YVP App" e copiar a App Key para o cofre da igreja.
 3. No servidor, colocar `MER_YVP_APP_KEY=<chave>` no arquivo de ambiente (hml primeiro) e reiniciar. Testar "Ler aqui" em um plano de leitura.
 4. Conferir na tela: aviso de direitos, link da Biblica e as notas de rodapé (se a API as enviar no HTML).
+
+## Leitura dos Termos de Uso da YouVersion Platform (revisão de 17/08/2026)
+Licença gratuita, sem prazo, que qualquer parte pode encerrar com 30 dias de aviso. A YouVersion também pode parar ou mudar a oferta a qualquer momento, sem aviso (por isso o app cai no link se a API falhar). O acordo da Biblica termina junto com este.
+
+Compatível com o nosso uso: sem cobrança pelo app, sem IA em conversa com pessoas, sem uso das marcas da YouVersion, chave em sigilo no servidor, nenhum dado pessoal de quem lê é enviado a eles (o servidor é quem chama a API).
+
+Pontos de atenção (levar ao advogado):
+1. **Foro e lei de Oklahoma (EUA)**; ações só no condado de Oklahoma; renúncia a ação coletiva.
+2. **Indenização ampla** da igreja à YouVersion por qualquer ação de terceiros ligada ao app, ao uso pelos usuários ou ao uso das ferramentas. A responsabilidade da YouVersion é praticamente excluída ("como está").
+3. **Dados de uso agregados** (sem identificar pessoas) pertencem à YouVersion, e a igreja não pode desligar o relatório de uso embutido na API.
+4. **Dados do desenvolvedor** (quem registra o app) são repassados às editoras, como a Biblica, para conferir a licença.
+5. Instalar correções de segurança indicadas por eles de imediato; a conta pode ser suspensa se não o fizer.
+6. **Privacidade:** ao abrir o texto, o navegador carrega a folha de estilos da Bíblia de `cdn.youversion.com`, e a YouVersion passa a ver o IP de quem lê. Incluir uma linha sobre isso na próxima versão da política de privacidade (de preferência antes da produção, para evitar novo aceite geral).
+
+## Leitura da Política de Privacidade da YouVersion (16/11/2025)
+Vale para quem usa os aplicativos e sites deles. Para o nosso uso (API chamada pelo servidor, sem conta de usuário), o que importa:
+- Quem abre `cdn.youversion.com` (a folha de estilos da Bíblia) entrega à YouVersion IP e dados do navegador. Eles guardam dados de cookies por cerca de 21 dias e a região aproximada pelo IP por cerca de 7 dias, e tratam os dados nos EUA.
+- Não vendem dados, não fazem anúncios de terceiros e usam IA internamente para recomendar conteúdo e entender o uso.
+- Textos **para baixar e ler offline** exigem repassar nome, e-mail ou telefone e país da pessoa à editora. **Nosso app não oferece download**, então isso não acontece. Manter assim.
+- Dados da conta do desenvolvedor são repassados às editoras para conferir a licença.
+
+Decisão pendente: incluir na política de privacidade do MER uma linha avisando que, ao abrir o texto da Bíblia no app, o navegador carrega a folha de estilos da YouVersion (nos EUA), que recebe o IP. Sugestão de texto: "Ao abrir o texto bíblico no app, seu navegador carrega a folha de estilos da YouVersion (EUA), que recebe seu endereço IP."
