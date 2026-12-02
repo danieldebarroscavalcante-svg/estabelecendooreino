@@ -11,6 +11,7 @@ from app.modules.giving import service as giving
 from app.modules.identity import service as _identity  # noqa: F401 - registers the outbox handlers
 from app.modules.notifications import service as notifications
 from app.modules.outbox import service as outbox
+from app.modules.privacy import service as privacy
 from app.modules.schedules import service as schedules
 from app.modules.services import service as services
 from app.workers.celery_app import celery_app
@@ -94,3 +95,12 @@ def email_bounces() -> int:
         found = notifications.read_bounces(db)
         db.commit()
         return found
+
+
+@celery_app.task(name="privacy.purge")
+def purge_expired_data() -> dict:
+    """Erases data past the 12-month retention period (LGPD)."""
+    with new_session() as db:
+        result = privacy.purge_expired(db)
+        db.commit()
+        return result

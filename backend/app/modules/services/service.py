@@ -462,3 +462,11 @@ def service_visits(db: Session, person_ids: set[int] | None) -> list[tuple[int, 
     if person_ids is not None:
         query = query.where(Attendance.person_id.in_(person_ids))
     return [(p, t) for p, t in db.execute(query)]
+
+
+# --- data retention (LGPD, 12 months) ---------------------------------------------------------
+
+
+def attendees_since(db: Session, cutoff: datetime) -> set[int]:
+    """People with a valid presence recorded since ``cutoff``."""
+    return set(db.scalars(select(Attendance.person_id).where(Attendance.recorded_at >= cutoff, Attendance.voided_at.is_(None))))

@@ -1,6 +1,6 @@
 import hashlib
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from sqlalchemy import select
@@ -9,9 +9,14 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError, bad_request, not_found
 from app.core.time import utcnow
 from app.modules.audit import service as audit
+from app.modules.care import service as care
+from app.modules.cells import service as cells
+from app.modules.events import service as events
+from app.modules.giving import service as giving
 from app.modules.identity import service as identity
 from app.modules.people import service as people
 from app.modules.privacy.models import Consent, DataSubjectRequest, LegalAcceptance, LegalDocument
+from app.modules.services import service as presence
 
 LEGAL_DIR = Path(__file__).parent / "legal"
 # LGPD art. 19, II: a complete answer within 15 days.
@@ -330,3 +335,46 @@ def reassign_person(db: Session, source_person_id: int, target_person_id: int) -
     for request in db.scalars(select(DataSubjectRequest).where(DataSubjectRequest.person_id == source_person_id)):
         request.person_id = target_person_id
     db.flush()
+
+
+# --- data retention (12 months) ---------------------------------------------------------------
+
+RETENTION_MONTHS = 12
+
+
+def purge_expired(db: Session, now: datetime | None = None) -> dict[str, int]:
+    """Erase, after 12 months without contact, visitors who never joined and event registrations of outsiders.
+
+    A person stays when anything still ties them to the church: an account, group, journey, donation (kept for
+    the tax period), recent presence, event or contact. Each erasure is audited without personal data.
+    """
+    cutoff = (now or utcnow()) - timedelta(days=30 * RETENTION_MONTHS)
+    candidates = people.retention_candidates(db, cutoff)
+    active = (
+        presence.attendees_since(db, cutoff)
+        | cells.people_active_since(db, cutoff)
+        | care.people_active_since(db, cutoff)
+        | events.people_active_since(db, cutoff)
+        | giving.donor_ids(db)
+        | identity.person_ids_with_account(db)
+    )
+    erased = 0
+    for person_id in sorted(candidates - active):
+        person = people.get_person(db, person_id)
+        if person is None:
+            continue
+        people.anonymize(db, person)
+        audit.record(db, actor_account_id=None, action="privacy.retention.person", entity="person", entity_id=person_id, sensitivity="privacidade")
+        erased += 1
+    keep = people.member_ids(db) | identity.person_ids_with_account(db)
+    registrations = events.purge_old_registrations(db, cutoff, keep)
+    if registrations:
+        audit.record(
+            db,
+            actor_account_id=None,
+            action="privacy.retention.registrations",
+            entity="event_order",
+            sensitivity="privacidade",
+            details={"count": registrations},
+        )
+    return {"people": erased, "registrations": registrations}

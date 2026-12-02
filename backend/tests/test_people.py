@@ -10,7 +10,7 @@ from app.core import br
 from app.modules.audit.models import AuditLog
 from app.modules.people import records
 from app.modules.people import service as people
-from app.modules.people.models import HouseholdMember, Person
+from app.modules.people.models import HouseholdMember, Person, TimelineEntry
 from app.modules.privacy import service as privacy
 from tests.conftest import make_account, sign_in
 
@@ -299,12 +299,16 @@ def test_member_registers_child_only_with_guardian_consent(client, db):
     assert client.patch(f"/api/v1/me/family/members/{pedro_id}", json={"nickname": "X"}).status_code == 404
 
 
-def test_adult_relatives_need_no_guardian_consent_and_go_to_the_same_family(client, db):
+def test_adults_need_their_own_account_and_minors_go_to_the_family(client, db):
     member(client, db)
-    client.post("/api/v1/me/family/members", json={"full_name": "João Souza", "relation": "conjuge", "birth_date": "1985-01-01"})
-    families = client.post("/api/v1/me/family/members", json={"full_name": "Lucas Souza", "relation": "filho", "birth_date": "2000-01-01"}).json()
+    refused = client.post("/api/v1/me/family/members", json={"full_name": "João Souza", "relation": "conjuge", "birth_date": "1985-01-01"})
+    assert refused.status_code == 400 and refused.json()["detail"]["code"] == "adult_needs_own_account"
+    adult_son = client.post("/api/v1/me/family/members", json={"full_name": "Lucas Souza", "relation": "filho", "birth_date": "2000-01-01"})
+    assert adult_son.status_code == 400
+    child = {"full_name": "Pedro Souza", "relation": "filho", "birth_date": "2015-01-01", "guardian_consent": True}
+    families = client.post("/api/v1/me/family/members", json=child).json()
     assert len(families) == 1
-    assert sorted(m["relation"] for m in families[0]["members"]) == ["conjuge", "filho", "responsavel"]
+    assert sorted(m["relation"] for m in families[0]["members"]) == ["filho", "responsavel"]
 
 
 def test_minor_cannot_register_a_family(client, db):
@@ -330,7 +334,9 @@ def test_relatives_with_account_edit_themselves(client, db):
 
 def test_family_removal_rules(client, db):
     member(client, db)
-    family = client.post("/api/v1/me/family/members", json={"full_name": "Lucas Souza", "relation": "filho", "birth_date": "2000-01-01"}).json()[0]
+    family = client.post(
+        "/api/v1/me/family/members", json={"full_name": "Lucas Souza", "relation": "filho", "birth_date": "2015-01-01", "guardian_consent": True}
+    ).json()[0]
     me_row = next(m for m in family["members"] if m["relation"] == "responsavel")
     lucas = next(m for m in family["members"] if m["relation"] == "filho")
     # The family keeps someone who answers for it.
@@ -398,7 +404,27 @@ def test_anonymization_removes_family_links(client, db):
     created = new_person(client, full_name="Pessoa Que Sai", nickname="Sai")
     person = records.by_public_id(db, created["id"])
     records.create_household(db, person, actor_account_id=None)
+    records.add_timeline(db, person.id, "nota", "Visita feita a Pessoa Que Sai", actor_account_id=None)
     people.anonymize(db, person)
     assert person.nickname is None
     assert db.scalar(select(HouseholdMember).where(HouseholdMember.person_id == person.id)) is None
+    assert db.scalar(select(TimelineEntry).where(TimelineEntry.person_id == person.id)) is None
     assert client.get(f"/api/v1/people/{created['id']}").status_code == 404
+
+
+def test_pastoral_timeline_entries_are_stored_encrypted_and_shown_decrypted(client, db):
+    from sqlalchemy import select
+
+    from app.modules.people import records
+    from app.modules.people.models import TimelineEntry
+
+    pastor = make_account(db, "pastor.cripto@exemplo.com", "Pastor Cripto", roles=[("pastor", "church", None)])
+    person = people.create_person(db, full_name="Pessoa Atendida", email=None)
+    records.add_timeline(db, person.id, "aconselhamento", "Conversa sobre o casamento", sensitivity="pastoral", actor_account_id=pastor.id)
+    records.add_timeline(db, person.id, "nota", "Visita feita", actor_account_id=pastor.id)
+    stored = {e.sensitivity: e.title for e in db.scalars(select(TimelineEntry).where(TimelineEntry.person_id == person.id))}
+    assert stored["pastoral"].startswith("enc:") and "casamento" not in stored["pastoral"]
+    assert stored["geral"] == "Visita feita"
+    sign_in(client, db, pastor)
+    titles = [e["title"] for e in client.get(f"/api/v1/people/{person.public_id}/timeline").json()]
+    assert "Conversa sobre o casamento" in titles and "Visita feita" in titles

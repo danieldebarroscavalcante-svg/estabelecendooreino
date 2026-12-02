@@ -8,7 +8,7 @@ export default function FamiliaPage() {
     <>
       <NavBar title="Família" back={{ href: "/app/eu", label: "Eu" }} />
       <main className="mx-auto max-w-xl px-4 pb-10">
-        <LargeTitle subtitle="Cadastre seu cônjuge e seus filhos para inscrevê-los em eventos e no MER KIDS.">Minha família</LargeTitle>
+        <LargeTitle subtitle="Cadastre seus filhos e outros menores sob sua responsabilidade para inscrevê-los em eventos e no MER KIDS.">Minha família</LargeTitle>
         <FamilyManager />
       </main>
     </>

@@ -6,7 +6,7 @@ from decimal import Decimal
 from sqlalchemy import select
 
 from app.core.email import memory_sender
-from app.core.time import utcnow
+from app.core.time import local_tz, utcnow
 from app.modules.giving import pix
 from app.modules.giving import service as giving
 from app.modules.giving.models import Donation
@@ -76,7 +76,7 @@ def test_treasury_confirms_and_the_member_gets_the_receipt(client, db):
     waiting = client.get(f"{TREASURY}/donations", params={"status": "aguardando"}).json()
     assert [(w["person"]["name"], w["amount"]) for w in waiting] == [("Maria Souza", "50.00"), ("Maria Souza", "150.00")]
     memory_sender.sent.clear()
-    today = utcnow().date()
+    today = utcnow().astimezone(local_tz()).date()
     confirmed = client.post(f"{TREASURY}/donations/{first['id']}/confirm", json={"paid_on": str(today)}).json()
     assert confirmed["status"] == "confirmada" and confirmed["receipt_number"] == f"{today.year}-000001"
     [mail] = memory_sender.sent
@@ -109,7 +109,9 @@ def test_not_found_and_stale_qr_codes(client, db):
     assert giving.expire_stale(db) == 1
     assert client.get(f"{TREASURY}/donations", params={"status": "aguardando"}).json() == []
     # The treasury can still confirm it if it shows up later in the statement.
-    assert client.post(f"{TREASURY}/donations/{b['id']}/confirm", json={"paid_on": str(utcnow().date())}).json()["status"] == "confirmada"
+    assert (
+        client.post(f"{TREASURY}/donations/{b['id']}/confirm", json={"paid_on": str(utcnow().astimezone(local_tz()).date())}).json()["status"] == "confirmada"
+    )
 
 
 def test_manual_contribution_and_anonymous_envelope(client, db):
@@ -122,10 +124,18 @@ def test_manual_contribution_and_anonymous_envelope(client, db):
     dizimo = next(f["id"] for f in client.get(f"{TREASURY}/funds").json() if f["name"] == "Dízimo")
     named = client.post(
         f"{TREASURY}/donations",
-        json={"person_id": str(joao.public_id), "fund_id": dizimo, "amount": "200", "method": "dinheiro", "paid_on": str(utcnow().date())},
+        json={
+            "person_id": str(joao.public_id),
+            "fund_id": dizimo,
+            "amount": "200",
+            "method": "dinheiro",
+            "paid_on": str(utcnow().astimezone(local_tz()).date()),
+        },
     ).json()
     assert (named["status"], named["method"], named["person"]["name"]) == ("confirmada", "Dinheiro", "João Lima")
-    anonymous = client.post(f"{TREASURY}/donations", json={"fund_id": dizimo, "amount": "30", "method": "dinheiro", "paid_on": str(utcnow().date())}).json()
+    anonymous = client.post(
+        f"{TREASURY}/donations", json={"fund_id": dizimo, "amount": "30", "method": "dinheiro", "paid_on": str(utcnow().astimezone(local_tz()).date())}
+    ).json()
     assert anonymous["person"] is None and anonymous["receipt_number"]
 
 
@@ -134,7 +144,7 @@ def test_offerings_and_month_totals(client, db):
     member(client, db)
     d = client.post(ME, json={"fund_id": fund_id(client), "amount": "100"}).json()
     treasurer(client, db)
-    today = utcnow().date()
+    today = utcnow().astimezone(local_tz()).date()
     client.post(f"{TREASURY}/donations/{d['id']}/confirm", json={"paid_on": str(today)})
     funds = {f["name"]: f["id"] for f in client.get(f"{TREASURY}/funds").json()}
     client.post(
@@ -175,7 +185,7 @@ def test_who_sees_what(client, db):
     assert client.post(f"{TREASURY}/donations/{d['id']}/confirm", json={"paid_on": str(date.today())}).status_code == 403
     # The treasury exports the month.
     treasurer(client, db)
-    client.post(f"{TREASURY}/donations/{d['id']}/confirm", json={"paid_on": str(utcnow().date())})
+    client.post(f"{TREASURY}/donations/{d['id']}/confirm", json={"paid_on": str(utcnow().astimezone(local_tz()).date())})
     text = client.get(f"{TREASURY}/donations.csv").content.decode("utf-8-sig")
     assert text.splitlines()[0].startswith("Recibo;Data do pagamento;Fundo;Valor") and "Maria Souza" in text and "100,00" in text
 

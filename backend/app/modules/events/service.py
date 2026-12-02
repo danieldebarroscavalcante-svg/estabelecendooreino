@@ -829,3 +829,49 @@ def remove_team_member(db: Session, ctx: AccessContext, member: EventTeamMember,
             access.revoke_assignment(db, ctx, member.role_assignment_id, ip=ip)
     db.delete(member)
     db.flush()
+
+
+# --- data retention (LGPD, 12 months) ---------------------------------------------------------
+
+ANON_NAME = "Pessoa anonimizada"
+
+
+def people_active_since(db: Session, cutoff: datetime) -> set[int]:
+    """People registered, or registering others, for an event happening since ``cutoff``."""
+    last = select(EventSession.event_id).group_by(EventSession.event_id).having(func.max(EventSession.starts_at) >= cutoff)
+    orders = select(EventOrder.buyer_person_id).where(EventOrder.event_id.in_(last), EventOrder.buyer_person_id.is_not(None))
+    tickets = select(Ticket.person_id).join(EventOrder, EventOrder.id == Ticket.order_id).where(EventOrder.event_id.in_(last), Ticket.person_id.is_not(None))
+    return set(db.scalars(orders)) | set(db.scalars(tickets))
+
+
+def purge_old_registrations(db: Session, cutoff: datetime, keep_person_ids: set[int]) -> int:
+    """Erase the identification of registrations for events that ended before ``cutoff``.
+
+    Registrations of people who stay in the church record (``keep_person_ids``: members and people with an
+    account) are kept. The count of tickets and checkins stays for the event numbers.
+    """
+    ended = select(EventSession.event_id).group_by(EventSession.event_id).having(func.max(EventSession.starts_at) < cutoff)
+    orders = list(db.scalars(select(EventOrder).where(EventOrder.event_id.in_(ended), EventOrder.buyer_name != ANON_NAME, EventOrder.is_test.is_(False))))
+    erased = 0
+    for order in orders:
+        if order.buyer_person_id in keep_person_ids:
+            continue
+        order.buyer_name = ANON_NAME
+        order.buyer_email = f"anonimizado-{order.id}@invalid.local"
+        order.buyer_phone = None
+        order.buyer_person_id = None
+        for ticket in db.scalars(select(Ticket).where(Ticket.order_id == order.id)):
+            if ticket.person_id in keep_person_ids:
+                continue
+            ticket.attendee_name = ANON_NAME
+            ticket.accessibility_need = None
+            ticket.person_id = None
+        erased += 1
+    waiting = list(db.scalars(select(WaitlistEntry).where(WaitlistEntry.event_id.in_(ended), WaitlistEntry.name != ANON_NAME)))
+    for entry in waiting:
+        entry.name = ANON_NAME
+        entry.email = f"anonimizado-{entry.id}@invalid.local"
+        entry.phone = None
+        erased += 1
+    db.flush()
+    return erased

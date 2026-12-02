@@ -10,7 +10,7 @@ from sqlalchemy import select
 from app.core import email as core_email
 from app.core.config import get_settings
 from app.core.email import Email, memory_sender, send_email
-from app.core.time import utcnow
+from app.core.time import local_tz, utcnow
 from app.modules.cells import service as cells
 from app.modules.giving import service as giving
 from app.modules.ministries import service as ministries
@@ -167,7 +167,7 @@ def test_schedules_and_receipts_land_in_the_center(client, db):
     maria = make_account(db, "maria@exemplo.com", "Maria Souza")
     fund = giving.funds(db)[0]
     donation = giving.start(db, person_id=maria.person_id, fund=fund, amount=giving.parse_amount("50"))
-    giving.confirm(db, donation, paid_on=utcnow().date(), amount=None, account_id=None)
+    giving.confirm(db, donation, paid_on=utcnow().astimezone(local_tz()).date(), amount=None, account_id=None)
     item = db.scalar(select(Notification).where(Notification.person_id == maria.person_id))
     assert (item.topic, item.title) == ("contribuicoes", "Contribuição recebida") and "R$ 50,00" in item.body
 

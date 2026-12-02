@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from sqlalchemy import BigInteger, Boolean, Date, DateTime, ForeignKey, Index, Integer, String, UniqueConstraint, func, text
+from sqlalchemy import BigInteger, Boolean, Date, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, func, text
 from sqlalchemy.dialects.postgresql import CITEXT, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -101,7 +101,8 @@ class TimelineEntry(IdMixin, Base):
 
     person_id: Mapped[int] = mapped_column(ForeignKey("person.id"))
     kind: Mapped[str] = mapped_column(String(40))
-    title: Mapped[str] = mapped_column(String(200))
+    # Pastoral entries are stored encrypted ("enc:" + token), which is longer than the plain 200 characters.
+    title: Mapped[str] = mapped_column(Text)
     ref_type: Mapped[str | None] = mapped_column(String(40))
     ref_id: Mapped[int | None] = mapped_column(BigInteger)
     # "pastoral" entries are shown only to pastoral roles.

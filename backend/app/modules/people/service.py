@@ -1,11 +1,11 @@
-from datetime import date
+from datetime import date, datetime
 
 from sqlalchemy import delete, func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from app.core.errors import AppError
 from app.core.time import utcnow
-from app.modules.people.models import HouseholdMember, Person, PersonStatus
+from app.modules.people.models import HouseholdMember, Person, PersonStatus, RegistrationReview, TimelineEntry
 
 ADULT_AGE = 18
 
@@ -104,6 +104,10 @@ def anonymize(db: Session, person: Person) -> None:
     person.anonymized_at = utcnow()
     # Family links identify the person through their relatives.
     db.execute(delete(HouseholdMember).where(HouseholdMember.person_id == person.id))
+    # The history and the registration details can name the person, so they go too.
+    db.execute(delete(TimelineEntry).where(TimelineEntry.person_id == person.id))
+    for review in db.scalars(select(RegistrationReview).where(RegistrationReview.person_id == person.id)):
+        review.details = {}
     db.flush()
 
 
@@ -133,3 +137,44 @@ def export(person: Person, status: PersonStatus) -> dict:
         "campos_adicionais": person.custom_fields,
         "cadastrado_em": person.created_at.isoformat() if person.created_at else None,
     }
+
+
+# --- data retention (LGPD, 12 months) ---------------------------------------------------------
+
+
+def member_ids(db: Session) -> set[int]:
+    return set(db.scalars(select(Person.id).join(PersonStatus, PersonStatus.id == Person.status_id).where(PersonStatus.counts_as_member.is_(True))))
+
+
+def retention_candidates(db: Session, cutoff: datetime) -> set[int]:
+    """Visitors untouched since ``cutoff``: not changed, no history entry, not pending review, not in a family with a member."""
+    visitors = (
+        select(Person.id)
+        .join(PersonStatus, PersonStatus.id == Person.status_id)
+        .where(
+            PersonStatus.key == "visitante",
+            Person.anonymized_at.is_(None),
+            Person.deceased_at.is_(None),
+            Person.merged_into_id.is_(None),
+            Person.created_at < cutoff,
+            Person.updated_at < cutoff,
+        )
+    )
+    ids = set(db.scalars(visitors))
+    if not ids:
+        return ids
+    recent = set(db.scalars(select(TimelineEntry.person_id).where(TimelineEntry.occurred_at >= cutoff, TimelineEntry.person_id.in_(ids))))
+    pending = set(db.scalars(select(RegistrationReview.person_id).where(RegistrationReview.status == "pendente", RegistrationReview.person_id.in_(ids))))
+    # A visitor is also kept while someone of their family is a member: the family record belongs to that member.
+    own = aliased(HouseholdMember)
+    kin = aliased(HouseholdMember)
+    with_member = set(
+        db.scalars(
+            select(own.person_id)
+            .join(kin, kin.household_id == own.household_id)
+            .join(Person, Person.id == kin.person_id)
+            .join(PersonStatus, PersonStatus.id == Person.status_id)
+            .where(own.person_id.in_(ids), PersonStatus.counts_as_member.is_(True))
+        )
+    )
+    return ids - recent - pending - with_member

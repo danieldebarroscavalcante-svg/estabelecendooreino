@@ -10,7 +10,7 @@ from typing import Any
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
-from app.core import br
+from app.core import br, crypto
 from app.core.errors import bad_request, conflict, forbidden, not_found
 from app.modules.identity.models import UserAccount
 from app.modules.people import service as base
@@ -448,6 +448,17 @@ def remove_member(db: Session, household: Household, person: Person, *, actor_ac
 # --- timeline -------------------------------------------------------------------------------
 
 
+ENC_PREFIX = "enc:"
+TIMELINE_CONTEXT = "timeline-pastoral"
+
+
+def timeline_title(entry: TimelineEntry) -> str:
+    """The readable title of an entry (pastoral ones are decrypted here, never written back)."""
+    if entry.title.startswith(ENC_PREFIX):
+        return crypto.decrypt(entry.title[len(ENC_PREFIX) :], context=TIMELINE_CONTEXT)
+    return entry.title
+
+
 def add_timeline(
     db: Session,
     person_id: int,
@@ -460,8 +471,10 @@ def add_timeline(
     actor_account_id: int | None = None,
     occurred_at: datetime | None = None,
 ) -> TimelineEntry:
+    # Counseling and prayer facts reveal beliefs, health or private life: they are stored encrypted (LGPD, art. 11).
+    stored = f"{ENC_PREFIX}{crypto.encrypt(title[:200], context=TIMELINE_CONTEXT)}" if sensitivity == "pastoral" else title[:200]
     entry = TimelineEntry(
-        person_id=person_id, kind=kind, title=title[:200], ref_type=ref_type, ref_id=ref_id, sensitivity=sensitivity, actor_account_id=actor_account_id
+        person_id=person_id, kind=kind, title=stored, ref_type=ref_type, ref_id=ref_id, sensitivity=sensitivity, actor_account_id=actor_account_id
     )
     if occurred_at is not None:
         entry.occurred_at = occurred_at

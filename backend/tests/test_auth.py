@@ -18,7 +18,7 @@ def register_new(client, db, email="nova@exemplo.com", name="Maria da Silva"):
     info = client.get("/api/v1/auth/register").json()
     return client.post(
         "/api/v1/auth/register",
-        json={"full_name": name, "document_ids": [d["id"] for d in info["documents"]], "consents": {"participacao": True, "comunicacao": True}},
+        json={"full_name": name, "document_ids": [d["id"] for d in info["documents"]], "consents": {"participacao": True, "comunicacao": True}, "adult": True},
     )
 
 
@@ -37,10 +37,17 @@ def test_signup_requires_terms_and_participation_consent(client, db):
     client.post("/api/v1/auth/code/request", json={"email": email})
     client.post("/api/v1/auth/code/verify", json={"email": email, "code": last_code(email)})
     info = client.get("/api/v1/auth/register").json()
-    no_terms = client.post("/api/v1/auth/register", json={"full_name": "Fulano de Tal", "document_ids": [], "consents": {"participacao": True}})
+    no_terms = client.post("/api/v1/auth/register", json={"full_name": "Fulano de Tal", "document_ids": [], "consents": {"participacao": True}, "adult": True})
     assert no_terms.json()["detail"]["code"] == "terms_required"
-    no_consent = client.post("/api/v1/auth/register", json={"full_name": "Fulano de Tal", "document_ids": [d["id"] for d in info["documents"]], "consents": {}})
+    no_consent = client.post(
+        "/api/v1/auth/register", json={"full_name": "Fulano de Tal", "document_ids": [d["id"] for d in info["documents"]], "consents": {}, "adult": True}
+    )
     assert no_consent.json()["detail"]["code"] == "required_consent"
+    minor = client.post(
+        "/api/v1/auth/register",
+        json={"full_name": "Fulano de Tal", "document_ids": [d["id"] for d in info["documents"]], "consents": {"participacao": True}},
+    )
+    assert minor.status_code == 400 and minor.json()["detail"]["code"] == "adult_required"
 
 
 def test_registration_page_lists_documents_and_purposes(client, db):
@@ -202,7 +209,7 @@ def test_new_terms_version_blocks_until_accepted(client, db):
     db.add(
         LegalDocument(
             kind="termos",
-            version="v2",
+            version="v99",
             title="Termo de uso",
             content_md="# Termo de uso\n\nNovo.",
             content_sha256="x",

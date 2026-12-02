@@ -28,5 +28,7 @@ celery_app.conf.update(
         "announcements-send": {"task": "announcements.send", "schedule": 120.0},
         # Bounced addresses, from the mailbox folder (ADR 0010).
         "email-bounces": {"task": "email.bounces", "schedule": 3600.0},
+        # Visitors and event registrations past 12 months without contact are erased.
+        "privacy-purge": {"task": "privacy.purge", "schedule": 24 * 3600.0},
     },
 )

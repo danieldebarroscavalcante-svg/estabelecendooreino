@@ -624,3 +624,13 @@ def step_people(db: Session, step_public_id: str, done: bool, person_ids: set[in
         )
     )
     return {p for e, p in rows if (e in finished) == done}
+
+
+# --- data retention (LGPD, 12 months) ---------------------------------------------------------
+
+
+def people_active_since(db: Session, cutoff: datetime) -> set[int]:
+    """People with journey or consolidation activity since ``cutoff``."""
+    enrolled = select(JourneyEnrollment.person_id).where(JourneyEnrollment.updated_at >= cutoff)
+    tasks = select(FollowUpTask.person_id).where((FollowUpTask.created_at >= cutoff) | (FollowUpTask.done_at >= cutoff))
+    return set(db.scalars(enrolled)) | set(db.scalars(tasks))

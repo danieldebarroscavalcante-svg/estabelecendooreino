@@ -625,7 +625,10 @@ def person_timeline(
         raise forbidden()
     person = _readable(db, ctx, person_id)
     entries = records.timeline(db, person.id, include_pastoral=ctx.unrestricted("pastoral_care.read"), before_id=before_id)
-    return [TimelineOut.model_validate(e, from_attributes=True) for e in entries]
+    out = [TimelineOut.model_validate(e, from_attributes=True) for e in entries]
+    for item, entry in zip(out, entries, strict=True):
+        item.title = records.timeline_title(entry)
+    return out
 
 
 @router.get("/{person_id}/families")
@@ -740,6 +743,8 @@ def add_my_family_member(
         target = own[0].household if own else records.create_household(db, me, actor_account_id=ctx.account_id)
     # Without a birth date, a child is treated as a minor until the date is filled in.
     child = (body.relation == "filho" and body.birth_date is None) or base.is_minor(Person(full_name=body.full_name, birth_date=body.birth_date))
+    if not child:
+        raise bad_request("adult_needs_own_account", "Cônjuge e outros adultos precisam ter a própria conta. Peça para entrarem no app com o próprio e-mail.")
     if child and not body.guardian_consent:
         raise bad_request("guardian_consent_required", "Para cadastrar uma criança, o responsável precisa autorizar o uso dos dados dela.")
     data = body.model_dump(exclude_unset=True, exclude={"relation", "guardian_consent"})

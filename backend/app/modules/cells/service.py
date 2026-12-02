@@ -1,7 +1,7 @@
 """MER HOME groups, hierarchy, participants, leaders and join requests (milestone M3: F1-20, F1-22)."""
 
 from dataclasses import dataclass
-from datetime import time
+from datetime import datetime, time
 from decimal import Decimal
 
 from sqlalchemy import func, select
@@ -413,3 +413,14 @@ def with_status(db: Session, status: str, cell_ids: set[int] | None) -> list[Cel
     if cell_ids is not None:
         query = query.where(Cell.id.in_(cell_ids))
     return list(db.scalars(query))
+
+
+# --- data retention (LGPD, 12 months) ---------------------------------------------------------
+
+
+def people_active_since(db: Session, cutoff: datetime) -> set[int]:
+    """People in a group now, who left it since ``cutoff`` or who asked to join since then."""
+    day = cutoff.date()
+    members = select(CellMembership.person_id).where((CellMembership.left_on.is_(None)) | (CellMembership.left_on >= day))
+    asked = select(CellJoinRequest.person_id).where(CellJoinRequest.created_at >= cutoff)
+    return set(db.scalars(members)) | set(db.scalars(asked))

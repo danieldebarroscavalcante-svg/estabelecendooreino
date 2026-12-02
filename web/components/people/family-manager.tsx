@@ -12,10 +12,10 @@ import { Spinner } from "@/components/ui/spinner";
 import { api, ApiError } from "@/lib/api";
 import { age, GENDERS, type Family } from "@/lib/people";
 
+// Adults (spouse and others) have their own account; here only minors under the person's care are added.
 const ADD_RELATIONS = [
   { value: "filho", label: "Filho ou filha" },
-  { value: "conjuge", label: "Cônjuge" },
-  { value: "outro", label: "Outro familiar" },
+  { value: "outro", label: "Outro menor sob minha responsabilidade" },
 ];
 
 /** Families of the signed-in person, with adding, editing and removing relatives. */
@@ -265,18 +265,16 @@ function AddRelativeSheet({
             onChange={(e) => setConsent(e.target.checked)}
           />
         )}
-        {relation === "conjuge" && (
-          <p className="footnote text-text-secondary">
-            Se o seu cônjuge vai usar o app, peça para ele entrar com o próprio
-            e-mail. A secretaria junta os cadastros, se for preciso.
-          </p>
-        )}
+        {!isChild && (relation === "outro" || birth) && <Notice tone="warning" title="Só menores de 18 anos entram aqui. Informe a data de nascimento." />}
+        <p className="footnote text-text-secondary">
+          Cônjuge e outros adultos precisam ter a própria conta: peça para entrarem no app com o próprio e-mail.
+        </p>
         {error && <Notice tone="error" title={error} />}
         <Button
           block
           size="large"
           loading={busy}
-          disabled={name.trim().length < 3 || (isChild && !consent)}
+          disabled={name.trim().length < 3 || !isChild || (isChild && !consent)}
           onClick={submit}
         >
           Adicionar

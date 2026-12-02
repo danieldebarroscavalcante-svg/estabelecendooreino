@@ -414,3 +414,10 @@ def export_account(db: Session, person_id: int) -> dict | None:
         "login_externo": list(providers),
         "verificacao_em_duas_etapas": account.totp_enabled_at is not None,
     }
+
+
+# --- data retention (LGPD, 12 months) ---------------------------------------------------------
+
+
+def person_ids_with_account(db: Session) -> set[int]:
+    return set(db.scalars(select(UserAccount.person_id)))
