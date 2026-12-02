@@ -5,6 +5,7 @@ LGPD, art. 37. Documento interno, mantido pelo encarregado. Revisar a cada mudan
 - **Controlador:** Ministério Estabelecendo o Reino, CNPJ 32.075.447/0001-16
 - **Encarregado (DPO):** Daniel de Barros Cavalcante, privacidade@estabelecendooreino.com
 - **Última revisão:** dezembro/2026 (preenchido pelo sistema; conferir com o advogado)
+- **Cadastros fora do app:** não existem (confirmado pelo pastor presidente em 02/12/2026).
 
 | # | Tratamento | Finalidade | Base legal | Dados | Quem acessa | Operadores | Guarda |
 |---|---|---|---|---|---|---|---|
