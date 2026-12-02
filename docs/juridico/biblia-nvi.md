@@ -29,3 +29,27 @@ Poderiam informar: (1) se o uso é permitido pela licença rápida da YouVersion
 Em Cristo,
 [nome de quem assina], pelo Ministério Estabelecendo o Reino
 contato@estabelecendooreino.com
+
+## Leitura do acordo da Biblica (02/12/2026)
+Documento interno. O acordo tem cláusula de confidencialidade: não publicar o texto nem as condições fora da igreja e do advogado.
+
+Compatível com o nosso uso:
+- Gratuito e sem royalties; exige uso não comercial (sem anúncios, assinatura ou cobrança). É o nosso caso.
+- Texto buscado pela API da YouVersion, exibido online, sem baixar o livro.
+- Sem IA para gerar conteúdo personalizado: não usamos.
+
+Regras que o app precisa cumprir (ver nota técnica no backlog):
+1. **No máximo 2 capítulos ou 25 versículos por vez** para cada pessoa (vale o maior). Passagens de planos que passem disso precisam ser divididas.
+2. **Não guardar o texto no nosso banco.** Buscar na hora pela API. Ao fim do acordo é preciso destruir qualquer arquivo com o texto em 72 horas e retirar do ar.
+3. **Não alterar o texto** e mostrar as **notas de rodapé** junto.
+4. Mostrar em toda exibição o **aviso de direitos e de marca** (vindo da API) e um **link direto para a Biblica** com a palavra "Biblica".
+5. **Estatísticas de uso:** a Biblica pode obter relatórios de uso pela API; não bloquear esse acesso.
+6. Não usar o acesso à Bíblia para coletar dados pessoais. Os dados do cadastro seguem a política de privacidade; o trecho bíblico é buscado pelo servidor, sem repassar dados de quem lê.
+7. **Novas versões do produto** (mudanças grandes) precisam ser comunicadas e aprovadas por escrito pela Biblica.
+
+Pontos de atenção para o advogado:
+- Lei aplicável do Colorado (EUA), com reunião, mediação e **arbitragem no Colorado**.
+- **Indenização** (cada parte responde pelos danos causados à outra).
+- Prazo de 2 anos, com renovação automática; a Biblica pode encerrar se o conteúdo não estiver no ar em 12 meses ou em caso de descumprimento (7 dias para corrigir).
+- O acordo termina junto com o contrato da YouVersion (**SDK License**), que também precisa ser lido antes.
+- Quem aceita declara ter poderes para vincular a igreja: deve ser o representante legal (pastor presidente).
