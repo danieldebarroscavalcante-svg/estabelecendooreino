@@ -11,7 +11,14 @@ import { Segmented } from "@/components/ui/segmented";
 import { Sheet } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
 import { api, ApiError } from "@/lib/api";
-import { dateLong, dateShort, type Devotional, type Live, type MessageSummary, type PlanSummary } from "@/lib/content";
+import {
+  dateLong,
+  dateShort,
+  type Devotional,
+  type Live,
+  type MessageSummary,
+  type PlanSummary,
+} from "@/lib/content";
 
 type Tab = "mensagens" | "devocionais" | "planos";
 
@@ -27,13 +34,37 @@ export default function ConteudoPage() {
 
   return (
     <main className="mx-auto max-w-xl px-4 pb-10">
-      <LargeTitle subtitle="Mensagens, devocionais e planos de leitura.">Conteúdo</LargeTitle>
+      <LargeTitle subtitle="Mensagens, devocionais e planos de leitura.">
+        Conteúdo
+      </LargeTitle>
       {live?.channel_url && (
-        <a href={live.live_now ? (live.live_url ?? live.channel_url) : live.channel_url} target="_blank" rel="noreferrer" className="mt-2 flex items-center gap-3 rounded-card bg-surface px-4 py-3 shadow-card">
-          <span className={live.live_now ? "h-2.5 w-2.5 animate-pulse rounded-full bg-danger" : "h-2.5 w-2.5 rounded-full bg-fill"} aria-hidden="true" />
+        <a
+          href={
+            live.live_now
+              ? (live.live_url ?? live.channel_url)
+              : live.channel_url
+          }
+          target="_blank"
+          rel="noreferrer"
+          className="mt-2 flex items-center gap-3 rounded-card bg-surface px-4 py-3 shadow-card"
+        >
+          <span
+            className={
+              live.live_now
+                ? "h-2.5 w-2.5 animate-pulse rounded-full bg-danger"
+                : "h-2.5 w-2.5 rounded-full bg-fill"
+            }
+            aria-hidden="true"
+          />
           <span className="min-w-0 flex-1">
-            <span className="block font-medium">{live.live_now ? "Ao vivo agora" : "Culto ao vivo"}</span>
-            <span className="block footnote text-text-secondary">{live.live_now ? `${live.service ?? "Culto"} · toque para assistir` : "Os cultos passam no canal do YouTube"}</span>
+            <span className="block font-medium">
+              {live.live_now ? "Ao vivo agora" : "Culto ao vivo"}
+            </span>
+            <span className="block footnote text-text-secondary">
+              {live.live_now
+                ? `${live.service ?? "Culto"} · toque para assistir`
+                : "Os cultos passam no canal do YouTube"}
+            </span>
           </span>
           <Icon name="external" size={18} className="text-text-secondary" />
         </a>
@@ -65,7 +96,11 @@ function useList<T>(path: string): { items: T[] | null; error: string | null } {
   useEffect(() => {
     api<T[]>(path)
       .then(setItems)
-      .catch((e) => setError(e instanceof ApiError ? e.message : "Não foi possível carregar."));
+      .catch((e) =>
+        setError(
+          e instanceof ApiError ? e.message : "Não foi possível carregar.",
+        ),
+      );
   }, [path]);
   return { items, error };
 }
@@ -82,12 +117,20 @@ function Messages() {
   const { items, error } = useList<MessageSummary>("/content/messages");
   if (error) return <Notice tone="error" title={error} />;
   if (!items) return <Loading />;
-  if (items.length === 0) return <p className="px-1 text-text-secondary">As mensagens aparecem aqui assim que forem publicadas.</p>;
+  if (items.length === 0)
+    return (
+      <p className="px-1 text-text-secondary">
+        As mensagens aparecem aqui assim que forem publicadas.
+      </p>
+    );
   return (
     <ul className="divide-y divide-separator/70 rounded-card bg-surface shadow-card">
       {items.map((m) => (
         <li key={m.id}>
-          <Link href={`/app/conteudo/mensagens/${m.id}`} className="flex min-h-[64px] items-center justify-between gap-3 px-4 py-3">
+          <Link
+            href={`/app/conteudo/mensagens/${m.id}`}
+            className="flex min-h-[64px] items-center justify-between gap-3 px-4 py-3"
+          >
             <span className="min-w-0">
               <span className="block font-medium">{m.title}</span>
               <span className="block footnote text-text-secondary">
@@ -96,7 +139,11 @@ function Messages() {
                 {m.series && ` · ${m.series.title}`}
               </span>
             </span>
-            <Icon name="chevron" size={16} className="shrink-0 text-text-secondary" />
+            <Icon
+              name="chevron"
+              size={16}
+              className="shrink-0 text-text-secondary"
+            />
           </Link>
         </li>
       ))}
@@ -109,13 +156,22 @@ function Devotionals() {
   const [open, setOpen] = useState<Devotional | null>(null);
   if (error) return <Notice tone="error" title={error} />;
   if (!items) return <Loading />;
-  if (items.length === 0) return <p className="px-1 text-text-secondary">Os devocionais aparecem no dia em que forem publicados.</p>;
+  if (items.length === 0)
+    return (
+      <p className="px-1 text-text-secondary">
+        Os devocionais aparecem no dia em que forem publicados.
+      </p>
+    );
   return (
     <>
       <ul className="divide-y divide-separator/70 rounded-card bg-surface shadow-card">
         {items.map((d) => (
           <li key={d.id}>
-            <button type="button" onClick={() => setOpen(d)} className="flex min-h-[64px] w-full items-center justify-between gap-3 px-4 py-3 text-left">
+            <button
+              type="button"
+              onClick={() => setOpen(d)}
+              className="flex min-h-[64px] w-full items-center justify-between gap-3 px-4 py-3 text-left"
+            >
               <span className="min-w-0">
                 <span className="block font-medium">{d.title}</span>
                 <span className="block footnote text-text-secondary">
@@ -123,19 +179,37 @@ function Devotionals() {
                   {d.reference && ` · ${d.reference}`}
                 </span>
               </span>
-              <Icon name="chevron" size={16} className="shrink-0 text-text-secondary" />
+              <Icon
+                name="chevron"
+                size={16}
+                className="shrink-0 text-text-secondary"
+              />
             </button>
           </li>
         ))}
       </ul>
-      <Sheet open={open !== null} onClose={() => setOpen(null)} title={open?.title ?? ""}>
+      <Sheet
+        open={open !== null}
+        onClose={() => setOpen(null)}
+        title={open?.title ?? ""}
+      >
         {open && (
           <div className="space-y-4">
             <p className="footnote text-text-secondary">
               {dateLong(open.publish_on)}
               {open.author && ` · ${open.author}`}
             </p>
-            {open.reference && open.links && <ReferenceLinks references={[{ text: open.reference, links: open.links }]} />}
+            {open.reference && open.links && (
+              <ReferenceLinks
+                references={[
+                  {
+                    text: open.reference,
+                    links: open.links,
+                    inline: open.inline,
+                  },
+                ]}
+              />
+            )}
             {open.body.split("\n\n").map((p, i) => (
               <p key={i} className="whitespace-pre-line">
                 {p}
@@ -149,29 +223,65 @@ function Devotionals() {
 }
 
 function Plans() {
-  const [data, setData] = useState<{ plans: PlanSummary[]; streak: number } | null>(null);
+  const [data, setData] = useState<{
+    plans: PlanSummary[];
+    streak: number;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     api<{ plans: PlanSummary[]; streak: number }>("/content/plans")
       .then(setData)
-      .catch((e) => setError(e instanceof ApiError ? e.message : "Não foi possível carregar."));
+      .catch((e) =>
+        setError(
+          e instanceof ApiError ? e.message : "Não foi possível carregar.",
+        ),
+      );
   }, []);
   if (error) return <Notice tone="error" title={error} />;
   if (!data) return <Loading />;
-  if (data.plans.length === 0) return <p className="px-1 text-text-secondary">Os planos de leitura aparecem aqui quando a igreja publicar.</p>;
+  if (data.plans.length === 0)
+    return (
+      <p className="px-1 text-text-secondary">
+        Os planos de leitura aparecem aqui quando a igreja publicar.
+      </p>
+    );
   return (
     <>
-      {data.streak > 0 && <p className="mb-3 px-1 text-accent-text">🔥 {data.streak} {data.streak === 1 ? "dia seguido" : "dias seguidos"} de leitura</p>}
+      {data.streak > 0 && (
+        <p className="mb-3 px-1 text-accent-text">
+          🔥 {data.streak} {data.streak === 1 ? "dia seguido" : "dias seguidos"}{" "}
+          de leitura
+        </p>
+      )}
       <ul className="space-y-3">
         {data.plans.map((p) => (
           <li key={p.id}>
-            <Link href={`/app/conteudo/planos/${p.id}`} className="block rounded-card bg-surface p-4 shadow-card">
+            <Link
+              href={`/app/conteudo/planos/${p.id}`}
+              className="block rounded-card bg-surface p-4 shadow-card"
+            >
               <p className="headline">{p.title}</p>
-              {p.description && <p className="footnote text-text-secondary">{p.description}</p>}
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-fill" aria-hidden="true">
-                <div className="h-full rounded-full bg-accent" style={{ width: `${p.enrolled ? Math.round((p.done / Math.max(1, p.total_days)) * 100) : 0}%` }} />
+              {p.description && (
+                <p className="footnote text-text-secondary">{p.description}</p>
+              )}
+              <div
+                className="mt-3 h-2 overflow-hidden rounded-full bg-fill"
+                aria-hidden="true"
+              >
+                <div
+                  className="h-full rounded-full bg-accent"
+                  style={{
+                    width: `${p.enrolled ? Math.round((p.done / Math.max(1, p.total_days)) * 100) : 0}%`,
+                  }}
+                />
               </div>
-              <p className="footnote mt-2">{p.finished ? "Concluído 🎉" : p.enrolled ? `${p.done} de ${p.total_days} dias · próximo: dia ${p.next_day}` : `${p.total_days} dias · toque para começar`}</p>
+              <p className="footnote mt-2">
+                {p.finished
+                  ? "Concluído 🎉"
+                  : p.enrolled
+                    ? `${p.done} de ${p.total_days} dias · próximo: dia ${p.next_day}`
+                    : `${p.total_days} dias · toque para começar`}
+              </p>
             </Link>
           </li>
         ))}
