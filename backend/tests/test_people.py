@@ -402,3 +402,21 @@ def test_anonymization_removes_family_links(client, db):
     assert person.nickname is None
     assert db.scalar(select(HouseholdMember).where(HouseholdMember.person_id == person.id)) is None
     assert client.get(f"/api/v1/people/{created['id']}").status_code == 404
+
+
+def test_pastoral_timeline_entries_are_stored_encrypted_and_shown_decrypted(client, db):
+    from sqlalchemy import select
+
+    from app.modules.people import records
+    from app.modules.people.models import TimelineEntry
+
+    pastor = make_account(db, "pastor.cripto@exemplo.com", "Pastor Cripto", roles=[("pastor", "church", None)])
+    person = people.create_person(db, full_name="Pessoa Atendida", email=None)
+    records.add_timeline(db, person.id, "aconselhamento", "Conversa sobre o casamento", sensitivity="pastoral", actor_account_id=pastor.id)
+    records.add_timeline(db, person.id, "nota", "Visita feita", actor_account_id=pastor.id)
+    stored = {e.sensitivity: e.title for e in db.scalars(select(TimelineEntry).where(TimelineEntry.person_id == person.id))}
+    assert stored["pastoral"].startswith("enc:") and "casamento" not in stored["pastoral"]
+    assert stored["geral"] == "Visita feita"
+    sign_in(client, db, pastor)
+    titles = [e["title"] for e in client.get(f"/api/v1/people/{person.public_id}/timeline").json()]
+    assert "Conversa sobre o casamento" in titles and "Visita feita" in titles

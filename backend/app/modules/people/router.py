@@ -625,7 +625,10 @@ def person_timeline(
         raise forbidden()
     person = _readable(db, ctx, person_id)
     entries = records.timeline(db, person.id, include_pastoral=ctx.unrestricted("pastoral_care.read"), before_id=before_id)
-    return [TimelineOut.model_validate(e, from_attributes=True) for e in entries]
+    out = [TimelineOut.model_validate(e, from_attributes=True) for e in entries]
+    for item, entry in zip(out, entries, strict=True):
+        item.title = records.timeline_title(entry)
+    return out
 
 
 @router.get("/{person_id}/families")
