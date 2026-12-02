@@ -11,11 +11,9 @@
 	}
 }
 
-www.estabelecendooreino.com {
-	redir https://estabelecendooreino.com{uri} permanent
-}
-
-estabelecendooreino.com {
+# Produção no endereço temporário (decisão de 02/12/2026): o site atual de estabelecendooreino.com continua onde está
+# até a virada. Na virada, troque este bloco pelo bloco "VIRADA" logo abaixo e ajuste MER_PUBLIC_URL (docs/operacao/plano-producao.md).
+app.estabelecendooreino.com {
 	import comum
 	handle /api/v1/* {
 		reverse_proxy prod-api:8000
@@ -24,6 +22,24 @@ estabelecendooreino.com {
 		reverse_proxy prod-web:3000
 	}
 }
+
+# VIRADA (ainda desligado): depois de apontar o DNS de estabelecendooreino.com e www para a VPS,
+# troque o bloco app.estabelecendooreino.com acima por "app.estabelecendooreino.com { redir https://estabelecendooreino.com{uri} permanent }"
+# e ative estes dois blocos.
+#
+# www.estabelecendooreino.com {
+# 	redir https://estabelecendooreino.com{uri} permanent
+# }
+#
+# estabelecendooreino.com {
+# 	import comum
+# 	handle /api/v1/* {
+# 		reverse_proxy prod-api:8000
+# 	}
+# 	handle {
+# 		reverse_proxy prod-web:3000
+# 	}
+# }
 
 hml.estabelecendooreino.com {
 	import comum
